@@ -34,6 +34,7 @@ function meta(path) {
   }
   // Produktseiten der Bewertungskarten: echte Kaufseiten, kein Beiwerk.
   if (page.startsWith('/bewertungskarten/')) return { priority: '0.8', freq: 'monthly' };
+  if (['/seo-freiburg', '/online-shop-erstellen-freiburg', '/website-relaunch-freiburg'].includes(page)) return { priority: '0.9', freq: 'monthly' };
   if (page.startsWith('/webdesign/')) return { priority: '0.8', freq: 'monthly' };
   if (page === '/ratgeber' || page.startsWith('/ratgeber/')) return { priority: '0.8', freq: 'monthly' };
   if (page === '/projects') return { priority: '0.7', freq: 'monthly' };

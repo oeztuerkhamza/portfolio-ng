@@ -142,6 +142,21 @@ const localeChildren: Routes = [
     data: { animation: 'RatgeberArticle' },
   },
   {
+    path: 'seo-freiburg',
+    loadComponent: () => import('./pages/dienst/dienst.component').then((m) => m.DienstComponent),
+    data: { animation: 'Dienst', slug: 'seo-freiburg' },
+  },
+  {
+    path: 'online-shop-erstellen-freiburg',
+    loadComponent: () => import('./pages/dienst/dienst.component').then((m) => m.DienstComponent),
+    data: { animation: 'Dienst', slug: 'online-shop-erstellen-freiburg' },
+  },
+  {
+    path: 'website-relaunch-freiburg',
+    loadComponent: () => import('./pages/dienst/dienst.component').then((m) => m.DienstComponent),
+    data: { animation: 'Dienst', slug: 'website-relaunch-freiburg' },
+  },
+  {
     path: 'webdesign/:town',
     loadComponent: () => import('./pages/town/town.component').then((m) => m.TownComponent),
     data: { animation: 'Town' },

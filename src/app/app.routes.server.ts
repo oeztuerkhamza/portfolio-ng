@@ -66,6 +66,9 @@ export const serverRoutes: ServerRoute[] = [
   },
   { path: ':locale/contact', renderMode: RenderMode.Prerender, getPrerenderParams: localeParams },
   // Ratgeber und Ortsseiten gibt es nur auf Deutsch.
+  { path: ':locale/seo-freiburg', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ locale: 'de' }] },
+  { path: ':locale/online-shop-erstellen-freiburg', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ locale: 'de' }] },
+  { path: ':locale/website-relaunch-freiburg', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ locale: 'de' }] },
   { path: ':locale/ratgeber', renderMode: RenderMode.Prerender, getPrerenderParams: async () => [{ locale: 'de' }] },
   {
     path: ':locale/ratgeber/:slug',

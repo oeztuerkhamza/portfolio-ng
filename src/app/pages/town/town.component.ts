@@ -215,6 +215,19 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
         </div>
       </section>
 
+      @if (t.detail) {
+        <section class="section">
+          <div class="container">
+            <p class="section-label">Leistungen in {{ t.short }}</p>
+            <ul class="chips town-near">
+              <li><a class="chip chip-outline" routerLink="/de/seo-freiburg">SEO Freiburg</a></li>
+              <li><a class="chip chip-outline" routerLink="/de/online-shop-erstellen-freiburg">Online-Shop erstellen lassen</a></li>
+              <li><a class="chip chip-outline" routerLink="/de/website-relaunch-freiburg">Website-Relaunch</a></li>
+            </ul>
+          </div>
+        </section>
+      }
+
       <section class="section">
         <div class="container">
           <p class="section-label">Auch in der Nähe</p>
