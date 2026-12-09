@@ -5,7 +5,7 @@ import { dateTime } from '../labels';
 import type { Customer } from './customers.tab';
 
 /** Muss zu MENU_THEMES in src/server/menus.ts passen. */
-type Theme = 'brand' | 'dark' | 'warm' | 'orient';
+type Theme = 'brand' | 'dark' | 'warm' | 'orient' | 'kebap';
 type Lang = 'de' | 'fr' | 'en' | 'tr' | 'ku' | 'ar' | 'fa' | 'ur' | 'ru' | 'zh' | 'ko' | 'es' | 'it' | 'el' | 'hi';
 
 const THEMES: { id: Theme; label: string }[] = [
@@ -13,6 +13,7 @@ const THEMES: { id: Theme; label: string }[] = [
   { id: 'brand', label: 'Açık (marka)' },
   { id: 'dark', label: 'Koyu' },
   { id: 'orient', label: 'Oryantal (yakut kırmızısı ve altın)' },
+  { id: 'kebap', label: 'Döner (ateş kırmızısı ve antrasit)' },
 ];
 
 /** Muss zu MENU_LANGS in src/server/menus.ts passen. */

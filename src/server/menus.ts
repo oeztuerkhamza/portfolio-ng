@@ -179,7 +179,7 @@ export const MENU_LANGS = ['de', 'en', 'fr', 'tr', 'ku', 'es', 'it', 'el', 'ar',
 export type MenuLang = (typeof MENU_LANGS)[number];
 
 /** Die Themes der NFC-Karten plus „orient" (Rubinrot und Gold), das es nur für Speisekarten gibt. */
-export const MENU_THEMES = [...CARD_THEMES, 'orient'] as const;
+export const MENU_THEMES = [...CARD_THEMES, 'orient', 'kebap'] as const;
 export type MenuTheme = (typeof MENU_THEMES)[number];
 
 export const STEP_KINDS = ['lunch', 'start', 'salad', 'main', 'dessert', 'drinks', 'soft', 'alc', 'beer', 'wine', 'spirits'] as const;
@@ -554,6 +554,7 @@ const THEMES: Record<MenuTheme, Palette> = {
     heroDim: '#bdd0ad',
   },
   orient: orientPalette(),
+  kebap: kebapPalette(),
 };
 
 /**
@@ -712,6 +713,81 @@ html.seen .intro,.intro.skip{display:none}
 @media (prefers-reduced-motion:reduce){.intro,.dust{display:none}.welcome>*,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs,.cta>*,.foot,.orn i{animation:none}}
 .cta .btn.lunch.lunch{background:#fffaf0;border:2px solid #d9a93f;color:#7a1226;box-shadow:0 8px 20px -12px rgba(120,80,0,.6),inset 0 0 0 3px #fffaf0,inset 0 0 0 4px rgba(217,169,63,.55)}
 .btn:not(.lunch),#wopen{background:linear-gradient(180deg,#fdeeb4,#e3b44c 55%,#b98322);border:1px solid #f4d98a;color:#4a0b17;font-weight:700;box-shadow:0 8px 22px -10px rgba(120,80,0,.7)}
+`,
+  };
+}
+
+/**
+ * „kebap" ist Feuerrot und Anthrazit wie das Logo eines Dönerladens: dunkler Grund mit schrägen
+ * roten Streifen (der Spieß), heller Zettel, kräftige Schrift ohne Serifen. Glut steigt im Kopf auf,
+ * das Logo springt beim Öffnen herein. Alles in CSS, ohne Webfonts.
+ */
+function kebapPalette(): Palette {
+  const red = '#e30613';
+  const stripes = 'repeating-linear-gradient(-12deg,rgba(227,6,19,0) 0 26px,rgba(227,6,19,.10) 26px 30px)';
+  const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
+  return {
+    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#3b3131 0%,#211c1c 55%,#141111 100%)`,
+    panel: '#fbf8f4',
+    ink: '#1f1d1d',
+    dim: '#6b6560',
+    accent: '#d0101b',
+    accent2: red,
+    onAccent: '#ffffff',
+    soft: '#f4eee7',
+    line: 'rgba(31,29,29,.12)',
+    heroA: '#2d2727',
+    heroB: '#141111',
+    heroInk: '#ffffff',
+    heroDim: '#d6cec6',
+    extra: `
+body{font-family:${SANS}}
+.menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
+.hero{border-radius:22px 22px 0 0;padding-top:34px;border-bottom:6px solid ${red};
+  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(227,6,19,.36),transparent 70%),linear-gradient(170deg,#2d2727,#141111)}
+.hero::after{display:none}
+.logo{max-width:min(250px,64vw);max-height:none;width:100%;height:auto;margin:0 auto 6px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.55));
+  animation:logoIn 1.1s cubic-bezier(.2,.9,.3,1.25) both}
+.logo+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{font-family:${SANS};font-weight:800}
+.tagline{margin-top:4px;color:#fff;font:italic 800 clamp(1.05rem,4.6vw,1.3rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .8s ease .5s both}
+.orn{max-width:200px;color:${red}}
+.orn::before,.orn::after{background:linear-gradient(90deg,transparent,${red})}
+.orn i{color:${red};font-size:.9rem}
+.where,.langs{animation:rise .8s ease .7s both}
+.langs a[aria-current]{background:${red};color:#fff}
+.embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.embers i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:${red};box-shadow:0 0 10px 2px rgba(255,90,40,.7);opacity:0;animation:ember 9s linear infinite}
+.embers i:nth-child(3n){background:#ffb347;width:3px;height:3px}
+.embers i:nth-child(1){left:7%;animation-delay:.3s}.embers i:nth-child(2){left:16%;animation-delay:4.2s;animation-duration:11s}
+.embers i:nth-child(3){left:25%;animation-delay:2.1s}.embers i:nth-child(4){left:34%;animation-delay:6.3s;animation-duration:8s}
+.embers i:nth-child(5){left:46%;animation-delay:1.2s;animation-duration:12s}.embers i:nth-child(6){left:55%;animation-delay:5.1s}
+.embers i:nth-child(7){left:64%;animation-delay:3.3s;animation-duration:10s}.embers i:nth-child(8){left:73%;animation-delay:7.4s}
+.embers i:nth-child(9){left:82%;animation-delay:.8s;animation-duration:13s}.embers i:nth-child(10){left:91%;animation-delay:4.8s}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}100%{transform:translate(30px,-420px);opacity:0}}
+@keyframes logoIn{0%{opacity:0;transform:translateY(-26px) scale(.8) rotate(-4deg)}100%{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.nav{border-bottom:3px solid ${red}}
+.nav a{font-weight:600}
+.nav a[aria-current]{background:${red};color:#fff}
+section{margin-top:40px}
+h2{font:800 clamp(1.45rem,6vw,1.8rem)/1.15 ${SANS};color:#1f1d1d;letter-spacing:-.01em}
+h2::before{content:"";flex:0 0 auto;order:-1;width:26px;height:26px;border-radius:6px;transform:skewX(-10deg);
+  background:repeating-linear-gradient(0deg,${red} 0 5px,transparent 5px 8px)}
+h2::after{background:linear-gradient(90deg,rgba(227,6,19,.45),transparent)}
+.note{font-style:normal;background:${'#f4eee7'};border-inline-start:3px solid ${red};padding:7px 11px;border-radius:0 10px 10px 0}
+li.has-img{background:#fff;border-radius:18px;border-color:rgba(31,29,29,.10);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 30px -18px rgba(60,10,10,.45)}
+.dish{aspect-ratio:4/3}
+.name{font:700 1.04rem/1.3 ${SANS}}
+.price{font-weight:800;color:${red};font-size:1.04rem}
+.dots{border-bottom-color:rgba(227,6,19,.25)}
+.tag{background:#eef7ee;border-color:#bfe0c1;color:#2e7d32;font-weight:700}
+li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
+.contains{font-size:.76rem}
+.btn{background:linear-gradient(135deg,#b5050c,${red})}
+.btn.ghost{color:${red}}
+.foot-note{white-space:pre-line}
+@media (prefers-reduced-motion:reduce){.embers{display:none}.logo,.tagline,.where,.langs{animation:none}}
 `,
   };
 }
@@ -1437,6 +1513,7 @@ ${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b><
 <main class="menu">
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
+${menu.theme === 'kebap' ? `<div class="embers" aria-hidden="true">${'<i></i>'.repeat(10)}</div>` : ''}
 ${logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : ''}
 <h1>${esc(d.name)}</h1>
 ${d.tagline ? `<p class="tagline">${esc(d.tagline)}</p>` : ''}

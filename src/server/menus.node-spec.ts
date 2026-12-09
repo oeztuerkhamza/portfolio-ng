@@ -133,6 +133,14 @@ describe('renderMenu', () => {
     assert.ok(!renderMenu(menu()).includes('.hero::before'));
   });
 
+  test('Theme „kebap": Glut im Kopf, Logo statt Schriftzug, ohne den Eingang von „orient"', () => {
+    const kebap = renderMenu({ ...menu({ logoUrl: 'https://breisgaudigital.de/menu/x/logo.png' }), theme: 'kebap' });
+    assert.ok(kebap.includes('<div class="embers" aria-hidden="true">'));
+    assert.ok(kebap.includes('.logo+h1{'));
+    assert.ok(!kebap.includes('class="intro"'));
+    assert.ok(!renderMenu(menu()).includes('class="embers"'));
+  });
+
   test('Arabisch und Russisch als Übersetzung, Arabisch von rechts nach links', () => {
     const d = { translations: { ar: '# مقبلات\nحساء الطماطم | | بالريحان', ru: '# Закуски\nТоматный суп | | с базиликом' } };
     const ar = renderMenu(menu(d), 'https://breisgaudigital.de', { lang: 'ar' });
