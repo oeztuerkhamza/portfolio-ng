@@ -13,7 +13,7 @@ const THEMES: { id: Theme; label: string }[] = [
   { id: 'brand', label: 'Açık (marka)' },
   { id: 'dark', label: 'Koyu' },
   { id: 'orient', label: 'Oryantal (yakut kırmızısı ve altın)' },
-  { id: 'kebap', label: 'Döner (ateş kırmızısı ve antrasit)' },
+  { id: 'kebap', label: 'Döner (ateş kırmızısı ve çam yeşili)' },
 ];
 
 /** Muss zu MENU_LANGS in src/server/menus.ts passen. */

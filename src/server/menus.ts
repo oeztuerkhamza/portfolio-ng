@@ -718,16 +718,16 @@ html.seen .intro,.intro.skip{display:none}
 }
 
 /**
- * „kebap" ist Feuerrot und Anthrazit wie das Logo eines Dönerladens: dunkler Grund mit schrägen
- * roten Streifen (der Spieß), heller Zettel, kräftige Schrift ohne Serifen. Glut steigt im Kopf auf,
- * das Logo springt beim Öffnen herein. Alles in CSS, ohne Webfonts.
+ * „kebap" ist Feuerrot auf Tannengrün wie das Logo eines Dönerladens aus dem Schwarzwald: gedämpfter
+ * dunkelgrüner Grund mit feinen hellen Schrägstreifen (der Spieß), heller Zettel, kräftige Schrift ohne
+ * Serifen. Glut steigt im Kopf auf, das Logo springt beim Öffnen herein. Alles in CSS, ohne Webfonts.
  */
 function kebapPalette(): Palette {
   const red = '#e30613';
-  const stripes = 'repeating-linear-gradient(-12deg,rgba(227,6,19,0) 0 26px,rgba(227,6,19,.10) 26px 30px)';
+  const stripes = 'repeating-linear-gradient(-12deg,rgba(244,236,222,0) 0 26px,rgba(244,236,222,.045) 26px 30px)';
   const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
   return {
-    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#3b3131 0%,#211c1c 55%,#141111 100%)`,
+    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#2f5547 0%,#1b3a2e 55%,#10261d 100%)`,
     panel: '#fbf8f4',
     ink: '#1f1d1d',
     dim: '#6b6560',
@@ -736,15 +736,15 @@ function kebapPalette(): Palette {
     onAccent: '#ffffff',
     soft: '#f4eee7',
     line: 'rgba(31,29,29,.12)',
-    heroA: '#2d2727',
-    heroB: '#141111',
+    heroA: '#2b4e41',
+    heroB: '#112a20',
     heroInk: '#ffffff',
-    heroDim: '#d6cec6',
+    heroDim: '#d3dfd6',
     extra: `
 body{font-family:${SANS}}
 .menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
 .hero{border-radius:22px 22px 0 0;padding-top:34px;border-bottom:6px solid ${red};
-  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(227,6,19,.36),transparent 70%),linear-gradient(170deg,#2d2727,#141111)}
+  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(255,236,206,.13),transparent 70%),linear-gradient(170deg,#2b4e41,#112a20)}
 .hero::after{display:none}
 .logo{max-width:min(250px,64vw);max-height:none;width:100%;height:auto;margin:0 auto 6px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.55));
   animation:logoIn 1.1s cubic-bezier(.2,.9,.3,1.25) both}
