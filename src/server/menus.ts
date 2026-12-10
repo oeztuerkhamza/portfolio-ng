@@ -821,7 +821,8 @@ li.has-img{background:#fff;border-radius:18px;border-color:rgba(31,29,29,.10);bo
 .dots{border-bottom-color:rgba(227,6,19,.25)}
 .tag{background:#eef7ee;border-color:#bfe0c1;color:#2e7d32;font-weight:700}
 li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
-.contains{font-size:.76rem}
+.contains{margin-top:2px;font-size:.66rem;line-height:1.3}
+.contains+.contains{margin-top:0}
 .btn{background:linear-gradient(135deg,#b5050c,${red})}
 .btn.ghost{color:${red}}
 .foot-note{white-space:pre-line}
