@@ -144,6 +144,8 @@ export interface MenuData {
   address?: string;
   /** Hinweis am Ende, z. B. Allergene und Zusatzstoffe. */
   footnote?: string;
+  /** Der Hinweis am Ende in den übrigen Sprachen; fehlt eine, steht dort der Hinweis der Hauptsprache. */
+  footnotes?: Partial<Record<MenuLang, string>>;
   /** Knopf „Bewerten Sie uns": führt zur Google-Bewertung (am besten /r/<slug>). */
   reviewUrl?: string;
   /** Link „Bildnachweis" im Fuß: Pflicht, sobald Fotos unter CC BY/BY-SA auf der Karte stehen. */
@@ -258,6 +260,17 @@ const text = (v: unknown, max: number): string | undefined => {
   return s ? s.slice(0, max) : undefined;
 };
 
+/** Ein Text je Sprache (Begrüßung, Hinweis am Ende): nur bekannte Sprachen, jeder höchstens `max` Zeichen. */
+function perLang(input: unknown, max: number): Partial<Record<MenuLang, string>> | undefined {
+  const w = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
+  const out: Partial<Record<MenuLang, string>> = {};
+  for (const l of MENU_LANGS) {
+    const v = text(w[l], max);
+    if (v) out[l] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** Nimmt, was gespeichert oder eingegeben wurde, und gibt genau die bekannten Felder zurück. */
 export function menuData(input: unknown): MenuData | null {
   const d = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
@@ -314,20 +327,13 @@ export function menuData(input: unknown): MenuData | null {
     email,
     address: text(d['address'], 200),
     footnote: text(d['footnote'], 600),
+    footnotes: perLang(d['footnotes'], 600),
     reviewUrl: httpsUrl(d['reviewUrl']) ?? undefined,
     instagramUrl: httpsUrl(d['instagramUrl']) ?? undefined,
     stepsOnly: d['stepsOnly'] === true ? true : undefined,
     fullOnly: d['fullOnly'] === true ? true : undefined,
     allergenFilter: d['allergenFilter'] === false ? false : undefined,
-    welcome: (() => {
-      const w = (d['welcome'] && typeof d['welcome'] === 'object' ? d['welcome'] : {}) as Record<string, unknown>;
-      const out: Partial<Record<MenuLang, string>> = {};
-      for (const l of MENU_LANGS) {
-        const v = text(w[l], 600);
-        if (v) out[l] = v;
-      }
-      return Object.keys(out).length ? out : undefined;
-    })(),
+    welcome: perLang(d['welcome'], 600),
     creditsUrl: httpsUrl(d['creditsUrl']) ?? undefined,
     sections: d['sections'] === 'collapsed' ? 'collapsed' : undefined,
     steps: text(d['steps'], 200),
@@ -1334,6 +1340,13 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const l = LABELS[lang];
   const d = menu.data;
   const site = base.replace(/\/+$/, '');
+  // Hinweis am Ende in der gewählten Sprache; ohne Übersetzung der Hinweis der Hauptsprache, als solcher ausgezeichnet.
+  const footText = lang !== fallback ? d.footnotes?.[lang] : undefined;
+  const footHtml = footText
+    ? `<p class="foot-note">${esc(footText)}</p>`
+    : d.footnote
+      ? `<p class="foot-note"${lang !== fallback ? ` lang="${fallback}" dir="auto"` : ''}>${esc(d.footnote)}</p>`
+      : '';
   const cats = localize(d, lang)
     .map((c, i) => ({ c, orig: d.categories[i]! }))
     .filter((x) => x.c.items.length);
@@ -1442,7 +1455,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
         ordering
           ? `<textarea id="wnote" rows="2" maxlength="300" placeholder="${esc(ol.note)}"></textarea><button type="button" id="wsend">${esc(ol.send)} · ${esc(ol.table)} ${esc(opts.table!.label)}</button><p id="wmsg" role="status"></p>`
           : ''
-      }${social}${d.footnote ? `<p class="foot-note">${esc(d.footnote)}</p>` : ''}<button type="button" class="wre" id="wre">${esc(wl.restart)}</button></div></div>
+      }${social}${footHtml}<button type="button" class="wre" id="wre">${esc(wl.restart)}</button></div></div>
 <div class="wf"><button type="button" class="wbk" id="wback">${esc(wl.back)}</button><button type="button" class="wnx" id="wnext">${esc(wl.next)}</button></div>
 </div>
 <script type="application/json" id="wc">${JSON.stringify({
@@ -1528,7 +1541,7 @@ ${wizard || social ? `<div class="cta${stepsOnly ? ' only' : ''}">${wizard ? `<b
 ${stepsOnly ? `<noscript>${navHtml}${cats.length ? body : ''}</noscript>` : `${navHtml}
 ${filtersUi}${allergenNote}
 ${cats.length ? body : `<p class="empty">${esc(l.empty)}</p>`}`}
-${d.footnote && !stepsOnly ? `<p class="foot-note">${esc(d.footnote)}</p>` : ''}
+${!stepsOnly ? footHtml : ''}
 ${actions.length && !stepsOnly ? `<div class="actions">${actions.join('')}</div>` : ''}
 <p class="foot">${credits ? `<a href="${esc(credits)}" rel="noopener">${esc(l.credits)}</a> · ` : ''}${site ? `<a href="${esc(site)}" rel="noopener">${esc(site.replace(/^https:\/\//, ''))}</a>` : 'Breisgau Digital'}</p>
 </main>

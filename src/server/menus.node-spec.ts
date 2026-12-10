@@ -118,6 +118,19 @@ describe('renderMenu', () => {
     assert.ok(!renderMenu(menu()).includes('Bewerten Sie uns auf Google'));
   });
 
+  test('Hinweis am Ende in der gewählten Sprache, sonst der der Hauptsprache', () => {
+    const tr = { en: '# Starters\nTomato soup', ar: '# مقبلات\nحساء الطماطم' };
+    const m = menu({ footnote: 'Alle Preise inkl. MwSt.', footnotes: { en: 'All prices incl. VAT.', xx: 'nope' } as never, translations: tr });
+    assert.deepEqual(m.data.footnotes, { en: 'All prices incl. VAT.' });
+    assert.ok(renderMenu(m, '').includes('<p class="foot-note">Alle Preise inkl. MwSt.</p>'));
+    const en = renderMenu(m, '', { lang: 'en' });
+    assert.ok(en.includes('<p class="foot-note">All prices incl. VAT.</p>') && !en.includes('inkl. MwSt.'));
+    // Arabisch hat keinen eigenen Hinweis: der deutsche steht da, als Deutsch ausgezeichnet.
+    assert.ok(renderMenu(m, '', { lang: 'ar' }).includes('<p class="foot-note" lang="de" dir="auto">Alle Preise inkl. MwSt.</p>'));
+    assert.equal(menuData({ name: 'X', footnotes: { en: 'x'.repeat(700) } })!.footnotes!.en!.length, 600);
+    assert.equal(menuData({ name: 'X', footnotes: 'nur Text' })!.footnotes, undefined);
+  });
+
   test('Bildnachweis-Link nur mit https-Adresse', () => {
     assert.equal(menuData({ name: 'X', creditsUrl: 'http://x.de/b.html' })!.creditsUrl, undefined);
     const html = renderMenu(menu({ creditsUrl: 'https://breisgaudigital.de/menu/x/bildnachweis.html' }));

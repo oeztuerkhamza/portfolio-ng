@@ -195,6 +195,14 @@ interface Menu {
         <label class="adm-field">Alt not (ör. alerjenler, katkı maddeleri)
           <textarea rows="3" maxlength="600" [value]="f('footnote')" (input)="setF('footnote', val($event))"></textarea>
         </label>
+        @for (l of otherLangs(); track l.id) {
+          <label class="adm-field">Alt not: {{ l.label }} (isteğe bağlı)
+            <textarea rows="3" maxlength="600" [value]="footTrans()[l.id] ?? ''" (input)="setFootTrans(l.id, val($event))"></textarea>
+          </label>
+        }
+        @if (otherLangs().length) {
+          <p class="adm-muted small">Çevirisi boş bırakılan dilde ana dildeki alt not görünür.</p>
+        }
         <label class="adm-field">Açıklama (sadece panelde görünür)
           <input maxlength="200" [value]="label()" (input)="label.set(val($event))" />
         </label>
@@ -298,6 +306,10 @@ export class MenusTab implements OnInit, OnDestroy {
   readonly fields = signal<Record<string, string>>({});
   readonly text = signal('');
   readonly trans = signal<Record<string, string>>({});
+  /** Alt not in den übrigen Sprachen (data.footnotes). */
+  readonly footTrans = signal<Record<string, string>>({});
+  /** Was das Formular nicht selbst bearbeitet (z. B. fullOnly, allergenFilter, welcome): bleibt beim Speichern erhalten. */
+  private readonly extra = signal<Record<string, unknown>>({});
   readonly newTable = signal('');
   readonly ordersFor = signal('');
   readonly orders = signal<Order[]>([]);
@@ -324,6 +336,10 @@ export class MenusTab implements OnInit, OnDestroy {
 
   setTrans(lang: string, value: string) {
     this.trans.update((v) => ({ ...v, [lang]: value }));
+  }
+
+  setFootTrans(lang: string, value: string) {
+    this.footTrans.update((v) => ({ ...v, [lang]: value }));
   }
 
   statusLabel(s: Order['status']) {
@@ -388,6 +404,8 @@ export class MenusTab implements OnInit, OnDestroy {
     this.fields.set({});
     this.text.set('');
     this.trans.set({});
+    this.footTrans.set({});
+    this.extra.set({});
     this.formOpen.set(true);
   }
 
@@ -404,6 +422,13 @@ export class MenusTab implements OnInit, OnDestroy {
     this.fields.set(fields);
     const tr = m.data['translations'];
     this.trans.set(tr && typeof tr === 'object' ? { ...tr } : {});
+    const ft = m.data['footnotes'];
+    this.footTrans.set(ft && typeof ft === 'object' ? { ...ft } : {});
+    this.extra.set(
+      Object.fromEntries(
+        Object.entries(m.data).filter(([k, v]) => typeof v !== 'string' && !['translations', 'footnotes', 'categories'].includes(k)),
+      ),
+    );
     this.text.set(m.text);
     this.formOpen.set(true);
   }
@@ -417,7 +442,11 @@ export class MenusTab implements OnInit, OnDestroy {
       customer_id: this.customerId() || null,
       theme: this.theme(),
       lang: this.lang(),
-      data: this.fields(),
+      data: {
+        ...this.extra(),
+        ...this.fields(),
+        footnotes: Object.fromEntries(Object.entries(this.footTrans()).filter(([l, v]) => l !== this.lang() && v.trim())),
+      },
       text: this.text(),
       translations: Object.fromEntries(Object.entries(this.trans()).filter(([l]) => l !== this.lang())),
       ...(editing ? { active: editing.active } : {}),
