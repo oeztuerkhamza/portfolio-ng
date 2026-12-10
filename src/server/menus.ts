@@ -724,16 +724,17 @@ html.seen .intro,.intro.skip{display:none}
 }
 
 /**
- * „kebap" ist Feuerrot auf Tannengrün wie das Logo eines Dönerladens aus dem Schwarzwald: gedämpfter
- * dunkelgrüner Grund mit feinen hellen Schrägstreifen (der Spieß), heller Zettel, kräftige Schrift ohne
- * Serifen. Glut steigt im Kopf auf, das Logo springt beim Öffnen herein. Alles in CSS, ohne Webfonts.
+ * „kebap" ist Feuerrot auf Schwarz wie das Logo eines Dönerladens aus dem Schwarzwald: tiefschwarzer
+ * Grund mit feinen hellen Schrägstreifen (der Spieß), heller Zettel, kräftige Schrift ohne Serifen.
+ * Beim Öffnen glüht das Logo auf schwarzem Vorhang auf, eine Glutlinie zieht sich darunter, dann rollt
+ * der Vorhang nach oben weg; Glut steigt im Kopf auf. Alles in CSS, ohne Webfonts.
  */
 function kebapPalette(): Palette {
   const red = '#e30613';
   const stripes = 'repeating-linear-gradient(-12deg,rgba(244,236,222,0) 0 26px,rgba(244,236,222,.045) 26px 30px)';
   const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
   return {
-    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#2f5547 0%,#1b3a2e 55%,#10261d 100%)`,
+    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#1a1a1a 0%,#0b0b0b 55%,#030303 100%)`,
     panel: '#fbf8f4',
     ink: '#1f1d1d',
     dim: '#6b6560',
@@ -742,25 +743,25 @@ function kebapPalette(): Palette {
     onAccent: '#ffffff',
     soft: '#f4eee7',
     line: 'rgba(31,29,29,.12)',
-    heroA: '#2b4e41',
-    heroB: '#112a20',
+    heroA: '#161616',
+    heroB: '#030303',
     heroInk: '#ffffff',
-    heroDim: '#d3dfd6',
+    heroDim: '#dcd6d0',
     extra: `
 body{font-family:${SANS}}
 .menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
 .hero{border-radius:22px 22px 0 0;padding-top:34px;border-bottom:6px solid ${red};
-  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(255,236,206,.13),transparent 70%),linear-gradient(170deg,#2b4e41,#112a20)}
+  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(227,6,19,.16),transparent 70%),linear-gradient(170deg,#161616,#030303)}
 .hero::after{display:none}
 .logo{max-width:min(250px,64vw);max-height:none;width:100%;height:auto;margin:0 auto 6px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.55));
-  animation:logoIn 1.1s cubic-bezier(.2,.9,.3,1.25) both}
+  animation:logoIn 1.1s cubic-bezier(.2,.9,.3,1.25) var(--h) both}
 .logo+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1{font-family:${SANS};font-weight:800}
-.tagline{margin-top:4px;color:#fff;font:italic 800 clamp(1.05rem,4.6vw,1.3rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .8s ease .5s both}
+.tagline{margin-top:4px;color:#fff;font:italic 800 clamp(1.05rem,4.6vw,1.3rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .8s ease calc(var(--h) + .3s) both}
 .orn{max-width:200px;color:${red}}
 .orn::before,.orn::after{background:linear-gradient(90deg,transparent,${red})}
 .orn i{color:${red};font-size:.9rem}
-.where,.langs{animation:rise .8s ease .7s both}
+.where,.langs{animation:rise .8s ease calc(var(--h) + .45s) both}
 .langs a[aria-current]{background:${red};color:#fff}
 .embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .embers i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:${red};box-shadow:0 0 10px 2px rgba(255,90,40,.7);opacity:0;animation:ember 9s linear infinite}
@@ -773,6 +774,31 @@ h1{font-family:${SANS};font-weight:800}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}100%{transform:translate(30px,-420px);opacity:0}}
 @keyframes logoIn{0%{opacity:0;transform:translateY(-26px) scale(.8) rotate(-4deg)}100%{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Eingang: schwarzer Vorhang, das Logo glüht auf, eine Glutlinie zieht sich darunter, dann rollt der Vorhang mit
+   glühender Kante nach oben weg und der Kopf baut sich auf; nicht beim Sprachwechsel (html.seen), Tippen überspringt */
+html{--d:2.5s;--h:1.95s}
+html.seen{--d:0s;--h:0s}
+.intro{position:fixed;inset:0 0 -6px;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:${stripes},radial-gradient(55% 40% at 50% 46%,rgba(227,6,19,.24),transparent 70%),#030303;
+  border-bottom:6px solid ${red};box-shadow:0 0 34px 8px rgba(255,60,20,.6);
+  animation:kOut .75s cubic-bezier(.75,0,.25,1) calc(var(--d) - .75s) forwards}
+html.seen .intro,.intro.skip{display:none}
+.intro .embers i{animation-duration:2.4s}
+.intro .embers i:nth-child(2n){animation-delay:-1.2s}
+.intro .embers i:nth-child(2n+1){animation-delay:-.4s}
+.intro .embers i:nth-child(3n){animation-delay:-1.8s}
+.intro .embers i:nth-child(5n){animation-delay:-.9s}
+.kin{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 24px;text-align:center}
+.klogo{width:min(300px,72vw);height:auto;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
+.kname{color:#fff;font:800 clamp(2.2rem,11vw,3.2rem)/1.05 ${SANS};text-transform:uppercase;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
+.kbar{width:0;height:3px;margin:20px 0 14px;border-radius:3px;background:linear-gradient(90deg,transparent,${red} 20%,#ffb347 50%,${red} 80%,transparent);
+  box-shadow:0 0 16px 2px rgba(255,80,30,.75);animation:kBar .8s cubic-bezier(.2,.8,.2,1) .75s forwards}
+.ktag{color:#fff;font:italic 800 clamp(1.1rem,5vw,1.45rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .7s ease 1.05s both}
+@keyframes kLogo{0%{opacity:0;transform:scale(.6);filter:blur(10px) brightness(2.2) drop-shadow(0 0 0 rgba(227,6,19,0))}
+  60%{opacity:1;filter:blur(0) brightness(1.3) drop-shadow(0 0 40px rgba(227,6,19,.9))}
+  100%{opacity:1;transform:none;filter:blur(0) brightness(1) drop-shadow(0 0 24px rgba(227,6,19,.55))}}
+@keyframes kBar{to{width:min(240px,60vw)}}
+@keyframes kOut{to{transform:translateY(calc(-100% - 60px));visibility:hidden}}
 .nav{border-bottom:3px solid ${red}}
 .nav a{font-weight:600}
 .nav a[aria-current]{background:${red};color:#fff}
@@ -793,7 +819,7 @@ li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200
 .btn{background:linear-gradient(135deg,#b5050c,${red})}
 .btn.ghost{color:${red}}
 .foot-note{white-space:pre-line}
-@media (prefers-reduced-motion:reduce){.embers{display:none}.logo,.tagline,.where,.langs{animation:none}}
+@media (prefers-reduced-motion:reduce){.embers,.intro{display:none}.logo,.tagline,.where,.langs{animation:none}}
 `,
   };
 }
@@ -1497,8 +1523,9 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
     : '';
 
   const stepsOnly = !!d.stepsOnly && !!wizard;
-  // Das Theme „orient" bekommt den animierten Eingang (Palasttüren, Goldstaub).
+  // Das Theme „orient" bekommt den animierten Eingang (Palasttüren, Goldstaub), „kebap" einen schwarzen Vorhang mit Glut.
   const grand = menu.theme === 'orient';
+  const flame = menu.theme === 'kebap';
   const welcomeText = full ? undefined : (d.welcome?.[lang] ?? d.welcome?.[menu.lang]);
   const [welcomeHead, ...welcomeRest] = (welcomeText ?? '').split(/\r?\n/);
   const welcomeHtml = welcomeText
@@ -1520,10 +1547,11 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
 <meta name="referrer" content="no-referrer" />
 <title>${esc(d.name)}${d.tagline ? ` · ${esc(d.tagline)}` : ''}</title>
 <style>:root{--accent:${t.accent};--on:${t.onAccent};--panel:${t.panel};--ink:${t.ink};--dim:${t.dim};--accent2:${t.accent2}}${styles(t)}${ORDER_STYLES}${wizard ? wizStyles(t) : ''}</style>
-${grand ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
+${grand || flame ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
 </head><body${ordering ? ' class="ordering"' : ''}>
-${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>
-<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.querySelectorAll('.langs a').forEach(function(a){a.addEventListener('click',function(){try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(e){}})})})();</script>` : ''}
+${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<img class="klogo" src="${esc(logo)}" alt="" />` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${grand || flame ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
