@@ -884,6 +884,7 @@ li.has-img:hover .ph::after,li.has-img:active .ph::after{opacity:1;transform:tra
 .hrs{display:block;margin-top:2px;color:${t.dim};font:italic 400 .78rem/1.3 ${SERIF};letter-spacing:.02em}
 details.cat.card>summary .hrs{color:${t.heroDim}}
 .orig{margin:1px 0 0;color:${t.dim};font-size:.8rem;font-style:italic;unicode-bidi:isolate}
+html[dir=rtl] .orig{text-align:right}
 .empty{margin:28px 0;text-align:center;color:${t.dim}}
 .foot-note{margin:36px 0 0;padding-top:18px;border-top:1px solid ${t.line};color:${t.dim};font-size:.76rem;line-height:1.6;white-space:pre-line}
 .actions{display:grid;gap:10px;margin:28px 0 0}
@@ -1143,6 +1144,7 @@ details.wcat .wi:last-child{border-bottom:0}
 .wt{flex:1;min-width:0}
 .wn{display:block;font:600 1rem/1.3 ${SERIF}}
 .wd{display:block;margin-top:2px;color:${t.dim};font-size:.8rem;line-height:1.35}
+html[dir=rtl] .wd[dir=ltr]{text-align:right}
 .wp{flex:0 0 auto;font-weight:600;color:${t.accent};font-variant-numeric:tabular-nums}
 .wq{flex:0 0 auto;display:flex;align-items:center;gap:6px}
 .wq button{width:2.15rem;height:2.15rem;padding:0;border-radius:50%;border:1px solid ${t.line};background:${t.soft};color:${t.accent};font:inherit;font-size:1.15rem;line-height:1;cursor:pointer}
@@ -1383,9 +1385,8 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
 </div>`
       : '';
 
-  // Bei Getränken steht unter dem übersetzten Namen der Originalname, damit das Servicepersonal ihn versteht.
-  const drinkCats = new Set(parseSteps(d.steps, d.categories.length).filter((st) => st.kind === 'drinks' || DRINK_KINDS.includes(st.kind)).flatMap((st) => st.cats));
-  const origName = (ci: number, it: MenuItem, o: MenuItem) => (drinkCats.has(ci) && it.name !== o.name ? `<p class="orig" lang="${menu.lang}" dir="ltr">${esc(o.name)}</p>` : '');
+  // Unter dem übersetzten Namen steht der Originalname (meist Deutsch), damit das Servicepersonal versteht, was der Gast bestellt.
+  const origName = (it: MenuItem, o: MenuItem) => (it.name !== o.name ? `<p class="orig" lang="${menu.lang}" dir="ltr">${esc(o.name)}</p>` : '');
   const inHours = (c: MenuCategory) => (c.hours ? ` data-hrs="${esc(c.hours)}"` : '');
   const isClosed = (c: MenuCategory) => !openAt(c.hours);
   const hrsLabel = (c: MenuCategory) => (c.hours ? `<small class="hrs">${esc(HOURS_LABEL[lang])} ${esc(c.hours.replace('-', '–'))}</small>` : '');
@@ -1402,7 +1403,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
             ? `<button type="button" class="add" data-n="${esc(o.name)}" data-c="${priceCents(o.price) ?? ''}" aria-label="${esc(`${ol.add}: ${it.name}`)}">+</button>`
             : '';
           const img = httpsUrl(it.img);
-          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(i, it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}</div></li>`;
+          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}</div></li>`;
         })
         .join('')}</ul>${fold ? '</details>' : ''}</section>`,
     )
@@ -1445,7 +1446,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
                 .map((it, j) => {
                   const oi = o.items[j]!;
                   const photo = httpsUrl(it.img);
-                  return `<div class="wi${photo ? ' has-img' : ''}" data-n="${esc(oi.name)}" data-tn="${esc(it.name)}" data-num="${esc(oi.num ?? '')}" data-c="${priceCents(oi.price) ?? ''}" data-p="${esc(oi.price ?? '')}">${photo ? `<div class="wph"><img src="${esc(photo)}" alt="" loading="lazy" decoding="async" /></div>` : ''}<div class="wt"><span class="wn">${oi.num ? `<span class="num">${esc(oi.num)}</span>` : ''}${esc(it.name)}</span>${(drinkKind || st.kind === 'drinks') && it.name !== oi.name ? `<span class="wd" lang="${menu.lang}" dir="ltr">${esc(oi.name)}</span>` : ''}${it.desc ? `<span class="wd">${esc(it.desc)}</span>` : ''}</div>${oi.price ? `<span class="wp">${esc(priceText(oi.price))}</span>` : ''}<div class="wq"><button type="button" class="wm" aria-label="${esc(`${wl.remove}: ${it.name}`)}">−</button><output>0</output><button type="button" class="wa" aria-label="${esc(`${wl.add}: ${it.name}`)}">+</button></div></div>`;
+                  return `<div class="wi${photo ? ' has-img' : ''}" data-n="${esc(oi.name)}" data-tn="${esc(it.name)}" data-num="${esc(oi.num ?? '')}" data-c="${priceCents(oi.price) ?? ''}" data-p="${esc(oi.price ?? '')}">${photo ? `<div class="wph"><img src="${esc(photo)}" alt="" loading="lazy" decoding="async" /></div>` : ''}<div class="wt"><span class="wn">${oi.num ? `<span class="num">${esc(oi.num)}</span>` : ''}${esc(it.name)}</span>${it.name !== oi.name ? `<span class="wd" lang="${menu.lang}" dir="ltr">${esc(oi.name)}</span>` : ''}${it.desc ? `<span class="wd">${esc(it.desc)}</span>` : ''}</div>${oi.price ? `<span class="wp">${esc(priceText(oi.price))}</span>` : ''}<div class="wq"><button type="button" class="wm" aria-label="${esc(`${wl.remove}: ${it.name}`)}">−</button><output>0</output><button type="button" class="wa" aria-label="${esc(`${wl.add}: ${it.name}`)}">+</button></div></div>`;
                 })
                 .join('')}</details>`;
             })
