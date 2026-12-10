@@ -151,7 +151,9 @@ describe('renderMenu', () => {
     assert.ok(kebap.includes('<div class="embers" aria-hidden="true">'));
     assert.ok(kebap.includes('.logo+h1{'));
     assert.ok(kebap.includes('<div class="intro" aria-hidden="true"><div class="embers">'));
-    assert.ok(kebap.includes('<img class="klogo" src="https://breisgaudigital.de/menu/x/logo.png" alt="" />'));
+    assert.ok(kebap.includes('<span class="kmark"><img class="klogo" src="https://breisgaudigital.de/menu/x/logo.png" alt="" /></span>'));
+    const kLogo = kebap.match(/@keyframes kLogo\{[^\n]*\}\}/)?.[0] ?? '';
+    assert.ok(kLogo && !kLogo.includes('filter'), 'kein animierter filter am Logo: Safari zeichnet es sonst als weißes Rechteck');
     assert.ok(kebap.includes('sessionStorage.getItem(k)'), 'beim Sprachwechsel kein Vorhang');
     assert.ok(!kebap.includes('class="door'));
     assert.ok(renderMenu({ ...menu(), theme: 'kebap' }).includes('<span class="kname">'), 'ohne Logo der Name');

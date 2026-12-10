@@ -778,7 +778,7 @@ h1{font-family:${SANS};font-weight:800}
    glühender Kante nach oben weg und der Kopf baut sich auf; nicht beim Sprachwechsel (html.seen), Tippen überspringt */
 html{--d:2.5s;--h:1.95s}
 html.seen{--d:0s;--h:0s}
-.intro{position:fixed;inset:0 0 -6px;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+.intro{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
   background:${stripes},radial-gradient(55% 40% at 50% 46%,rgba(227,6,19,.24),transparent 70%),#030303;
   border-bottom:6px solid ${red};box-shadow:0 0 34px 8px rgba(255,60,20,.6);
   animation:kOut .75s cubic-bezier(.75,0,.25,1) calc(var(--d) - .75s) forwards}
@@ -788,15 +788,21 @@ html.seen .intro,.intro.skip{display:none}
 .intro .embers i:nth-child(2n+1){animation-delay:-.4s}
 .intro .embers i:nth-child(3n){animation-delay:-1.8s}
 .intro .embers i:nth-child(5n){animation-delay:-.9s}
+/* Kein filter am Logo: Safari auf dem iPhone zeichnet ein Bild mit animiertem blur/brightness/drop-shadow als
+   weißes Rechteck. Das Glühen ist ein eigener Verlauf hinter dem Logo, animiert werden nur opacity und transform. */
 .kin{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 24px;text-align:center}
-.klogo{width:min(300px,72vw);height:auto;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
+.kmark{position:relative;z-index:0;display:block}
+.kmark::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:150%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,120,60,.55),rgba(227,6,19,.32) 45%,rgba(227,6,19,0));
+  transform:translate(-50%,-50%);animation:kGlow 1.4s ease-out .1s both}
+.klogo{display:block;width:min(300px,72vw);height:auto;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
 .kname{color:#fff;font:800 clamp(2.2rem,11vw,3.2rem)/1.05 ${SANS};text-transform:uppercase;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
 .kbar{width:0;height:3px;margin:20px 0 14px;border-radius:3px;background:linear-gradient(90deg,transparent,${red} 20%,#ffb347 50%,${red} 80%,transparent);
   box-shadow:0 0 16px 2px rgba(255,80,30,.75);animation:kBar .8s cubic-bezier(.2,.8,.2,1) .75s forwards}
 .ktag{color:#fff;font:italic 800 clamp(1.1rem,5vw,1.45rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .7s ease 1.05s both}
-@keyframes kLogo{0%{opacity:0;transform:scale(.6);filter:blur(10px) brightness(2.2) drop-shadow(0 0 0 rgba(227,6,19,0))}
-  60%{opacity:1;filter:blur(0) brightness(1.3) drop-shadow(0 0 40px rgba(227,6,19,.9))}
-  100%{opacity:1;transform:none;filter:blur(0) brightness(1) drop-shadow(0 0 24px rgba(227,6,19,.55))}}
+@keyframes kLogo{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes kGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}55%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
 @keyframes kBar{to{width:min(240px,60vw)}}
 @keyframes kOut{to{transform:translateY(calc(-100% - 60px));visibility:hidden}}
 .nav{border-bottom:3px solid ${red}}
@@ -1550,7 +1556,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
 ${grand || flame ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
 </head><body${ordering ? ' class="ordering"' : ''}>
 ${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
-${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<img class="klogo" src="${esc(logo)}" alt="" />` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<span class="kmark"><img class="klogo" src="${esc(logo)}" alt="" /></span>` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${grand || flame ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
