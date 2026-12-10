@@ -396,10 +396,15 @@ describe('Getränke und Rechts-nach-links', () => {
     categories: [{ title: 'Essen', items: [{ name: 'Suppe', price: '5,00' }] }, { title: 'Getränke', items: [{ name: 'Wasser', price: '3,00' }] }],
   })!;
   const m: Menu = { slug: 'x', lang: 'de', theme: 'orient', preview: false, data };
-  test('Getränke zeigen den Originalnamen unter der Übersetzung, Speisen nicht', () => {
+  test('Speisen und Getränke zeigen den Originalnamen unter der Übersetzung, fürs Personal', () => {
     const html = renderMenu({ ...m, data: { ...data, translations: { en: '# Food\nSoup | | x\n\n# Drinks\nWater' } } }, 'https://breisgaudigital.de', { lang: 'en' } as never);
     assert.ok(html.includes('<p class="orig" lang="de" dir="ltr">Wasser</p>'));
-    assert.ok(!html.includes('>Suppe</p>'));
+    assert.ok(html.includes('<p class="orig" lang="de" dir="ltr">Suppe</p>'));
+    // Auch auf Arabisch (rechts nach links) und im Assistenten.
+    const ar = renderMenu({ ...m, data: { ...data, translations: { ar: '# طعام\nشوربة\n\n# مشروبات\nماء' } } }, 'https://breisgaudigital.de', { lang: 'ar' } as never);
+    assert.ok(ar.includes('<p class="orig" lang="de" dir="ltr">Suppe</p>'));
+    assert.ok(ar.includes('<span class="wd" lang="de" dir="ltr">Suppe</span>'));
+    // In der Hauptsprache steht nichts doppelt.
     assert.ok(!renderMenu(m, 'https://breisgaudigital.de').includes('class="orig"'));
   });
   test('Telefonnummer bleibt auf Arabisch in ihrer Reihenfolge', () => {
