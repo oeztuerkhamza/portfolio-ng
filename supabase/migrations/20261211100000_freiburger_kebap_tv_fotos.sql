@@ -1,12 +1,19 @@
 -- Freiburger Kebap: Die Fotos der TV-Bildschirme stehen jetzt auch auf der QR-Karte (public/menu/freiburger-kebap/fotos/tv-*.jpg).
--- Sieben Gerichte bekommen das TV-Foto statt des bisherigen (altes Bild liegt im Archiv), zwölf Gerichte bekommen
--- erstmals ein Foto. Ändert nur die Bild-Links (Rubrik- und Gerichtsnummer ab 0, wie in 20261210140000).
+-- Die Zuordnung folgt den Bezeichnungen des Wirts (WhatsApp). Gerichte mit neuem TV-Foto statt des alten: Crispy Chicken Teller,
+-- Zinger, Pide Käse, Margherita, Falafel Teller, Halloumi Teller, Crispy vegan (Wrap), Mix Vegan Teller (die alten Bilder
+-- liegen im Archiv); alle anderen Gerichte bekommen erstmals ein Foto. Ändert nur die Bild-Links
+-- (Rubrik- und Gerichtsnummer ab 0 wie in 20261210140000, Stand vor 20261211110000).
 
 with foto(ci, ii, f) as (values
-  (1, 0, 'tv-haehnchen-teller'),
   (1, 2, 'tv-crispy-chicken-teller'),
+  (1, 3, 'tv-faijta-teller'),
+  (2, 3, 'tv-crispy-box'),
+  (3, 0, 'tv-faijta-sandwich'),
   (3, 4, 'tv-crispy-chicken-sandwich'),
+  (3, 5, 'tv-zinger'),
+  (6, 0, 'tv-pide-kaese'),
   (6, 1, 'tv-pide-spinat'),
+  (6, 2, 'tv-pide-oliven'),
   (7, 0, 'tv-boerek-kaese'),
   (8, 0, 'tv-lahmacun'),
   (8, 4, 'tv-lahmacun-teller'),
@@ -14,12 +21,15 @@ with foto(ci, ii, f) as (values
   (10, 1, 'tv-pizza-paprika'),
   (11, 2, 'tv-wrap-falafel'),
   (11, 3, 'tv-wrap-halloumi'),
+  (11, 5, 'tv-freiburger-vegi'),
   (12, 0, 'tv-falafel-teller'),
   (12, 1, 'tv-halloumi-teller'),
   (12, 2, 'tv-falloumi-teller'),
   (12, 3, 'tv-vegi-teller'),
-  (18, 0, 'tv-falafel-vegan-teller'),
-  (18, 1, 'tv-veganer-kebap-teller'),
+  (13, 1, 'tv-bowl-falafel'),
+  (13, 3, 'tv-bowl-veganer-doener'),
+  (15, 2, 'tv-zinger-vegan'),
+  (16, 4, 'tv-wrap-crispy-vegan'),
   (18, 3, 'tv-crispy-vegan-teller'),
   (18, 4, 'tv-mix-vegan-teller')
 )
