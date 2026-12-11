@@ -2,7 +2,7 @@
 -- Die Zuordnung folgt den Bezeichnungen des Wirts (WhatsApp). Gerichte mit neuem TV-Foto statt des alten: Crispy Chicken Teller,
 -- Zinger, Pide Käse, Margherita, Falafel Teller, Halloumi Teller, Crispy vegan (Wrap), Mix Vegan Teller (die alten Bilder
 -- liegen im Archiv); alle anderen Gerichte bekommen erstmals ein Foto. Ändert nur die Bild-Links
--- (Rubrik- und Gerichtsnummer ab 0 wie in 20261210140000, Stand vor 20261211110000).
+-- (Rubrik- und Gerichtsnummer ab 0 wie in 20261210140000, Stand nach 20261211110000, also mit den umsortierten veganen Rubriken: 15 Wraps, 16 Teller, 17 Lahmacun, 18 Spezialitäten).
 
 with foto(ci, ii, f) as (values
   (1, 2, 'tv-crispy-chicken-teller'),
@@ -28,10 +28,10 @@ with foto(ci, ii, f) as (values
   (12, 3, 'tv-vegi-teller'),
   (13, 1, 'tv-bowl-falafel'),
   (13, 3, 'tv-bowl-veganer-doener'),
-  (15, 2, 'tv-zinger-vegan'),
-  (16, 4, 'tv-wrap-crispy-vegan'),
-  (18, 3, 'tv-crispy-vegan-teller'),
-  (18, 4, 'tv-mix-vegan-teller')
+  (18, 2, 'tv-zinger-vegan'),
+  (15, 4, 'tv-wrap-crispy-vegan'),
+  (16, 3, 'tv-crispy-vegan-teller'),
+  (16, 4, 'tv-mix-vegan-teller')
 )
 update public.menus m
    set data = jsonb_set(m.data, '{categories}', (
