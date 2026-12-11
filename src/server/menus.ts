@@ -723,49 +723,52 @@ html.seen .intro,.intro.skip{display:none}
   };
 }
 
+/** Anthrazit-Arbeitsplatte wie auf den TV-Bildschirmen: feines Gesteinskorn und weiche Wolken. */
+const STONE_TEXTURE = 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E")';
+
 /**
- * „kebap" ist Feuerrot auf Schwarz wie das Logo eines Dönerladens aus dem Schwarzwald: tiefschwarzer
- * Grund mit feinen hellen Schrägstreifen (der Spieß), heller Zettel, kräftige Schrift ohne Serifen.
+ * „kebap" folgt den TV-Bildschirmen des Ladens: anthrazitfarbene Arbeitsplatte, Gelb-Orange als Farbe,
+ * Überschriften auf gelbem Pinselstrich, heller Zettel, kräftige Schrift ohne Serifen.
  * Beim Öffnen glüht das Logo auf schwarzem Vorhang auf, eine Glutlinie zieht sich darunter, dann rollt
  * der Vorhang nach oben weg; Glut steigt im Kopf auf. Alles in CSS, ohne Webfonts.
  */
 function kebapPalette(): Palette {
-  const red = '#e30613';
-  const stripes = 'repeating-linear-gradient(-12deg,rgba(244,236,222,0) 0 26px,rgba(244,236,222,.045) 26px 30px)';
+  const amber = '#ffb000';
+  const stone = STONE_TEXTURE;
   const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
   return {
-    bg: `${stripes},radial-gradient(1100px 620px at 50% -8%,#1a1a1a 0%,#0b0b0b 55%,#030303 100%)`,
+    bg: `${stone},radial-gradient(1100px 620px at 50% -8%,#4b4f54 0%,#3a3e42 55%,#2c2f33 100%)`,
     panel: '#fbf8f4',
     ink: '#1f1d1d',
     dim: '#6b6560',
-    accent: '#d0101b',
-    accent2: red,
-    onAccent: '#ffffff',
+    accent: '#b86a00',
+    accent2: amber,
+    onAccent: '#17110a',
     soft: '#f4eee7',
     line: 'rgba(31,29,29,.12)',
-    heroA: '#161616',
-    heroB: '#030303',
+    heroA: '#3a3e42',
+    heroB: '#1f2124',
     heroInk: '#ffffff',
     heroDim: '#dcd6d0',
     extra: `
-body{font-family:${SANS}}
+body{font-family:${SANS};background-size:600px 600px,auto}
 .menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
-.hero{border-radius:22px 22px 0 0;padding-top:34px;border-bottom:6px solid ${red};
-  background:${stripes},radial-gradient(360px 260px at 50% 38%,rgba(227,6,19,.16),transparent 70%),linear-gradient(170deg,#161616,#030303)}
+.hero{border-radius:22px 22px 0 0;padding-top:34px;border-bottom:6px solid ${amber};
+  background:radial-gradient(360px 260px at 50% 38%,rgba(255,176,0,.16),transparent 70%),linear-gradient(170deg,#3f4347,#1f2124)}
 .hero::after{display:none}
 .logo{max-width:min(250px,64vw);max-height:none;width:100%;height:auto;margin:0 auto 6px;filter:drop-shadow(0 10px 26px rgba(0,0,0,.55));
   animation:logoIn 1.1s cubic-bezier(.2,.9,.3,1.25) var(--h) both}
 .logo+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1{font-family:${SANS};font-weight:800}
 .tagline{margin-top:4px;color:#fff;font:italic 800 clamp(1.05rem,4.6vw,1.3rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .8s ease calc(var(--h) + .3s) both}
-.orn{max-width:200px;color:${red}}
-.orn::before,.orn::after{background:linear-gradient(90deg,transparent,${red})}
-.orn i{color:${red};font-size:.9rem}
+.orn{max-width:200px;color:${amber}}
+.orn::before,.orn::after{background:linear-gradient(90deg,transparent,${amber})}
+.orn i{color:${amber};font-size:.9rem}
 .where,.langs{animation:rise .8s ease calc(var(--h) + .45s) both}
-.langs a[aria-current]{background:${red};color:#fff}
+.langs a[aria-current]{background:${amber};color:#17110a}
 .embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.embers i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:${red};box-shadow:0 0 10px 2px rgba(255,90,40,.7);opacity:0;animation:ember 9s linear infinite}
-.embers i:nth-child(3n){background:#ffb347;width:3px;height:3px}
+.embers i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:${amber};box-shadow:0 0 10px 2px rgba(255,170,0,.7);opacity:0;animation:ember 9s linear infinite}
+.embers i:nth-child(3n){background:#ffe08a;width:3px;height:3px}
 .embers i:nth-child(1){left:7%;animation-delay:.3s}.embers i:nth-child(2){left:16%;animation-delay:4.2s;animation-duration:11s}
 .embers i:nth-child(3){left:25%;animation-delay:2.1s}.embers i:nth-child(4){left:34%;animation-delay:6.3s;animation-duration:8s}
 .embers i:nth-child(5){left:46%;animation-delay:1.2s;animation-duration:12s}.embers i:nth-child(6){left:55%;animation-delay:5.1s}
@@ -779,8 +782,8 @@ h1{font-family:${SANS};font-weight:800}
 html{--d:2.5s;--h:1.95s}
 html.seen{--d:0s;--h:0s}
 .intro{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
-  background:${stripes},radial-gradient(55% 40% at 50% 46%,rgba(227,6,19,.24),transparent 70%),#030303;
-  border-bottom:6px solid ${red};box-shadow:0 0 34px 8px rgba(255,60,20,.6);
+  background:radial-gradient(55% 40% at 50% 46%,rgba(255,176,0,.24),transparent 70%),#030303;
+  border-bottom:6px solid ${amber};box-shadow:0 0 34px 8px rgba(255,176,0,.55);
   animation:kOut .75s cubic-bezier(.75,0,.25,1) calc(var(--d) - .75s) forwards}
 html.seen .intro,.intro.skip{display:none}
 .intro .embers i{animation-duration:2.4s}
@@ -793,40 +796,55 @@ html.seen .intro,.intro.skip{display:none}
 .kin{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 24px;text-align:center}
 .kmark{position:relative;z-index:0;display:block}
 .kmark::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:150%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,120,60,.55),rgba(227,6,19,.32) 45%,rgba(227,6,19,0));
+  background:radial-gradient(closest-side,rgba(255,200,80,.5),rgba(255,176,0,.3) 45%,rgba(255,176,0,0));
   transform:translate(-50%,-50%);animation:kGlow 1.4s ease-out .1s both}
 .klogo{display:block;width:min(300px,72vw);height:auto;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
 .kname{color:#fff;font:800 clamp(2.2rem,11vw,3.2rem)/1.05 ${SANS};text-transform:uppercase;animation:kLogo 1.2s cubic-bezier(.2,.9,.3,1.15) .1s both}
-.kbar{width:0;height:3px;margin:20px 0 14px;border-radius:3px;background:linear-gradient(90deg,transparent,${red} 20%,#ffb347 50%,${red} 80%,transparent);
-  box-shadow:0 0 16px 2px rgba(255,80,30,.75);animation:kBar .8s cubic-bezier(.2,.8,.2,1) .75s forwards}
+.kbar{width:0;height:3px;margin:20px 0 14px;border-radius:3px;background:linear-gradient(90deg,transparent,${amber} 20%,#ffe08a 50%,${amber} 80%,transparent);
+  box-shadow:0 0 16px 2px rgba(255,176,0,.75);animation:kBar .8s cubic-bezier(.2,.8,.2,1) .75s forwards}
 .ktag{color:#fff;font:italic 800 clamp(1.1rem,5vw,1.45rem)/1.3 ${SANS};letter-spacing:.02em;animation:rise .7s ease 1.05s both}
 @keyframes kLogo{0%{opacity:0;transform:scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes kGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}55%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
   100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
 @keyframes kBar{to{width:min(240px,60vw)}}
 @keyframes kOut{to{transform:translateY(calc(-100% - 60px));visibility:hidden}}
-.nav{border-bottom:3px solid ${red}}
+.nav{border-bottom:3px solid ${amber}}
 .nav a{font-weight:600}
-.nav a[aria-current]{background:${red};color:#fff}
+.nav a[aria-current]{background:${amber};color:#17110a}
 section{margin-top:40px}
-h2{font:800 clamp(1.45rem,6vw,1.8rem)/1.15 ${SANS};color:#1f1d1d;letter-spacing:-.01em}
-h2::before{content:"";flex:0 0 auto;order:-1;width:26px;height:26px;border-radius:6px;transform:skewX(-10deg);
-  background:repeating-linear-gradient(0deg,${red} 0 5px,transparent 5px 8px)}
-h2::after{background:linear-gradient(90deg,rgba(227,6,19,.45),transparent)}
-.note{font-style:normal;background:${'#f4eee7'};border-inline-start:3px solid ${red};padding:7px 11px;border-radius:0 10px 10px 0}
+h2{font:900 clamp(1.4rem,5.8vw,1.75rem)/1.15 ${SANS};color:#17110a;letter-spacing:.04em;text-transform:uppercase}
+h2{align-self:flex-start;display:inline-flex;padding:8px 26px 10px 18px;margin-inline-start:-6px;background:linear-gradient(100deg,#ffc21a,${amber} 60%,#ffa000);
+  clip-path:polygon(0 12%,3% 0,96% 6%,100% 22%,98% 62%,100% 92%,94% 100%,4% 94%,0 70%,2% 40%);box-shadow:0 6px 16px rgba(255,160,0,.35)}
+h2::before,h2::after{display:none}
+.note{font-style:normal;background:#f4eee7;border-inline-start:3px solid ${amber};padding:7px 11px;border-radius:0 10px 10px 0}
 li.has-img{background:#fff;border-radius:18px;border-color:rgba(31,29,29,.10);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 30px -18px rgba(60,10,10,.45)}
 .dish{aspect-ratio:4/3}
 .name{font:700 1.04rem/1.3 ${SANS}}
-.price{font-weight:800;color:${red};font-size:1.04rem}
-.dots{border-bottom-color:rgba(227,6,19,.25)}
+.price{font-weight:800;color:#b45f00;font-size:1.04rem}
+.dots{border-bottom-color:rgba(255,176,0,.45)}
 .tag{background:#eef7ee;border-color:#bfe0c1;color:#2e7d32;font-weight:700}
 li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
 .contains{margin-top:2px;font-size:.66rem;line-height:1.3}
 .contains+.contains{margin-top:0}
-.btn{background:linear-gradient(135deg,#b5050c,${red})}
-.btn.ghost{color:${red}}
+.btn{background:linear-gradient(135deg,#e59500,${amber})}
+.btn.ghost{color:#b45f00}
 .foot-note{white-space:pre-line}
-@media (prefers-reduced-motion:reduce){.embers,.intro{display:none}.logo,.tagline,.where,.langs{animation:none}}
+/* Vegane Rubriken: grün-weißer Grund, darauf fallen echte Blätter, Tomaten und Gurken (siehe veggieRain) */
+section.vg{position:relative;isolation:isolate;overflow:hidden;margin:40px -10px 0;padding:6px 10px 14px;border-radius:22px;border:1px solid #cfe8c8;
+  background:radial-gradient(520px 260px at 90% 0%,rgba(120,200,110,.28),transparent 70%),linear-gradient(165deg,#ffffff 0%,#f2faee 42%,#d9f0d2 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.8),0 14px 30px -20px rgba(30,110,50,.55)}
+section.vg>*:not(.fall){position:relative;z-index:1}
+section.vg h2{color:#0b1d10;background:linear-gradient(100deg,#5ee05e,#3dcc3d 60%,#2fb344);box-shadow:0 6px 16px rgba(47,179,68,.35)}
+section.vg .note{background:rgba(236,248,232,.9);border-inline-start-color:#2fa84a}
+section.vg li{border-bottom-color:rgba(30,120,60,.16)}
+section.vg li.has-img{border-color:rgba(30,120,60,.2);box-shadow:0 1px 2px rgba(0,0,0,.05),0 16px 30px -18px rgba(20,100,40,.5)}
+section.vg .price{color:#d9480f}
+.fall{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.fall i{position:absolute;top:-110px;background:center/contain no-repeat;opacity:.92;filter:drop-shadow(0 5px 6px rgba(20,80,30,.28));will-change:top,transform;
+  animation:vfall var(--dur) linear var(--dl) infinite,vsway calc(var(--dur) / 3) ease-in-out var(--dl) infinite alternate}
+@keyframes vfall{from{top:-110px;transform:rotate(var(--r))}to{top:100%;transform:rotate(calc(var(--r) + var(--t)))}}
+@keyframes vsway{from{translate:calc(var(--sw) * -1) 0}to{translate:var(--sw) 0}}
+@media (prefers-reduced-motion:reduce){.embers,.intro{display:none}.logo,.tagline,.where,.langs{animation:none}.fall{display:none}}
 `,
   };
 }
@@ -1366,6 +1384,25 @@ export interface RenderOptions {
   view?: 'full';
 }
 
+/**
+ * Theme „kebap": Rubriken, in denen jedes Gericht vegan ist, bekommen einen grün-weißen Grund, auf dem echte Blätter,
+ * Tomaten- und Gurkenscheiben fallen (ausgeschnittene Fotos aus public/menu/freiburger-kebap/veg). Die Lage jedes
+ * Stücks ist fest berechnet, damit die Seite bei jedem Aufruf gleich aussieht.
+ */
+const VEG_PIECES = ['petersilie-1', 'tomate-halb-1', 'gurke-1', 'petersilie-1', 'tomate-halb-3', 'gurke-1', 'petersilie-1', 'tomate-halb-2', 'petersilie-1', 'tomate-halb-1', 'gurke-1', 'tomate-halb-3'];
+function veggieRain(site: string, seed: number): string {
+  const r = (n: number) => {
+    const x = Math.sin((n + seed * 31) * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const bits = VEG_PIECES.map((name, n) => {
+    const size = 46 + Math.round(r(n + 1) * 44);
+    const style = `left:${Math.round(r(n + 20) * 92)}%;width:${size}px;height:${size}px;background-image:url(${site}/menu/freiburger-kebap/veg/${name}.png);--r:${Math.round(r(n + 40) * 360)}deg;--t:${Math.round(r(n + 60) * 540) - 270}deg;--dur:${(13 + r(n + 80) * 12).toFixed(1)}s;--dl:-${(r(n + 100) * 20).toFixed(1)}s;--sw:${Math.round(14 + r(n + 120) * 26)}px`;
+    return `<i style="${style}"></i>`;
+  });
+  return `<div class="fall" aria-hidden="true">${bits.join('')}</div>`;
+}
+
 export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: RenderOptions = {}): string {
   const t = THEMES[menu.theme] ?? THEMES.warm;
   const offered = menuLangs(menu);
@@ -1423,12 +1460,16 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const inHours = (c: MenuCategory) => (c.hours ? ` data-hrs="${esc(c.hours)}"` : '');
   const isClosed = (c: MenuCategory) => !openAt(c.hours);
   const hrsLabel = (c: MenuCategory) => (c.hours ? `<small class="hrs">${esc(HOURS_LABEL[lang])} ${esc(c.hours.replace('-', '–'))}</small>` : '');
+  const veganOnly = (c: MenuCategory) => menu.theme === 'kebap' && !!site && c.items.length > 0 && c.items.every((x) => x.diet === 'vegan');
   const body = cats
     .map(
       ({ c, orig }, i) => `${
         fold
           ? `<section class="fold${isClosed(orig) ? ' closed' : ''}"${inHours(orig)}><details class="cat${cards ? ' card' : ''}" name="cats"><summary>${cards ? catImg(c, 'ci') : ''}<h2 id="${anchor(i)}">${esc(c.title)}${hrsLabel(orig)}</h2><span class="cnt">${c.items.length}</span></summary>`
-          : `<section${isClosed(orig) ? ' class="closed"' : ''}${inHours(orig)}>${catImg(c, 'cban')}<h2 id="${anchor(i)}">${esc(c.title)}${hrsLabel(orig)}</h2>`
+          : `<section${(() => {
+              const cls = [isClosed(orig) ? 'closed' : '', veganOnly(orig) ? 'vg' : ''].filter(Boolean).join(' ');
+              return cls ? ` class="${cls}"` : '';
+            })()}${inHours(orig)}>${veganOnly(orig) ? veggieRain(site, i) : ''}${catImg(c, 'cban')}<h2 id="${anchor(i)}">${esc(c.title)}${hrsLabel(orig)}</h2>`
       }${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}<ul>${c.items
         .map((it, j) => {
           const o = orig.items[j]!;
