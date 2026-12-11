@@ -1389,7 +1389,7 @@ export interface RenderOptions {
  * Tomaten- und Gurkenscheiben fallen (ausgeschnittene Fotos aus public/menu/freiburger-kebap/veg). Die Lage jedes
  * Stücks ist fest berechnet, damit die Seite bei jedem Aufruf gleich aussieht.
  */
-const VEG_PIECES = ['petersilie-1', 'tomate-halb-1', 'gurke-1', 'petersilie-1', 'tomate-halb-3', 'gurke-1', 'petersilie-1', 'tomate-halb-2', 'petersilie-1', 'tomate-halb-1', 'gurke-1', 'tomate-halb-3'];
+const VEG_PIECES = ['petersilie-1', 'tomate-1', 'gurke-1', 'petersilie-2', 'tomate-3', 'gurke-2', 'tomate-5', 'petersilie-1', 'gurke-3', 'tomate-2', 'petersilie-2', 'tomate-4'];
 function veggieRain(site: string, seed: number): string {
   const r = (n: number) => {
     const x = Math.sin((n + seed * 31) * 12.9898) * 43758.5453;
