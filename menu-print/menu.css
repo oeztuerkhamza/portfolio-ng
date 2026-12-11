@@ -1,0 +1,44 @@
+@page{size:444mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#2b2b2b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+.sheet{width:444mm;height:210mm;display:grid;grid-template-columns:repeat(3,148mm);overflow:hidden}
+.panel{height:210mm;padding:5mm 8mm 4mm;background:#2b2b2b;border-right:.3mm dashed #555;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.panel:last-child{border-right:0}
+.panel header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.6mm solid #f5a623;padding-bottom:1.2mm;margin-bottom:2.2mm}
+.panel header:before{content:"FREIBURGER KEBAP";font-size:7pt;letter-spacing:.25em;color:#9a9a9a;font-weight:600}
+.k{font-size:15pt;font-weight:800;color:#f5a623;letter-spacing:.02em;text-transform:uppercase}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2mm;margin-bottom:2.2mm}
+figure{background:#e2ddd7;border-radius:1.5mm;overflow:hidden}
+figure img{width:100%;aspect-ratio:16/6.4;object-fit:cover;display:block}
+figcaption{background:#1f1f1f;display:flex;justify-content:space-between;gap:1mm;padding:.6mm 1.4mm;font-size:5.4pt;line-height:1.2;align-items:center}
+figcaption b{color:#f5a623;white-space:nowrap}
+.flow{flex:1;column-count:1}
+.cat{margin-bottom:1.7mm;break-inside:avoid}
+.cat h2{font-size:8.2pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#f5a623;margin-bottom:.4mm}
+.cat.veg h2{color:#8fd16a}
+.note{font-size:5.6pt;color:#a8a8a8;margin-bottom:.8mm;line-height:1.25}
+ul{list-style:none}
+ul.c2{column-count:2;column-gap:4mm}
+ul.c3{column-count:3;column-gap:3mm}
+li{display:flex;flex-wrap:wrap;align-items:baseline;font-size:6.5pt;line-height:1.22;break-inside:avoid}
+li .n{flex:0 1 auto}
+li i{flex:1;border-bottom:.2mm dotted #666;margin:0 1mm;transform:translateY(-.6mm);min-width:2mm}
+li b{font-weight:700;color:#fff}
+li small{flex-basis:100%;font-size:5.2pt;color:#9a9a9a;line-height:1.15;margin-bottom:.2mm}
+.cat.veg li b{color:#fff}
+footer{font-size:5pt;color:#888;text-align:center;border-top:.2mm solid #444;padding-top:1.2mm;margin-top:1mm}
+.p3{background:#fff;color:#1f2a1f}
+.p3 header{border-bottom-color:#2e9e4f}
+.p3 header:before{color:#6b7f6b}
+.p3 .k,.p3 .cat h2,.p3 .cat.veg h2{color:#2e9e4f}
+.p3 .note{color:#5f705f}
+.p3 li b{color:#1f2a1f}
+.p3 li i{border-bottom-color:#b9c9b9}
+.p3 li small{color:#6f7f6f}
+.p3 figcaption{background:#1f6b36;color:#fff}
+.p3 figcaption b{color:#d9f5c2}
+.p3 figure{background:#e2ddd7}
+.p3 footer{color:#6b7f6b;border-top-color:#cfdccf}
+.panel.p3{border-right:0}
+.p3 .cat.veg li b{color:#1f2a1f}
