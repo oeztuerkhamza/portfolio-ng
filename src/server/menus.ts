@@ -177,11 +177,11 @@ export interface MenuData {
  * Die Sprachen der NFC-Karten plus Arabisch (von rechts nach links) und Russisch, die es nur für
  * Speisekarten gibt. Die Reihenfolge ist die der Sprachleiste auf der Karte.
  */
-export const MENU_LANGS = ['de', 'en', 'fr', 'tr', 'ku', 'es', 'it', 'el', 'ar', 'fa', 'ur', 'hi', 'ru', 'zh', 'ko'] as const satisfies readonly (CardLang | 'es' | 'it' | 'el' | 'ar' | 'fa' | 'ur' | 'hi' | 'ru' | 'zh' | 'ko')[];
+export const MENU_LANGS = ['de', 'en', 'fr', 'es', 'it', 'el', 'ru', 'tr', 'ku', 'ar', 'fa', 'ur', 'hi', 'zh', 'ko'] as const satisfies readonly (CardLang | 'es' | 'it' | 'el' | 'ar' | 'fa' | 'ur' | 'hi' | 'ru' | 'zh' | 'ko')[];
 export type MenuLang = (typeof MENU_LANGS)[number];
 
 /** Die Themes der NFC-Karten plus „orient" (Rubinrot und Gold), das es nur für Speisekarten gibt. */
-export const MENU_THEMES = [...CARD_THEMES, 'orient', 'kebap'] as const;
+export const MENU_THEMES = [...CARD_THEMES, 'orient', 'kebap', 'schmiede'] as const;
 export type MenuTheme = (typeof MENU_THEMES)[number];
 
 export const STEP_KINDS = ['lunch', 'start', 'salad', 'main', 'dessert', 'drinks', 'soft', 'alc', 'beer', 'wine', 'spirits'] as const;
@@ -561,7 +561,185 @@ const THEMES: Record<MenuTheme, Palette> = {
   },
   orient: orientPalette(),
   kebap: kebapPalette(),
+  schmiede: schmiedePalette(),
 };
+
+/**
+ * „schmiede" ist ein altes Handwerkerhaus am Gewerbebach: rußiges Eichenholz im Kopf mit Fachwerk,
+ * Pergament als Karte, Messing und Kupfer als Farbe, Rubriken mit römischer Ziffer zwischen schmiedeeisernen
+ * Ranken. Beim Öffnen zeichnet sich ein Siegel mit Sichel, Funken stieben wie vom Amboss, der Name erscheint
+ * in Messing. Beim Scrollen tauchen Rubriken und Gerichte auf, Fotos werden aufgedeckt, der Kopf bleibt
+ * etwas zurück (siehe SMITH_SCRIPT). Nur Systemschriften, Inline-SVG und CSS.
+ */
+function schmiedePalette(): Palette {
+  const brass = '#c9a25e';
+  const grain = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".003 .045" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .44  0 0 0 0 .26  .9 0 0 0 -.38"/></filter><rect width="420" height="420" filter="url(#g)" opacity=".22"/></svg>`,
+  );
+  const paper = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="p"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  .22 0 0 0 -.05"/></filter><rect width="300" height="300" filter="url(#p)"/></svg>`,
+  );
+  const timber = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="120" viewBox="0 0 96 120"><path d="M0 2.5H96M0 60H96M2.5 0V120M48 0V60M0 60 48 120M48 60 96 120M96 60 48 120" fill="none" stroke="#e6c88f" stroke-opacity=".055" stroke-width="5"/></svg>`,
+  );
+  const wave = (o: number) =>
+    svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="14" viewBox="0 0 120 14"><path d="M0 7Q15 1 30 7T60 7T90 7T120 7" fill="none" stroke="#d9b779" stroke-opacity="${o}" stroke-width="1.3"/></svg>`);
+  const curl = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="18" viewBox="0 0 84 18"><g fill="none" stroke="#a8742f" stroke-width="1.4" stroke-linecap="round"><path d="M2 9H62"/><path d="M62 9c9 0 14-7 8-8.6-5-1.2-7.6 4.4-3.6 6.2"/><path d="M62 9c9 0 14 7 8 8.6-5 1.2-7.6-4.4-3.6-6.2"/></g><path d="M2 9 6 6.5 10 9 6 11.5z" fill="#a8742f"/></svg>`,
+  );
+  const SC = `font-variant:small-caps;letter-spacing:.08em`;
+  return {
+    bg: `${grain},radial-gradient(1200px 700px at 50% -10%,#3b2c20 0%,#21180f 55%,#120d08 100%)`,
+    panel: '#f7f0e1',
+    ink: '#2b2119',
+    dim: '#786652',
+    accent: '#8b4a22',
+    accent2: '#b98a45',
+    onAccent: '#fbf3e2',
+    soft: '#efe5d0',
+    line: 'rgba(120,88,48,.26)',
+    heroA: '#33261b',
+    heroB: '#140e09',
+    heroInk: '#f3e6c8',
+    heroDim: '#cdb68a',
+    extra: `
+body{background-size:420px 420px,auto;counter-reset:sec}
+.menu{position:relative;border-radius:6px;padding-bottom:30px;background:${paper},radial-gradient(130% 90% at 50% 0%,#fbf6ea,#f3e9d4 70%,#eadcc0);
+  box-shadow:0 0 0 1px rgba(201,162,94,.55),0 0 0 6px #1a120b,0 0 0 7px rgba(201,162,94,.35),0 40px 90px rgba(0,0,0,.65)}
+.hero{border-radius:6px 6px 0 0;padding-top:52px;padding-bottom:58px;
+  background:${timber},radial-gradient(380px 240px at 50% 34%,rgba(214,140,60,.22),transparent 72%),linear-gradient(176deg,#35281c,#1d150e 60%,#120c07);
+  background-size:96px 120px,auto,auto;background-position:center top,0 0,0 0;box-shadow:inset 0 -1px 0 ${brass}}
+.hero::after{display:none}
+.hero>*{translate:0 calc(var(--p,0) * 70px)}
+.seal{display:block;width:118px;height:118px;margin:0 auto 14px;overflow:visible;rotate:calc(var(--p,0) * 40deg)}
+.seal .ring{fill:none;stroke:${brass};stroke-width:1.1}
+.seal .ring+.ring{stroke-width:.6;stroke-opacity:.7}
+.seal text{fill:${brass};font:600 7.4px ${SERIF};letter-spacing:.14em}
+.seal .blade{stroke:#f0d9a6;stroke-width:.8}
+.seal .haft{fill:#6b4423;stroke:#d9b779;stroke-width:.6}
+.seal .spk{stroke:#ffd890;stroke-width:1.2;stroke-linecap:round}
+h1{font:500 clamp(1.9rem,8.6vw,3rem)/1.05 ${SERIF};${SC};letter-spacing:.12em;text-shadow:none;
+  background:linear-gradient(110deg,#a57834 0%,#ecd6a0 24%,#fff6dc 32%,#d7b26c 46%,#a57834 64%,#e3c88c 82%,#a57834 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 16px rgba(0,0,0,.55))}
+.tagline{color:#d8bf8c;letter-spacing:.22em;text-transform:uppercase;font:500 .78rem/1.4 ${SERIF}}
+.orn{max-width:240px;margin:16px auto 12px}
+.orn::before,.orn::after{background:linear-gradient(90deg,transparent,${brass})}
+.orn i{color:${brass};font-size:.7rem}
+.where{color:#bfa676;font:italic .9rem/1.4 ${SERIF}}
+.langs{background:rgba(0,0,0,.28);border:1px solid rgba(201,162,94,.35);border-radius:6px;padding:4px;gap:3px}
+.langs a{border-radius:3px;color:#d7c196;font:500 .8rem/1.3 ${SERIF};letter-spacing:.03em}
+.langs a[aria-current]{background:linear-gradient(180deg,#f3e2b6,#c9a25e);color:#2a1c10;box-shadow:none}
+.brook{position:absolute;left:0;right:0;bottom:10px;height:30px;pointer-events:none;translate:none;
+  background:${wave(0.55)} 0 0/120px 14px repeat-x,${wave(0.3)} 40px 14px/120px 14px repeat-x;animation:brook 9s linear infinite;opacity:.9}
+@keyframes brook{to{background-position:120px 0,-80px 14px}}
+.cinders{position:absolute;inset:0;pointer-events:none;overflow:hidden;translate:none}
+.cinders i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 8px 2px rgba(255,150,50,.7);opacity:0;animation:cinder 11s linear infinite}
+@keyframes cinder{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--x,20px),-380px);opacity:0}}
+.nav{background:color-mix(in srgb,#f7f0e1 90%,transparent);border-bottom:1px solid rgba(201,162,94,.6);box-shadow:0 8px 18px -14px rgba(40,25,10,.6)}
+.nav a{border-radius:3px;background:transparent;border-color:transparent;color:#5d4a36;font:500 .9rem/1.3 ${SERIF};${SC};padding:6px 12px}
+.nav a[aria-current]{background:transparent;color:#8b4a22;border-color:transparent;box-shadow:inset 0 -2px 0 ${brass};font-weight:600}
+section{counter-increment:sec;margin-top:54px}
+section::before{content:counter(sec,upper-roman);display:block;text-align:center;color:${brass};font:italic 500 .95rem/1 ${SERIF};letter-spacing:.2em;margin-bottom:8px}
+h2{justify-content:center;text-align:center;gap:10px;font:500 clamp(1.3rem,5.4vw,1.7rem)/1.2 ${SERIF};${SC};color:#3a2616}
+h2::before,h2::after{content:"";flex:0 1 56px;min-width:28px;height:18px;background:${curl} right center/84px 18px no-repeat;opacity:.95;transition:transform 1s cubic-bezier(.2,.8,.2,1) .15s,opacity 1s ease .15s}
+h2::before{transform:scaleX(-1)}
+.note{text-align:center;font-family:${SERIF}}
+ul{margin-top:14px}
+li{border-bottom:1px dashed rgba(120,88,48,.28)}
+.name{font:600 1.08rem/1.3 ${SERIF};color:#2b1d12}
+.desc{font:italic .92rem/1.45 ${SERIF};color:#6f5c47}
+.orig{font-family:${SERIF}}
+.dots{border-bottom:1px dotted rgba(139,74,34,.5);transform:translateY(-.32em)}
+.price{font:600 1.06rem/1 ${SERIF};color:#8b4a22;letter-spacing:.02em}
+li.has-img{position:relative;margin:22px 0;padding:0 0 14px;border:1px solid rgba(201,162,94,.6);border-radius:4px;background:#fbf6ea;
+  box-shadow:0 1px 2px rgba(40,25,10,.1),0 22px 40px -24px rgba(40,22,8,.65);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+li.has-img::after{content:"";position:absolute;inset:6px;border:1px solid rgba(201,162,94,.45);border-radius:2px;pointer-events:none}
+li.has-img:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(40,25,10,.1),0 30px 50px -24px rgba(40,22,8,.7)}
+.ph{margin:6px 6px 0;border-radius:2px;background:#2a1d12}
+.ph::before{background:linear-gradient(180deg,transparent 55%,rgba(30,18,8,.35)),radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(30,18,8,.35))}
+.dish{aspect-ratio:3/2;filter:saturate(1.04) contrast(1.02)}
+.has-img .txt{padding:14px 20px 2px}
+.foot-note{text-align:center;font:italic .8rem/1.6 ${SERIF};border-top:0;position:relative}
+.foot-note::before{content:"";display:block;width:84px;height:18px;margin:0 auto 14px;background:${curl} center/84px 18px no-repeat}
+.btn{border-radius:4px;background:linear-gradient(180deg,#3a2a1c,#1d140c);color:#ecd6a0;border:1px solid ${brass};font-family:${SERIF};letter-spacing:.04em;box-shadow:0 10px 22px -14px rgba(0,0,0,.8)}
+.btn.ghost{background:transparent;color:#6b3a1a;border:1px solid rgba(139,74,34,.35)}
+.foot{font-family:${SERIF};letter-spacing:.06em}
+.prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:20;transform-origin:0 50%;transform:scaleX(var(--s,0));
+  background:linear-gradient(90deg,#8b4a22,${brass},#f3e2b6);box-shadow:0 0 10px rgba(201,162,94,.7);pointer-events:none}
+/* Auftauchen beim Scrollen: nur mit Skript (html.rv), sonst steht alles sofort */
+.rv section::before,.rv h2,.rv .note,.rv li,.rv .foot-note,.rv .actions>*{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv h2::before,.rv h2::after{opacity:0}
+.rv h2::before{transform:scaleX(-.2)}
+.rv h2::after{transform:scaleX(.2)}
+.rv .in,.rv section.in::before{opacity:1;transform:none}
+.rv h2.in::before{opacity:.95;transform:scaleX(-1)}
+.rv h2.in::after{opacity:.95;transform:none}
+.rv li.has-img{transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.rv li.has-img .dish{clip-path:inset(0 0 100% 0);transform:scale(1.14);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1) .15s,transform 2.2s cubic-bezier(.2,.8,.2,1) .15s}
+.rv li.has-img.in .dish{clip-path:inset(0);transform:none}
+.rv li.has-img.in:hover{transform:translateY(-3px)}
+/* Eingang: Ruß, Glut von unten, das Siegel zeichnet sich, Funken stieben, der Name erscheint in Messing */
+html{--d:2.9s;--h:2.45s}
+html.seen{--d:0s;--h:0s}
+.intro{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:${grain},radial-gradient(70% 55% at 50% 110%,rgba(214,110,40,.38),transparent 70%),#0d0906;background-size:420px 420px,auto,auto;
+  animation:sOut .9s cubic-bezier(.6,0,.3,1) calc(var(--d) - .9s) forwards}
+html.seen .intro,.intro.skip{display:none}
+.intro .glow{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,170,80,.32),rgba(214,110,40,.12) 50%,transparent);animation:sGlow 1.1s ease-out .85s both}
+.sin{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;animation:sLift .9s cubic-bezier(.6,0,.3,1) calc(var(--d) - .95s) forwards}
+.sin .seal{width:150px;height:150px;margin:0 0 20px;rotate:none}
+.sin .ring{stroke-dasharray:360;stroke-dashoffset:360;animation:draw 1.2s cubic-bezier(.6,.1,.3,1) .1s forwards}
+.sin .ring+.ring{animation-delay:.3s}
+.sin text{opacity:0;animation:fade .8s ease .9s forwards}
+.sin .blade,.sin .haft{opacity:0;transform-origin:60px 64px;animation:strike .5s cubic-bezier(.3,1.6,.5,1) .6s forwards}
+.sin .spk{opacity:0;animation:fade .2s ease .85s forwards,fadeout .6s ease 1.3s forwards}
+.sname{font:500 clamp(1.9rem,8.6vw,3.2rem)/1 ${SERIF};${SC};letter-spacing:.5em;padding-left:.5em;opacity:0;
+  background:linear-gradient(110deg,#a57834 0%,#ecd6a0 24%,#fff6dc 32%,#d7b26c 46%,#a57834 64%,#e3c88c 82%,#a57834 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:track 1.3s cubic-bezier(.2,.8,.2,1) 1s forwards,foil 2.4s linear 1s both}
+.sline{width:0;height:1px;margin:18px 0 12px;background:linear-gradient(90deg,transparent,${brass},transparent);animation:sLine .9s ease 1.4s forwards}
+.stag{opacity:0;color:#d8bf8c;font:500 .8rem/1.4 ${SERIF};letter-spacing:.32em;text-transform:uppercase;animation:fade .8s ease 1.65s forwards}
+.burst{position:absolute;left:50%;top:calc(50% - 62px);width:0;height:0}
+.burst i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#ffe0a0;box-shadow:0 0 8px 2px rgba(255,160,60,.85);opacity:0;
+  animation:spark var(--t,1s) cubic-bezier(.15,.7,.4,1) .82s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes strike{0%{opacity:0;transform:rotate(-28deg) scale(.7)}100%{opacity:1;transform:none}}
+@keyframes spark{0%{opacity:1;transform:translate(0,0)}70%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes track{from{opacity:0;letter-spacing:.5em;padding-left:.5em;filter:blur(6px)}to{opacity:1;letter-spacing:.1em;padding-left:.1em;filter:none}}
+@keyframes foil{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes sLine{to{width:min(260px,62vw)}}
+@keyframes sGlow{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1.1)}100%{opacity:.6;transform:scale(1)}}
+@keyframes sLift{to{opacity:0;transform:translateY(-30px) scale(.96);filter:blur(4px)}}
+@keyframes sOut{to{opacity:0;visibility:hidden}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero .seal,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:rise 1s cubic-bezier(.2,.8,.2,1) var(--h) both}
+.hero h1{animation:rise 1s cubic-bezier(.2,.8,.2,1) calc(var(--h) + .1s) both,foil 9s linear calc(var(--h) + 1s) infinite}
+.hero .tagline{animation-delay:calc(var(--h) + .2s)}
+.hero .orn{animation-delay:calc(var(--h) + .28s)}
+.hero .where{animation-delay:calc(var(--h) + .36s)}
+.hero .langs{animation-delay:calc(var(--h) + .44s)}
+.menu{animation:settle 1.2s cubic-bezier(.2,.8,.2,1) calc(var(--h) - .5s) both}
+@keyframes settle{from{opacity:.4;transform:scale(1.025)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro,.cinders,.prog{display:none}.brook,.menu,.hero .seal,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:none}.hero>*{translate:none}.seal{rotate:none}}
+`,
+  };
+}
+
+/** Siegel mit Sichel und Umschrift; `id` trennt die Pfade, wenn das Siegel zweimal auf der Seite steht. */
+function smithSeal(id: string, ring: string): string {
+  return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sr${id}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><linearGradient id="sg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d2"/><stop offset=".45" stop-color="#d7b26c"/><stop offset="1" stop-color="#8a5f26"/></linearGradient></defs><circle class="ring" cx="60" cy="60" r="56"/><circle class="ring" cx="60" cy="60" r="38"/><text><textPath href="#sr${id}" textLength="276" lengthAdjust="spacing">${esc(ring)}</textPath></text><path class="blade" style="fill:url(#sg${id})" d="M47 77C35 56 50 31 78 34c-19 4-28 19-24 40z"/><path class="haft" d="M45.5 74.5 52 78 44 92.5 38 89z"/><path class="spk" d="M80 32l3.5-3.5M82.5 37.5l4.5-.5M76 29l.5-4"/></svg>`;
+}
+
+/** Beim Scrollen: Rubriken und Gerichte tauchen auf, der Kopf bleibt zurück, oben wächst eine Messinglinie. */
+const SMITH_SCRIPT = `(function(){var d=document.documentElement;if(!d.classList.contains('rv'))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+document.querySelectorAll('.menu section,.menu h2,.menu .note,.menu .foot-note,.actions>*').forEach(function(el){io.observe(el)});
+document.querySelectorAll('.menu ul').forEach(function(u){[].forEach.call(u.children,function(li,j){li.style.transitionDelay=(j%3)*90+'ms';io.observe(li)})});
+var h=document.querySelector('.hero'),p=document.querySelector('.prog'),q=0;
+function f(){q=0;var y=scrollY,hh=h?h.offsetHeight:1,m=d.scrollHeight-innerHeight;if(h)h.style.setProperty('--p',Math.min(y/hh,1).toFixed(3));if(p)p.style.setProperty('--s',m>0?(y/m).toFixed(4):0)}
+addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(f)},{passive:true});f()})();`;
 
 /**
  * „orient" ist Rubinrot, Elfenbein und Blattgold, wie ein osmanischer Diwan: Der Kopf
@@ -1585,6 +1763,14 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   // Das Theme „orient" bekommt den animierten Eingang (Palasttüren, Goldstaub), „kebap" einen schwarzen Vorhang mit Glut.
   const grand = menu.theme === 'orient';
   const flame = menu.theme === 'kebap';
+  const smith = menu.theme === 'schmiede';
+  const sealRing = `${d.name} · ${/\d{5}\s+(.+)$/.exec(d.address ?? '')?.[1] ?? ''} · `.toUpperCase();
+  // Funken vom Amboss: feste Bahnen, damit jede Auslieferung gleich aussieht.
+  const burst = Array.from({ length: 18 }, (_, k) => {
+    const a = (k / 18) * Math.PI * 2 - Math.PI / 2;
+    const r = 110 + ((k * 37) % 90);
+    return `<i style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r * 0.7 + 30)}px;--t:${(0.8 + ((k * 13) % 7) / 10).toFixed(1)}s"></i>`;
+  }).join('');
   const welcomeText = full ? undefined : (d.welcome?.[lang] ?? d.welcome?.[menu.lang]);
   const [welcomeHead, ...welcomeRest] = (welcomeText ?? '').split(/\r?\n/);
   const welcomeHtml = welcomeText
@@ -1606,16 +1792,19 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
 <meta name="referrer" content="no-referrer" />
 <title>${esc(d.name)}${d.tagline ? ` · ${esc(d.tagline)}` : ''}</title>
 <style>:root{--accent:${t.accent};--on:${t.onAccent};--panel:${t.panel};--ink:${t.ink};--dim:${t.dim};--accent2:${t.accent2}}${styles(t)}${ORDER_STYLES}${wizard ? wizStyles(t) : ''}</style>
-${grand || flame ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
+${smith ? `<script>if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rv')</script>` : ''}
+${grand || flame || smith ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
 </head><body${ordering ? ' class="ordering"' : ''}>
 ${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<span class="kmark"><img class="klogo" src="${esc(logo)}" alt="" /></span>` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
-${grand || flame ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
+${smith ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-hidden="true"><div class="glow"></div><div class="burst">${burst}</div><div class="sin">${smithSeal('i', sealRing)}<span class="sname">${esc(d.name)}</span><span class="sline"></span>${d.tagline ? `<span class="stag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${grand || flame || smith ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
 ${menu.theme === 'kebap' ? `<div class="embers" aria-hidden="true">${'<i></i>'.repeat(10)}</div>` : ''}
-${logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : ''}
+${smith ? `<div class="cinders" aria-hidden="true">${[8, 21, 34, 47, 59, 71, 83, 92].map((x, k) => `<i style="left:${x}%;animation-delay:${(k * 1.37) % 9}s;--x:${k % 2 ? -18 : 24}px"></i>`).join('')}</div><div class="brook" aria-hidden="true"></div>` : ''}
+${logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : smith ? smithSeal('h', sealRing) : ''}
 <h1>${esc(d.name)}</h1>
 ${d.tagline ? `<p class="tagline">${esc(d.tagline)}</p>` : ''}
 <div class="orn" aria-hidden="true"><i>✦</i></div>
@@ -1638,6 +1827,7 @@ ${wizard}
 ${cats.length > 1 ? `<script>${NAV_SCRIPT}</script>` : ''}
 ${cats.some(({ orig }) => orig.hours) ? `<script>${HOURS_SCRIPT}</script>` : ''}
 ${fold ? `<script>${FOLD_SCRIPT}</script>` : ''}
+${smith ? `<script>${SMITH_SCRIPT}</script>` : ''}
 ${filtersUi ? `<script>${FILTER_SCRIPT}</script>` : ''}
 </body></html>`;
 }
