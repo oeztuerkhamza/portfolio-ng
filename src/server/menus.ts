@@ -973,6 +973,14 @@ a:focus-visible,button:focus-visible{outline:2px solid ${t.accent};outline-offse
 .social .gwrap .ico{width:19px;height:19px}
 @media (min-width:700px){body{padding:44px 20px 80px}.menu{padding:0 40px 34px}.hero{margin:0 -40px;padding:62px 40px 34px}.nav{margin:0 -40px;padding:12px 40px}}
 ${t.extra ?? ''}
+ul.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+ul.mini li,ul.mini li.has-img{margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:center}
+ul.mini .ph{width:100%;max-width:92px;margin:0 auto;border:0;border-radius:50%;background:none}
+ul.mini .dish{aspect-ratio:1}
+ul.mini .txt{padding:5px 0 0}
+ul.mini .row{justify-content:center}
+ul.mini .name{font-size:.78rem;line-height:1.25;overflow-wrap:anywhere}
+ul.mini .tag{display:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}details.cat>summary::after,.ci img{transition:none}.hero::after{animation:none;opacity:0}.btn::after,.ph::after{display:none}}
 `;
 
@@ -1470,7 +1478,10 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
               const cls = [isClosed(orig) ? 'closed' : '', veganOnly(orig) ? 'vg' : ''].filter(Boolean).join(' ');
               return cls ? ` class="${cls}"` : '';
             })()}${inHours(orig)}>${veganOnly(orig) ? veggieRain(site, i) : ''}${catImg(c, 'cban')}<h2 id="${anchor(i)}">${esc(c.title)}${hrsLabel(orig)}</h2>`
-      }${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}<ul>${c.items
+      }${c.note ? `<p class="note">${esc(c.note)}</p>` : ''}<ul${
+        // Nur Fotos, keine Preise (z. B. Soßen): kleines Raster statt großer Karten
+        c.items.every((x) => !x.price && x.img) ? ' class="mini"' : ''
+      }>${c.items
         .map((it, j) => {
           const o = orig.items[j]!;
           const add = ordering
