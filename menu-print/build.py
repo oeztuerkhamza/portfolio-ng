@@ -11,7 +11,7 @@ for sec in re.findall(r'<section[^>]*>(.*?)</section>', h, re.S):
     items = []
     for li in re.findall(r'<li.*?</li>', sec, re.S):
         g = lambda p: (lambda m: html.unescape(m.group(1)) if m else '')(re.search(p, li, re.S))
-        items.append(dict(name=re.sub(r'<.*','',g(r'class="name">(.*?)</span>\s*<span class="dots')), price=g(r'class="price">(.*?)</span>').replace('\xa0', ' '),
+        items.append(dict(name=re.sub(r'<.*','',g(r'class="name">(.*?)</span>\s*<span class="dots')) or g(r'class="name">([^<]*)'), price=g(r'class="price">(.*?)</span>').replace('\xa0', ' '),
                           desc=g(r'class="desc">(.*?)</p>'), img=g(r'<img class="dish" src="[^"]*/fotos/([^"?]+)')))
     cats.append(dict(title=title, note=note, items=items))
 
@@ -55,10 +55,10 @@ def tiles(spec):
 
 T = lambda *a: [(x, y, None) for x, y in a]
 
-ONE = {'Fleisch','Spezialitäten','Arabische Gerichte','Lahmacun','Veganer Lahmacun','Vegane Spezialitäten','Fleisch Teller'}
+ONE = {'Fleisch Wrap','Spezialitäten','Arabische Gerichte','Lahmacun','Veganer Lahmacun','Vegane Spezialitäten','Fleisch Teller'}
 S = lambda t: section(byt[t], cols=1 if t in ONE else (3 if t=='Beilagen' else 2), vegan=('Vegan' in t or 'vegan' in t))
 p1 = ('Fleisch &amp; Arabisch', tiles(T(('Fleisch Teller', 'Crispy Chicken Teller'), ('Spezialitäten', 'Faijta'), ('Spezialitäten', 'Zinger'))),
-      [S(t) for t in ['Fleisch', 'Fleisch Teller', 'Box', 'Spezialitäten', 'Arabische Gerichte', 'Beilagen']])
+      [S(t) for t in ['Fleisch Wrap', 'Fleisch Teller', 'Box', 'Spezialitäten', 'Arabische Gerichte', 'Beilagen']])
 p2 = ('Ofen &amp; Pizza', tiles(T(('Pide', 'Pide Käse'), ('Börek', 'Börek Käse'), ('Lahmacun', 'Lahmacun Teller'), ('Pizza', 'Margherita'))),
       [S(t) for t in ['Pide', 'Börek', 'Lahmacun', 'Gözleme', 'Pizza', 'Salat']])
 p3 = ('Vegetarisch &amp; Vegan', tiles(T(('Vegetarische Teller', 'Vegi Teller'), ('Vegetarische Teller', 'Falafel Teller'), ('Freiburger Bowl', 'Freiburger Bowl · Falloumi'), ('Vegane Teller', 'Mix Vegan Teller'))),
@@ -70,7 +70,8 @@ def panel(n, head, tl, body, foot=''):
 footer = 'Alle Preise in Euro inkl. MwSt. · Allergene und Zusatzstoffe bitte beim Personal erfragen · Fotos sind Symbolbilder'
 P1 = panel(1, p1[0], p1[1], ''.join(p1[2]))
 P2 = panel(2, p2[0], p2[1], ''.join(p2[2]))
-P3 = panel(3, p3[0], p3[1], ''.join(p3[2]), f'<footer>{footer}</footer>')
+saucen = '<section class="cat"><h2>Saucen</h2><p class="note sc">' + ' · '.join(e(i['name']) for i in byt['Saucen']['items']) + '</p></section>'
+P3 = panel(3, p3[0], p3[1], ''.join(p3[2]) + saucen, f'<footer>{footer}</footer>')
 
 css = open(os.path.join(here, 'menu.css'), encoding='utf-8').read()
 page = f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Freiburger Kebap – Speisekarte</title><style>{css}</style></head>
