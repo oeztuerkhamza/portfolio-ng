@@ -636,6 +636,10 @@ h1{font:500 clamp(1.9rem,8.6vw,3rem)/1.05 ${SERIF};${SC};letter-spacing:.12em;te
   background:linear-gradient(110deg,#a57834 0%,#ecd6a0 24%,#fff6dc 32%,#d7b26c 46%,#a57834 64%,#e3c88c 82%,#a57834 100%);background-size:260% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 16px rgba(0,0,0,.55))}
 .tagline{color:#d8bf8c;letter-spacing:.22em;text-transform:uppercase;font:500 .78rem/1.4 ${SERIF}}
+h1.wmh{display:flex;justify-content:center;margin:2px auto 0;background:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+.wm{display:block;width:min(86vw,440px);height:auto}
+.sname.wm{padding:0;background:none;animation:wmIn 1.3s cubic-bezier(.2,.8,.2,1) 1s forwards}
+@keyframes wmIn{from{opacity:0;transform:scale(1.08);filter:blur(6px)}to{opacity:1;transform:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}}
 .orn{max-width:240px;margin:16px auto 12px}
 .orn::before,.orn::after{background:linear-gradient(90deg,transparent,${brass})}
 .orn i{color:${brass};font-size:.7rem}
@@ -1837,15 +1841,15 @@ ${grand || flame || smith ? `<script>try{var k='intro:${esc(menu.slug)}';if(sess
 </head><body${ordering ? ' class="ordering"' : ''}>
 ${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<span class="kmark"><img class="klogo" src="${esc(logo)}" alt="" /></span>` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
-${smith ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-hidden="true"><div class="glow"></div><div class="burst">${burst}</div><div class="sin">${smithSeal('i', sealRing)}<span class="sname">${esc(d.name)}</span><span class="sline"></span>${d.tagline ? `<span class="stag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${smith ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-hidden="true"><div class="glow"></div><div class="burst">${burst}</div><div class="sin">${smithSeal('i', sealRing)}${logo ? `<img class="sname wm" src="${esc(logo)}" alt="" />` : `<span class="sname">${esc(d.name)}</span>`}<span class="sline"></span>${d.tagline ? `<span class="stag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${grand || flame || smith ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
 ${menu.theme === 'kebap' ? `<div class="embers" aria-hidden="true">${'<i></i>'.repeat(10)}</div>` : ''}
 ${smith ? `<div class="cinders" aria-hidden="true">${[8, 21, 34, 47, 59, 71, 83, 92].map((x, k) => `<i style="left:${x}%;animation-delay:${(k * 1.37) % 9}s;--x:${k % 2 ? -18 : 24}px"></i>`).join('')}</div><div class="brook" aria-hidden="true"></div>` : ''}
-${logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : smith ? smithSeal('h', sealRing) : ''}
-<h1>${esc(d.name)}</h1>
+${smith ? smithSeal('h', sealRing) : logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : ''}
+${smith && logo ? `<h1 class="wmh"><img class="wm" src="${esc(logo)}" alt="${esc(d.name)}" /></h1>` : `<h1>${esc(d.name)}</h1>`}
 ${d.tagline ? `<p class="tagline">${esc(d.tagline)}</p>` : ''}
 <div class="orn" aria-hidden="true"><i>✦</i></div>
 ${d.address ? `<p class="where"><bdi dir="ltr">${esc(d.address)}</bdi></p>` : ''}
