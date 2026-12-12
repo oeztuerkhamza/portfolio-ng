@@ -620,6 +620,15 @@ describe('Zwei Seiten: am Tisch und die ganze Karte', () => {
     const withFilter = renderMenu({ slug: 'x', lang: 'en', theme: 'orient', preview: false, data: menuData({ name: 'T', categories: cats })! }, 'https://breisgaudigital.de', { view: 'full' });
     assert.ok(withFilter.includes('class="filters"') && !withFilter.includes('A missing entry does not mean'));
   });
+  test('Theme schmiede mit Logo: Schriftzug statt Namen, Siegel bleibt', () => {
+    const logo = 'https://breisgau-digital.de/menu/sichelschmiede/schriftzug.webp';
+    const html = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: menuData({ name: 'Sichelschmiede', logoUrl: logo, categories: [{ title: 'A', items: [{ name: 'X' }] }] })! });
+    assert.ok(html.includes(`<h1 class="wmh"><img class="wm" src="${logo}" alt="Sichelschmiede" /></h1>`));
+    assert.ok(html.includes(`<img class="sname wm" src="${logo}" alt="" />`));
+    assert.ok(html.includes('class="seal"') && !html.includes('class="logo"'));
+    const warm = renderMenu({ slug: 'x', lang: 'de', theme: 'warm', preview: false, data: menuData({ name: 'S', logoUrl: logo, categories: [{ title: 'A', items: [{ name: 'X' }] }] })! });
+    assert.ok(warm.includes('class="logo"') && warm.includes('<h1>S</h1>'));
+  });
   test('allergenCodes: Kürzel am Gericht, Erklärung am Ende nur mit den vorkommenden Kürzeln', () => {
     const cats = [{ title: 'A', items: [{ name: 'X', allergens: ['milch', 'gluten'], additives: ['phosphat', 'farbstoff'] }, { name: 'Y' }] }];
     const stored = menuData({ name: 'T', allergenCodes: true, allergenFilter: false, footnote: 'Fuß', categories: cats })!;
