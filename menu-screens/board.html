@@ -150,7 +150,8 @@ const SCREENS = {
   2: { gruen: [false, true], hero: 470, pages: [ [[[2],[9]], [[6],[7]], [[8],[5]]], [[[11],[12]], [[13],[14]]] ] },
   // Ohne Box und Beilagen (Wunsch vom 12.12.2026): die stehen schon auf Bildschirm 2, die Schrift wird dadurch größer
   3: { gruen: true, hero: 560, pages: [ [[[15],[16]], [[17],[18],[19]]] ] },
-  4: { legend: true, big: true, hero: 400, pages: [ [[[10,0,10]], [[10,10,23]], [[10,23,36]]] ] },
+  // Mit Zutaten unter dem Namen (Wunsch vom 12.12.2026), darum zwei Seiten mit je zwei Spalten: sonst zu klein zum Lesen
+  4: { legend: true, big: true, hero: 400, pages: [ [[[10,0,9]], [[10,9,18]]], [[[10,18,27]], [[10,27,36]]] ] },
 }[screen];
 // Seit 11.12.2026 sind alle Seiten dunkel mit Orange-Gelb; gruen merkt nur noch, wo die Zeichenerklärung steht
 const veggie = (pi) => (Array.isArray(SCREENS.gruen) ? !!SCREENS.gruen[pi] : !!SCREENS.gruen);
@@ -217,6 +218,8 @@ let brushSeed = screen * 10;
 
 const label = (ci, it) => {
   if (ci === 8 || ci === 17) return it.name === 'Lahmacun' && it.desc ? [it.name, it.desc.replace('Mit nur mit', 'Nur mit')] : [it.name, ''];
+  // Pizza: Zutaten wie in der QR-Karte; „Auch vegan möglich" steht schon als Schild am Namen
+  if (ci === 10) return [it.name, (it.desc ?? '').replace(/\s*·?\s*Auch vegan möglich/i, '')];
   // Geschützter Bindestrich: „Hähnchen-Wrap" bricht nicht am Bindestrich um
   return [it.name.replace(/^(Freiburger Bowl|Humus Bowl) · /, '').replace(/(\p{L})-(\p{L})/gu, '$1‑$2'), it.sub ?? ''];
 };

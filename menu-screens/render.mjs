@@ -70,7 +70,10 @@ if (!vTeller.items.some((it) => it.name === 'Köfte Vegan Teller')) throw new Er
 vTeller.items = vTeller.items.filter((it) => it.name !== 'Köfte Vegan Teller');
 
 // Fleisch gibt es als Hähnchen oder Steak: „Kalb" heißt überall „Steak"
-for (const c of menu.categories) for (const it of c.items) it.name = it.name.replace(/\bKalb\b/g, 'Steak');
+for (const c of menu.categories) for (const it of c.items) {
+  it.name = it.name.replace(/\bKalb\b/g, 'Steak');
+  if (it.desc) it.desc = it.desc.replace(/\bKalbfleisch\b/g, 'Steakfleisch');
+}
 
 // Zuschläge: Extra Fleisch 2,50 €; bei der Pizza Fleisch oder Fisch 2,50 €, vegetarische Zutat 1,50 €.
 // Die Pizza-Zuschläge stehen nicht mehr im Hinweis oben, sondern unten auf dem Bildschirm (extras).
@@ -128,6 +131,13 @@ for (const [ci, title, price, f, extra] of [
   if (c.title !== title || c.items[2]?.name !== `${title} · Crispy Vegan` || !falloumi.includes(`'${name}', 'price', '${price}'`)) throw new Error(`${name}: Karte oder Migration passt nicht`);
   c.items.splice(2, 0, { name, price, diet: 'vegetarian', ...extra, img: `${FOTO_URL}${f}.jpg?v=1` });
 }
+// Bowls ohne Vegane Köfte wie in der Migration 20261212210000 (Rubrik 13 und 14, Gericht 5)
+const ohneKoefte = readFileSync(join(migrations, '20261212210000_freiburger_kebap_ohne_vegane_koefte.sql'), 'utf8');
+for (const ci of [13, 14]) {
+  const c = menu.categories[ci], name = `${c.title} · Vegane Köfte`;
+  if (c.items[5]?.name !== name || !ohneKoefte.includes(`'${name}'`)) throw new Error(`${name}: Karte oder Migration passt nicht`);
+  c.items.splice(5, 1);
+}
 
 // Wünsche vom 12.12.2026 wie in der Migration 20261212190000: Preise und Hinweise (Nummern wie in der Karte;
 // Rubrik, Nummer, Name und alter Wert müssen passen, sonst bricht das Rendern ab)
@@ -163,6 +173,8 @@ set(2, 6, 'Vegi Box', { sub: 'Mit Grillgemüse' });
 set(11, 0, 'Vegi', { sub: 'Mit Weichkäse' });
 set(11, 4, 'Falloumi', { sub: 'Mit Falafel und Halloumi' });
 set(11, 5, 'Freiburger Vegi', { sub: 'Mit Falafel, Halloumi, Grillgemüse, Bulgur, Salat und Soße' });
+set(12, 3, 'Vegi Teller', { sub: 'Mit Falafel, Halloumi, Grillgemüse, Weichkäse, Salat und Soße' });
+set(16, 4, 'Mix Vegan Teller', { sub: 'Mit Falafel, Crispy Vegan und veganem Döner' });
 
 // tv-freiburger-vegi ist das Falloumi-Sandwich (Migration 20261212110000): bei Freiburger Vegi kein Foto
 for (const c of menu.categories) for (const it of c.items) if (it.img?.includes('/tv-freiburger-vegi.')) delete it.img;
