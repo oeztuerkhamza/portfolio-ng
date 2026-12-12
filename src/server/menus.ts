@@ -69,6 +69,17 @@ export const ADDITIVES = [
 ] as const;
 export type Additive = (typeof ADDITIVES)[number];
 
+/** Kürzel wie auf gedruckten Karten: Allergene als Buchstaben (A–R), Zusatzstoffe als Ziffern. */
+export const ALLERGEN_CODES: Record<Allergen, string> = {
+  gluten: 'A', krebstiere: 'B', eier: 'C', fisch: 'D', erdnuesse: 'E', soja: 'F', milch: 'G',
+  schalenfruechte: 'H', sellerie: 'L', senf: 'M', sesam: 'N', sulfite: 'O', lupinen: 'P', weichtiere: 'R',
+};
+export const ADDITIVE_CODES: Record<Additive, string> = {
+  farbstoff: '1', konservierungsstoff: '2', antioxidationsmittel: '3', geschmacksverstaerker: '4', geschwefelt: '5', geschwaerzt: '6',
+  gewachst: '7', phosphat: '8', suessungsmittel: '9', phenylalanin: '10', koffein: '11', chinin: '12',
+};
+const ADDITIVE_ORDER = (Object.keys(ADDITIVE_CODES) as Additive[]).sort((a, b) => +ADDITIVE_CODES[a] - +ADDITIVE_CODES[b]);
+
 const DIET_WORDS: Record<string, Diet> ={ vegan: 'vegan', vegetarisch: 'vegetarian', vegetarian: 'vegetarian', veg: 'vegetarian', vejetaryen: 'vegetarian' };
 
 /**
@@ -168,6 +179,8 @@ export interface MenuData {
   fullOnly?: boolean;
   /** false: Allergene stehen beim Gericht, aber ohne Filter „ohne …", weil die Angaben nicht als vollständig geprüft sind. */
   allergenFilter?: false;
+  /** true: Allergene und Zusatzstoffe als Kürzel am Gericht (A, C, G · 2, 3), die Erklärung steht am Ende der Karte. */
+  allergenCodes?: true;
   /** Übersetzungen im Textformat von `parseMenuText`, je Sprache; gleiche Reihenfolge wie das Original. */
   translations?: Partial<Record<MenuLang, string>>;
   categories: MenuCategory[];
@@ -333,6 +346,7 @@ export function menuData(input: unknown): MenuData | null {
     stepsOnly: d['stepsOnly'] === true ? true : undefined,
     fullOnly: d['fullOnly'] === true ? true : undefined,
     allergenFilter: d['allergenFilter'] === false ? false : undefined,
+    allergenCodes: d['allergenCodes'] === true ? true : undefined,
     welcome: perLang(d['welcome'], 600),
     creditsUrl: httpsUrl(d['creditsUrl']) ?? undefined,
     sections: d['sections'] === 'collapsed' ? 'collapsed' : undefined,
@@ -660,6 +674,8 @@ li.has-img:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(40,25,10,.
 .dish{aspect-ratio:3/2;filter:saturate(1.04) contrast(1.02)}
 .has-img .txt{padding:14px 20px 2px}
 .foot-note{text-align:center;font:italic .8rem/1.6 ${SERIF};border-top:0;position:relative}
+.legend{font-family:${SERIF};border-top-color:rgba(122,84,40,.3)}
+.legend h3{font-weight:600;color:#7a5428}
 .foot-note::before{content:"";display:block;width:84px;height:18px;margin:0 auto 14px;background:${curl} center/84px 18px no-repeat}
 .btn{border-radius:4px;background:linear-gradient(180deg,#3a2a1c,#1d140c);color:#ecd6a0;border:1px solid ${brass};font-family:${SERIF};letter-spacing:.04em;box-shadow:0 10px 22px -14px rgba(0,0,0,.8)}
 .btn.ghost{background:transparent;color:#6b3a1a;border:1px solid rgba(139,74,34,.35)}
@@ -1140,6 +1156,15 @@ a:focus-visible,button:focus-visible{outline:2px solid ${t.accent};outline-offse
 .alg label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .alg input{accent-color:${t.accent}}
 .fnote{margin:10px 0 0;color:${t.dim};font-size:.74rem;line-height:1.5}
+.codes{margin-inline-start:5px;color:${t.dim};font-size:.66rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.legend{margin:36px 0 0;padding-top:18px;border-top:1px solid ${t.line};color:${t.dim};font-size:.78rem;line-height:1.5}
+.legend h3{margin:12px 0 6px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.legend dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 14px;margin:0}
+.legend dl div{display:flex;gap:6px}
+.legend dt{min-width:1.4em;font-weight:700}
+.legend dd{margin:0}
+.legend p{margin:12px 0 0;font-size:.72rem}
+.legend+.foot-note{margin-top:14px;border-top:0}
 .nomatch{margin:22px 0;text-align:center;color:${t.dim}}
 .cta{margin:18px 0 0}
 .social{display:flex;gap:10px;margin:10px 0 0}
@@ -1627,7 +1652,22 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const hasDiet = allItems.some((i) => i.diet);
   const listsAllergens = allItems.some((i) => i.allergens);
   const hasAllergens = listsAllergens && d.allergenFilter !== false;
-  const allergenNote = listsAllergens && !hasAllergens ? `<p class="fnote">${esc(ALLERGEN_NOTE[lang])}</p>` : '';
+  // Kürzel am Gericht und unten die Erklärung, nur mit den Kürzeln, die auf der Karte vorkommen; der Hinweis steht dann dort.
+  const codes = d.allergenCodes === true;
+  const allergenNote = listsAllergens && !hasAllergens && !codes ? `<p class="fnote">${esc(ALLERGEN_NOTE[lang])}</p>` : '';
+  const usedAl = ALLERGENS.filter((a) => allItems.some((i) => i.allergens?.includes(a)));
+  const usedAd = ADDITIVE_ORDER.filter((a) => allItems.some((i) => i.additives?.includes(a)));
+  const codeHtml = (o: MenuItem) => {
+    const parts = [
+      (o.allergens ?? []).map((a) => ALLERGEN_CODES[a]).join(', '),
+      ADDITIVE_ORDER.filter((a) => o.additives?.includes(a)).map((a) => ADDITIVE_CODES[a]).join(', '),
+    ].filter(Boolean);
+    return parts.length ? `<sup class="codes" dir="ltr">${esc(parts.join(' · '))}</sup>` : '';
+  };
+  const legendHtml =
+    codes && (usedAl.length || usedAd.length)
+      ? `<aside class="legend">${usedAl.length ? `<h3>${esc(fl.allergens)}</h3><dl>${usedAl.map((a) => `<div><dt>${ALLERGEN_CODES[a]}</dt><dd>${esc(al[a])}</dd></div>`).join('')}</dl>` : ''}${usedAd.length ? `<h3>${esc(adl.title)}</h3><dl>${usedAd.map((a) => `<div><dt>${ADDITIVE_CODES[a]}</dt><dd>${esc(adl.names[a])}</dd></div>`).join('')}</dl>` : ''}<p>${esc(ALLERGEN_NOTE[lang])}</p></aside>`
+      : '';
   const filtersUi =
     hasDiet || hasAllergens
       ? `<div class="filters" role="group" aria-label="${esc(fl.filter)}">
@@ -1666,7 +1706,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
             ? `<button type="button" class="add" data-n="${esc(o.name)}" data-c="${priceCents(o.price) ?? ''}" aria-label="${esc(`${ol.add}: ${it.name}`)}">+</button>`
             : '';
           const img = httpsUrl(it.img);
-          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}</div></li>`;
+          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
         })
         .join('')}</ul>${fold ? '</details>' : ''}</section>`,
     )
@@ -1818,7 +1858,7 @@ ${wizard || social ? `<div class="cta${stepsOnly ? ' only' : ''}">${wizard ? `<b
 ${stepsOnly ? `<noscript>${navHtml}${cats.length ? body : ''}</noscript>` : `${navHtml}
 ${filtersUi}${allergenNote}
 ${cats.length ? body : `<p class="empty">${esc(l.empty)}</p>`}`}
-${!stepsOnly ? footHtml : ''}
+${!stepsOnly ? `${legendHtml}${footHtml}` : ''}
 ${actions.length && !stepsOnly ? `<div class="actions">${actions.join('')}</div>` : ''}
 <p class="foot">${credits ? `<a href="${esc(credits)}" rel="noopener">${esc(l.credits)}</a> · ` : ''}${site ? `<a href="${esc(site)}" rel="noopener">${esc(site.replace(/^https:\/\//, ''))}</a>` : 'Breisgau Digital'}</p>
 </main>

@@ -620,6 +620,22 @@ describe('Zwei Seiten: am Tisch und die ganze Karte', () => {
     const withFilter = renderMenu({ slug: 'x', lang: 'en', theme: 'orient', preview: false, data: menuData({ name: 'T', categories: cats })! }, 'https://breisgaudigital.de', { view: 'full' });
     assert.ok(withFilter.includes('class="filters"') && !withFilter.includes('A missing entry does not mean'));
   });
+  test('allergenCodes: Kürzel am Gericht, Erklärung am Ende nur mit den vorkommenden Kürzeln', () => {
+    const cats = [{ title: 'A', items: [{ name: 'X', allergens: ['milch', 'gluten'], additives: ['phosphat', 'farbstoff'] }, { name: 'Y' }] }];
+    const stored = menuData({ name: 'T', allergenCodes: true, allergenFilter: false, footnote: 'Fuß', categories: cats })!;
+    assert.equal(stored.allergenCodes, true);
+    const html = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: stored }, 'https://breisgaudigital.de', { view: 'full' });
+    assert.ok(html.includes('<sup class="codes" dir="ltr">A, G · 1, 8</sup>'));
+    assert.ok(!html.includes('<p class="contains">'));
+    assert.ok(html.includes('<dt>A</dt><dd>Gluten</dd>') && html.includes('<dt>G</dt><dd>Milch</dd>') && !html.includes('<dt>C</dt>'));
+    assert.ok(html.includes('<dt>1</dt><dd>mit Farbstoff</dd>') && html.includes('<dt>8</dt><dd>mit Phosphat</dd>'));
+    assert.ok(html.indexOf('class="legend"') < html.indexOf('class="foot-note"'));
+    assert.equal(html.split('Fehlt eine Angabe').length - 1, 1);
+    const tr = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: { ...stored, translations: { tr: '# A\nX\nY' } } }, 'https://breisgaudigital.de', { view: 'full', lang: 'tr' });
+    assert.ok(tr.includes('<dt>G</dt><dd>Süt</dd>') && tr.includes('<dt>1</dt><dd>renklendirici</dd>'));
+    const none = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: menuData({ name: 'T', allergenCodes: true, categories: [{ title: 'A', items: [{ name: 'Y' }] }] })! });
+    assert.ok(!none.includes('class="legend"'));
+  });
   test('ganze Karte: Instagram und Google haben auch ohne Assistent ihre feste Größe', () => {
     const html = renderMenu({ ...base, data: { ...data, instagramUrl: 'https://www.instagram.com/x' } }, 'https://breisgaudigital.de', { view: 'full' });
     assert.ok(html.includes('class="social"') && html.includes('.social .ico{flex:0 0 auto;width:24px;height:24px}'));
