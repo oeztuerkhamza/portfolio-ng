@@ -52,3 +52,6 @@ Thumbs.db
 # mit Angaben zu Krankenversicherung, Miete und Lebenshaltung hat darin
 # nichts zu suchen — und aus der Git-Historie wäre es nicht mehr zu entfernen.
 /Businesskonzept-*
+
+# TV-Menüvideos: gerenderte Ausgaben
+/menu-screens/out/

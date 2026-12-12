@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>Freiburger Kebap – Menütafel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070505;color:#fff;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+/* Dunkle Bildschirme (Fleisch, Pizza) */
+/* Anthrazit statt Schwarz */
+#bg{position:absolute;inset:0;background:radial-gradient(1500px 900px at 30% 0,#4b4f54,#3a3e42 55%,#2c2f33)}
+/* Anthrazit-Arbeitsplatte: feines Gesteinskorn und weiche Wolken statt Streifen (steht still) */
+#stripes{position:absolute;inset:0;transform:none!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E");background-size:600px 600px}
+#glow{position:absolute;right:-250px;top:100px;width:1300px;height:1100px;background:radial-gradient(closest-side,rgba(255,165,0,.17),transparent)}
+.ember{position:absolute;border-radius:50%;background:#ffb04a;box-shadow:0 0 14px 5px rgba(255,100,20,.7)}
+/* Grüne Bildschirme (vegetarisch, vegan): unscharfes Gemüsefoto, weiß überzogen */
+#photo{position:absolute;left:-96px;top:-54px;width:2112px;height:1188px}
+#wash{position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,.9),rgba(238,250,233,.74) 55%,rgba(150,214,138,.5))}
+/* Fallende Blätter auf den grünen Seiten, halb durchsichtig und hinter dem weißen Feld */
+#leaves{position:absolute;inset:0;overflow:hidden}
+.leaf{position:absolute;left:0;top:0;background:center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(16,70,32,.3))}
+/* Dunkle und grüne Ebenen liegen beide da: seek() blendet sie über die Deckkraft, auch beim Seitenwechsel */
+#panel{position:absolute;border-radius:34px;background:rgba(255,255,255,.82);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 2px #fff}
+/* Keine Kopfleiste: Logo oben rechts in der Ecke, darunter die Seitenpunkte; die Liste beginnt oben */
+header{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 40px 0}
+#lw{display:grid;justify-items:center}#lw img{grid-area:1/1}
+#logoG{height:150px;opacity:0;box-sizing:content-box;padding:8px 22px;border-radius:28px;background:#050505;box-shadow:0 8px 24px rgba(10,60,25,.4)}
+#logo{height:150px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.8))}
+/* Auf dem hellen Grün: dunkelgrüner Schein, damit das weiße „KEBAP" lesbar bleibt */
+body.gruen #logo{filter:drop-shadow(0 0 2px rgba(6,40,18,.95)) drop-shadow(0 0 14px rgba(6,40,18,.85))}
+/* Pizza-Bildschirm (big): große Überschrift */
+body.big h2{font-size:54px;padding:12px 56px 18px 34px}
+#dots{display:flex;gap:10px}
+#dots i{width:64px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+#dots b{display:block;height:100%;background:#ffb000}
+body.gruen #dots b{background:#3dcc3d}
+#list{position:absolute;left:40px}
+.page{position:absolute;inset:0;display:flex;gap:30px}
+.col{flex:1;min-width:0}
+.fit{transform-origin:0 0}
+.cat{margin-bottom:22px}
+.head{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+/* Überschrift auf einem Pinselstrich (Bild kommt aus brush()) */
+h2{display:inline-block;font-size:42px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:12px 46px 16px 30px;margin:0 0 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
+body.gruen h2{color:#0b1d10;text-shadow:none}
+.note .pill{display:inline-block;margin:4px 6px 2px 0;padding:4px 18px 6px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;font-size:1.12em;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+body.gruen .note .pill{background:#1f8a36;color:#fff}
+.note{font-size:19px;color:#e2d4ce;margin:0 0 6px;line-height:1.3}
+body.gruen .note{color:#2c6e3c;font-weight:600}
+.row{display:flex;align-items:baseline;gap:12px;padding:7px 14px;border-radius:12px;font-size:31px;font-weight:700;line-height:1.18;border-bottom:1px solid rgba(255,255,255,.09)}
+body.gruen .row{color:#10261a;font-weight:800;border-bottom-color:rgba(20,90,40,.13)}
+/* Gerichtname etwas größer als der Preis */
+.row .n{flex:1;min-width:0;font-size:1.08em}
+.row small{display:block;font-size:19px;font-weight:500;color:#cdbfb9}
+body.gruen .row small{color:#2b8a3e;font-weight:600}
+.row .p{font-weight:900;color:#ffc63d;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.gruen .row .p{color:#d9480f}
+/* Allergen- und Zusatzstoff-Kürzel klein hinter dem Namen */
+.c{font-size:.4em;font-weight:700;color:#ffd98a;margin-left:6px;vertical-align:.9em;letter-spacing:.02em}
+body.gruen .c{color:#2f9e44}
+.row.hot{background:linear-gradient(90deg,#ffc21a,#ff9500);box-shadow:0 6px 24px rgba(255,165,0,.45)}
+body.gruen .row.hot{background:linear-gradient(90deg,#2fb344,#1b7a30);box-shadow:0 6px 22px rgba(30,140,60,.45)}
+.row.hot,.row.hot .p,.row.hot small,.row.hot .c{color:#17110a!important}
+.saucen .sc{text-align:center;width:100%}
+.saucen img{display:block;margin:0 auto;border-radius:50%;box-shadow:0 5px 12px rgba(16,70,32,.3)}
+.saucen span{display:block;margin-top:3px;font-size:14.5px;line-height:1.1;font-weight:800;color:#1f6f35;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;height:19px}
+/* Bowls: Toppings mit gleichem Preis in einer Zeile */
+.grp .n{line-height:1.42}
+.grp .t{display:inline-block;margin-right:22px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:31px;font-weight:700}
+th{font-size:22px;color:#e2d4ce;text-align:right;padding:6px 14px;text-transform:uppercase}
+td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.09)}
+td:first-child{font-size:1.08em}
+td+td{text-align:right;color:#ffc63d;font-weight:900;white-space:nowrap}
+th img.wi{display:block;width:104px;height:104px;margin:0 auto 6px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #ffb000}
+tr.wnr td{border-bottom:0!important;padding-bottom:0!important;white-space:normal;font-size:.86em;text-align:left}
+tr.wdr td{padding-top:4px!important}
+td small{display:block;font-size:19px;font-weight:500;color:#cdbfb9}
+td small.yfs{font-size:15px;white-space:nowrap;letter-spacing:-.2px;color:#ffc21a;font-weight:700;margin-top:2px}
+/* Vegan / vegetarisch: eigene Siegel (Kreis mit Blatt), beide grün */
+.seal{display:inline-block;width:1.25em;height:1.25em;margin-left:9px;vertical-align:-.24em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.vm{display:inline-block;margin-left:9px;padding:3px 11px 4px;border-radius:999px;font-size:16px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;vertical-align:.3em;white-space:nowrap;line-height:1.1;border:2px solid #4cd45c;color:#b5f5bc;background:rgba(22,120,50,.35)}
+body.gruen .vm{border-color:#2f9e44;color:#16702c;background:#e6f7e9}
+.row.hot .vm{border-color:#17110a;color:#17110a;background:rgba(255,255,255,.35)}
+/* V-Label ganz (mit Schriftzug) neben der Überschrift einer rein veganen oder vegetarischen Rubrik */
+.tag{display:inline-block;height:88px;width:auto;margin:0 0 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+#key{position:absolute;display:flex;align-items:center;gap:30px;font-size:21px;font-weight:700;color:#e2d4ce}
+#key span{display:inline-flex;align-items:center;gap:8px}
+body.gruen #key{color:#1f5130}
+#key .seal{width:34px;height:34px;margin:0}
+#key .vm{margin:0;vertical-align:0}
+/* Allergene und Zusatzstoffe: nur auf dem Pizza-Bildschirm, für alle vier */
+/* Pizza-Zuschläge unten über der Legende */
+#extras{position:absolute;left:40px;top:916px;display:none;align-items:center;gap:56px;padding:0 14px;font-size:30px;font-weight:800}
+#extras span{display:inline-flex;align-items:center;gap:14px}
+#extras i{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#ffb000;color:#17110a;font-style:normal;font-weight:900;font-size:30px;line-height:1;box-shadow:0 4px 12px rgba(255,165,0,.45)}
+#extras em{font-style:normal;font-weight:900;color:#ffc63d;font-variant-numeric:tabular-nums}
+/* Legende in kleiner Schrift ganz unten */
+#legend{position:absolute;left:40px;bottom:16px;width:1840px;display:none;padding:8px 20px;border-radius:18px;background:rgba(0,0,0,.5);border-top:3px solid #ffb000;font-size:16px;line-height:1.3;color:#e2d4ce}
+#legend b{color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
+#legend em{font-style:normal;color:#ffc63d;font-weight:900}
+#legend .k{display:flex;align-items:center;gap:18px;margin-top:3px;font-size:15px}
+#legend .k span{display:inline-flex;align-items:center;gap:6px}
+#legend .k .seal{width:26px;height:26px;margin:0}
+#legend .k .vm{margin:0;vertical-align:0;font-size:12px;padding:2px 8px 3px}
+#heroBox{position:absolute;right:40px;width:608px;height:776px;transform-origin:100% 0}
+#frame{position:absolute;left:0;top:0;width:608px;height:608px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 4px #ffb000,0 30px 70px rgba(0,0,0,.65);background:#1d1d20}
+body.gruen #frame{box-shadow:0 0 0 4px #2fb344,0 30px 70px rgba(10,60,25,.45)}
+#frame img{position:absolute;max-width:none}
+#ring{position:absolute;left:-34px;top:-34px;width:676px;height:676px;border-radius:50%;border:5px dashed rgba(255,198,61,.75)}
+body.gruen #ring{border-color:rgba(255,255,255,.95)}
+#hname{position:absolute;left:-60px;right:-60px;top:644px;text-align:center;font-size:44px;font-weight:900;line-height:1.1;text-shadow:0 4px 14px #000}
+body.gruen #hname{color:#0d2b17;text-shadow:0 0 18px #fff,0 0 6px #fff,0 0 2px #fff}
+#hname small{display:block;font-size:24px;font-weight:700;color:#ffc21a;text-transform:uppercase;margin-bottom:4px}
+body.gruen #hname small{color:#1f7a32}
+#hname .tags{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}
+#hname .tag{height:84px;margin:0}
+#hname .vm{margin:0;font-size:18px;vertical-align:0}
+#badge{position:absolute;right:-12px;top:450px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe07a,#ffb800);color:#1b1111;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;font-size:54px;box-shadow:0 14px 34px rgba(0,0,0,.55);border:6px solid #fff}
+#badge small{font-size:26px;margin-top:-8px}
+#halal{position:absolute;right:28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1fa463,#0b6b3a);border:5px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+#halal[hidden]{display:none}
+#halal::before{content:"";position:absolute;inset:7px;border-radius:50%;border:2px dashed rgba(255,255,255,.75)}
+#halal .ar{font:700 44px/1 "Segoe UI",Tahoma,Arial,sans-serif;margin-top:-4px}
+#halal .la{font-size:27px;font-weight:900;letter-spacing:.14em;margin:2px 0 0 .14em}
+#halal .st{font-size:13px;letter-spacing:.3em;margin-top:2px}
+</style>
+<div id="bg"></div><div id="stripes"></div><div id="glow"></div><div id="embers"></div>
+<img id="photo" src="gruen.jpg"><div id="wash"></div>
+<div id="panel"></div><div id="leaves"></div>
+<header><div id="lw"><img id="logo" src="../public/menu/freiburger-kebap/logo.png"><img id="logoG" src="logo-vegan.png"></div><div id="dots"></div></header>
+<div id="list"></div><div id="key"></div><div id="extras"></div><div id="legend"></div>
+<div id="heroBox"><div id="hero"><div id="ring"></div><div id="frame"><img id="a"><img id="b"></div><div id="badge"></div><div id="hname"></div></div></div>
+<div id="halal" hidden><div class="ar">حلال</div><div class="la">HALAL</div><div class="st">★★★</div></div>
+<script src="menu-data.js"></script>
+<script src="bbox.js"></script>
+<script>
+const LOOP = 48, SLIDE = 3;
+const C = MENU.categories;
+const screen = +(new URLSearchParams(location.search).get('s') || 1);
+
+// Ein Eintrag je Seite: Spalten mit Rubriken. [Index] oder [Index, von, bis].
+// gruen: Seiten mit den vegetarischen und veganen Gerichten (true = alle Seiten, sonst je Seite); hero: Durchmesser des Fotokreises.
+const SCREENS = {
+  1: { hero: 440, pages: [ [[['doener']], [[1]]], [[[3]], [[4]]] ] },
+  2: { gruen: [false, true], hero: 470, pages: [ [[[2],[9]], [[6],[7]], [[8],[5]]], [[[11],[12]], [[13],[14]]] ] },
+  3: { gruen: true, hero: 560, pages: [ [[[15],[16],[19],[5,0,6,1]], [[17],[18],[2,4,10,1]]] ] },
+  4: { legend: true, big: true, hero: 400, pages: [ [[[10,0,10]], [[10,10,23]], [[10,23,36]]] ] },
+}[screen];
+// Seit 11.12.2026 sind alle Seiten dunkel mit Orange-Gelb; gruen merkt nur noch, wo die Zeichenerklärung steht
+const veggie = (pi) => (Array.isArray(SCREENS.gruen) ? !!SCREENS.gruen[pi] : !!SCREENS.gruen);
+// Auf Wunsch (11.12.2026): die vegetarische Seite von Bildschirm 2 und der vegane Bildschirm 3 sind grün-weiß mit fallendem Gemüse; alle anderen bleiben dunkel
+const green = (pi) => (screen === 2 || screen === 3) && veggie(pi);
+document.body.classList.toggle('gruen', green(0));
+document.body.classList.toggle('big', !!SCREENS.big);
+
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const $ = (id) => document.getElementById(id);
+const src = (u) => '../public/menu/' + u.split('/menu/')[1].split('?')[0];
+const AL = { gluten: ['A', 'Gluten'], krebstiere: ['G', 'Krebstiere'], eier: ['H', 'Eier'], fisch: ['I', 'Fisch'], erdnuesse: ['J', 'Erdnüsse'], soja: ['K', 'Soja'], milch: ['L', 'Milch'], schalenfruechte: ['M', 'Schalenfrüchte'], sesam: ['U', 'Sesam'], sellerie: ['V', 'Sellerie'], senf: ['W', 'Senf'], sulfite: ['X', 'Sulfite'], lupinen: ['Y', 'Lupinen'], weichtiere: ['Z', 'Weichtiere'] };
+const ZU = ['Farbstoff', 'Konservierungsstoff', 'Süßungsmittel', 'Phosphat', 'Antioxidationsmittel', 'Geschmacksverstärker', 'geschwärzt', 'geschwefelt', 'gewachst', 'Phenylalaninquelle', 'Koffein', 'Chinin'];
+const ZK = ['farbstoff', 'konservierungsstoff', 'suessungsmittel', 'phosphat', 'antioxidationsmittel', 'geschmacksverstaerker', 'geschwaerzt', 'geschwefelt', 'gewachst', 'phenylalanin', 'koffein', 'chinin'];
+const codes = (it) => {
+  const a = (it.allergens ?? []).filter((x) => AL[x]).sort((x, y) => AL[x][0].localeCompare(AL[y][0]));
+  const z = (it.additives ?? []).map((x) => ZK.indexOf(x) + 1).filter((n) => n > 0).sort((x, y) => x - y);
+  const txt = [...a.map((x) => AL[x][0]), ...z].join(',');
+  return txt ? `<span class="c">${txt}</span>` : '';
+};
+
+// Eigene Siegel statt des V-Labels (das ist eine geschützte Marke): grüner Kreis mit Blatt.
+// Vegan dunkelgrün mit weißem Blatt, vegetarisch hellgrün mit dunklem Blatt.
+// V-Label (Lizenz laut Wirt vorhanden, Dateien aus v-label/ausschneiden.py):
+// kleiner Kreis neben dem Gericht und in der Zeichenerklärung, ganzes Zeichen mit Schriftzug an der Rubrik.
+// width/height geben das Seitenverhältnis vor, damit die Liste schon vor dem Laden richtig vermessen wird.
+const VL = {
+  vegan: { kreis: ['vegan-kreis', 228, 229], ganz: ['vegan', 228, 304], alt: 'Vegan' },
+  vegetarian: { kreis: ['vegetarisch-kreis', 236, 236], ganz: ['vegetarisch', 256, 299], alt: 'Vegetarisch' },
+};
+const vimg = (cls, [file, w, h], alt) => `<img class="${cls}" src="v-label/${file}.png" width="${w}" height="${h}" alt="${alt}">`;
+const SEAL = Object.fromEntries(Object.entries(VL).map(([d, v]) => [d, vimg('seal', v.kreis, v.alt)]));
+const tag = (d) => (VL[d] ? vimg('tag', VL[d].ganz, VL[d].alt) : '');
+const veganOk = (it) => /vegan möglich/i.test(it.desc ?? '');
+const VM = '<span class="vm">vegan möglich</span>';
+// Siegel am Gericht; steht das Schild schon an der Rubrik, nur noch „vegan möglich"
+const dietMarks = (it, all) => (all ? '' : SEAL[it.diet] ?? '') + (veganOk(it) ? VM : '');
+
+// Pinselstrich als SVG; seed macht jeden Strich etwas anders, aber in jedem Video gleich
+const brush = (color, seed) => {
+  let s = seed * 7919 + 17;
+  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const W = 600, H = 120, pts = [];
+  for (let x = 26; x <= W - 30; x += 18) pts.push([x, 15 + r() * 8 + Math.sin(x / 90 + seed) * 3]);
+  for (let y = 18; y <= H - 16; y += 7) pts.push([W - 30 + r() * 26 - (y % 14 ? 12 : 0), y]);
+  for (let x = W - 30; x >= 26; x -= 18) pts.push([x, H - 13 - r() * 8 + Math.sin(x / 70 + seed) * 3]);
+  for (let y = H - 16; y >= 18; y -= 7) pts.push([24 - r() * 20 + (y % 14 ? 9 : 0), y]);
+  let marks = `<path d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}Z"/>`;
+  // Borsten: dünne Striche, die an den Enden über die Farbe hinaus laufen
+  for (let i = 0; i < 16; i++) {
+    const y = 16 + r() * (H - 32), h = 1.5 + r() * 4, x0 = 2 + r() * 70, x1 = W - 60 + r() * 58;
+    marks += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${(x1 - x0).toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" opacity="${(0.5 + r() * 0.5).toFixed(2)}"/>`;
+  }
+  // Schlieren in der Farbe: heller und dunkler
+  for (let i = 0; i < 10; i++) {
+    const y = 22 + r() * (H - 44), h = 2 + r() * 6, x0 = 40 + r() * 140, w = Math.min(180 + r() * 320, W - 70 - x0);
+    marks += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h / 2).toFixed(1)}" fill="${r() < 0.6 ? '#fff' : '#000'}" opacity="${(0.06 + r() * 0.12).toFixed(2)}"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><filter id="f" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.55" numOctaves="2" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter><g filter="url(#f)" fill="${color}">${marks}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+const brushColor = (pi) => (green(pi) ? '#3dcc3d' : '#ffb300');
+let brushSeed = screen * 10;
+
+const label = (ci, it) => {
+  if (ci === 8 || ci === 17) return it.name === 'Lahmacun' && it.desc ? [it.name, it.desc.replace('Mit nur mit', 'Nur mit')] : [it.name, ''];
+  // Geschützter Bindestrich: „Hähnchen-Wrap" bricht nicht am Bindestrich um
+  return [it.name.replace(/^(Freiburger Bowl|Humus Bowl) · /, '').replace(/(\p{L})-(\p{L})/gu, '$1‑$2'), ''];
+};
+
+// Größen: Fotokreis rechts, Liste links daneben
+// Ohne Kopfleiste beginnt die Liste oben; auf dem Pizza-Bildschirm darunter Zuschläge (ab 916) und Legende
+const HERO = SCREENS.hero, LIST_TOP = 40;
+const LIST_W = 1920 - 40 - 40 - HERO - 40;
+// grüne Seiten: unten im weißen Feld steht noch die Zeichenerklärung
+const listH = (pi) => (SCREENS.legend ? 900 : veggie(pi) ? 1004 : 1056) - LIST_TOP;
+Object.assign($('list').style, { top: LIST_TOP + 'px', width: LIST_W + 'px', height: 1056 - LIST_TOP + 'px' });
+Object.assign($('panel').style, { left: '20px', top: '20px', width: LIST_W + 40 + 'px', height: 1080 - 20 - 18 + 'px' });
+Object.assign($('key').style, { left: '46px', top: '1014px' });
+
+const pages = SCREENS.pages.map((cols, pi) => {
+  const page = el('div', 'page'), feats = [], anim = [];
+  $('list').append(page);
+  cols.forEach((col, colIndex) => {
+    const colEl = el('div', 'col'), fit = el('div', 'fit');
+    colEl.append(fit); page.append(colEl);
+    for (const [ci, from, to, own] of col) {
+      const cat = C[ci === 'doener' ? 0 : ci];
+      const box = el('div', 'cat'); fit.append(box);
+      // Eine geteilte Rubrik (Pizza) zeigt Überschrift und Hinweis nur in der ersten Spalte der Seite;
+      // in der zweiten bleiben sie unsichtbar stehen, damit die Zeilen auf gleicher Höhe beginnen.
+      const ghost = from != null && colIndex > 0 && !own;
+      // Ist die ganze Rubrik vegan oder vegetarisch, steht das Schild einmal neben der Überschrift
+      const all = cat.items.every((it) => it.diet === cat.items[0].diet) && SEAL[cat.items[0].diet] ? cat.items[0].diet : null;
+      const head = el('div', 'head', `<h2>${ci === 'doener' ? 'Fleisch Wrap' : cat.title}</h2>${ghost ? '' : tag(all)}`);
+      head.firstChild.style.backgroundImage = brush(brushColor(pi), brushSeed++);
+      if (ghost) head.firstChild.style.visibility = 'hidden';
+      box.append(head); anim.push(head);
+      if (cat.note) { const n = el('div', 'note', cat.note.replace(/ €/g, '\u00a0€').split(/(?<=\.)\s+(?=[A-ZÄÖÜ])/).map((t) => (t.includes('€') ? `<span class="pill">${t.replace(/\.$/, '')}</span>` : t)).join(' ')); if (ghost) n.style.visibility = 'hidden'; box.append(n); anim.push(n); }
+      if (ci === 'doener') {
+        // Tabelle: Zeilen Döner / Spezial / Pomm, Spalten die Fleischsorten, die es in der Karte gibt
+        const kinds = [['Döner', 'Mit Fleisch, Salat und Soße', ''], ['Spezial', 'Mit Fleisch, Weichkäse, Salat und Soße', 'Spezial '], ['Pomm', 'Mit Fleisch, Pommes, Salat und Soße', 'Pomm ']];
+        const meats = [...new Set(cat.items.map((it) => it.name.split(' · ')[1]))];
+        const find = (pre, m) => cat.items.find((it) => it.name === `${pre}Yufka, Fladen oder Sandwich · ${m}`);
+        const t = el('table', '', `<tr><th></th>${meats.map((m) => `<th>${find('', m)?.img ? `<img class="wi" src="${src(find('', m).img)}">` : ''}${m}</th>`).join('')}</tr>` +
+          kinds.map(([n, d, pre]) => `<tr class="wnr"><td colspan="${meats.length + 1}">${pre}Yufka, Fladen oder Sandwich${codes(find(pre, meats[0]))}</td></tr><tr class="wdr"><td><small>${d}</small></td>${meats.map((m) => `<td style="white-space:nowrap">${find(pre, m)?.price ? find(pre, m).price + '&nbsp;€' : '–'}</td>`).join('')}</tr>`).join(''));
+        box.append(t); anim.push(t);
+        for (const [n, , pre] of kinds) for (const m of meats) {
+          const it = find(pre, m);
+          if (it?.img) feats.push({ img: src(it.img), name: `${n === 'Döner' ? '' : n + ' '}${m === 'Steak' ? 'Steak Yufka' : m} Wrap`, cat: 'Fleisch Wrap', price: it.price });
+        }
+        continue;
+      }
+      if (ci === 13 || ci === 14) {
+        // Bowls: alle Toppings mit gleichem Preis in einer Zeile
+        const groups = [];
+        for (const it of cat.items) {
+          let g = groups.find((x) => x.price === it.price);
+          if (!g) groups.push((g = { price: it.price, items: [] }));
+          g.items.push(it);
+        }
+        for (const g of groups) {
+          const row = el('div', 'row grp', `<span class="n">${g.items.map((it) => `<span class="t">${label(ci, it)[0]}${codes(it)}${dietMarks(it, all)}</span>`).join('')}</span><span class="p">${g.price} €</span>`);
+          box.append(row); anim.push(row);
+          for (const it of g.items) if (it.img) feats.push({ img: src(it.img), name: label(ci, it)[0], cat: cat.title, price: it.price, row, diet: it.diet, vm: veganOk(it) });
+        }
+        continue;
+      }
+      for (const it of cat.items.slice(from ?? 0, to ?? cat.items.length)) {
+        const [n, sub] = label(ci, it);
+        const row = el('div', 'row', `<span class="n">${n}${codes(it)}${dietMarks(it, all)}${sub ? `<small>${sub}</small>` : ''}</span><span class="p">${it.price} €</span>`);
+        box.append(row); anim.push(row);
+        if (it.img) feats.push({ img: src(it.img), name: n, cat: cat.title, price: it.price, row, diet: it.diet, vm: veganOk(it) });
+      }
+    }
+  });
+  return { page, feats, anim };
+});
+// Seiten so groß wie möglich setzen (höchstens 1,6-fach), alle Spalten gleich.
+// Eine zu breite Überschrift bremst die Liste nicht: alle Überschriften der Seite werden gemeinsam kleiner.
+pages.forEach(({ page }, pi) => {
+  // im Thema der Seite messen: auf grünen Seiten ist die Schrift fetter
+  document.body.classList.toggle('gruen', green(pi));
+  const LIST_H = listH(pi);
+  const fits = [...page.querySelectorAll('.fit')], heads = [...page.querySelectorAll('h2')];
+  const size = (k) => {
+    fits.forEach((f) => { f.style.width = 100 / k + '%'; f.style.transform = `scale(${k})`; });
+    heads.forEach((h) => (h.style.fontSize = ''));
+    // Nur die Schrift wird kleiner, der Innenabstand (pad) bleibt; 14 = negativer Rand links
+    const pad = (h) => parseFloat(getComputedStyle(h).paddingLeft) + parseFloat(getComputedStyle(h).paddingRight);
+    const r = Math.min(1, ...heads.map((h) => (h.closest('.fit').clientWidth + 14 - pad(h)) / (h.offsetWidth - pad(h))));
+    if (r < 1) heads.forEach((h) => (h.style.fontSize = parseFloat(getComputedStyle(h).fontSize) * r * 0.98 + 'px'));
+  };
+  let k = 1.6;
+  for (size(k); k > 0.6 && fits.some((f) => f.scrollHeight * k > LIST_H || f.scrollWidth > f.clientWidth + 1); size(k)) k -= 0.02;
+  page.dataset.k = k.toFixed(2);
+  // Bleibt unten viel frei (wenige Gerichte), rückt die Seite etwas zur Mitte
+  const free = LIST_H - Math.max(...fits.map((f) => f.scrollHeight * k));
+  page.style.top = Math.round(free * 0.4) + 'px';
+});
+document.body.classList.toggle('gruen', green(0));
+
+// Saucen im freien Platz unter einer Spalte (Fotos aus saucen/): Bildschirm 2, vegetarische Seite, linke Spalte (alle 8);
+// Bildschirm 3, rechte Spalte (die 4 veganen); Bildschirm 1, Tellerspalte (alle 8)
+if (screen === 1 || screen === 2 || screen === 3) {
+  const pi = screen === 2 ? 1 : 0, colNo = screen === 2 ? 0 : 1;
+  if (!pages[pi]) throw new Error('keine Seite für Saucen');
+  const { page, anim } = pages[pi], fit = page.querySelectorAll('.fit')[colNo], k = +page.dataset.k;
+  const colW = fit.clientWidth * k, top = fit.scrollHeight * k + 14;
+  const avail = listH(pi) - parseFloat(page.style.top) - top;
+  const ALLE = [['tzatziki', 'Tzatziki'], ['cocktail', 'Cocktail'], ['krem-thom', 'Krem Thom'], ['scharfe-sosse', 'Scharfe Soße'],
+    ['hummus-vegan', 'Hummus Vegan'], ['tzatziki-vegan', 'Tzatziki Vegan'], ['cocktail-vegan', 'Cocktail Vegan'], ['sesam-vegan', 'Sesam Vegan']];
+  const SAUCEN = screen === 3 ? ALLE.slice(4) : ALLE;
+  const rows = SAUCEN.length / 4;
+  const headH = 46, labelH = 22, gap = 4;
+  const b = Math.floor(Math.min(colW / 4 - 12, (avail - headH - rows * (labelH + gap)) / rows));
+  const box = el('div', 'saucen', '<h2>Saucen</h2><div class="sg"></div>');
+  const h = box.firstChild; h.style.cssText = 'font-size:22px;padding:4px 24px 7px 18px;margin:0 0 4px -14px;background-image:' + brush(brushColor(pi), brushSeed++);
+  Object.assign(box.style, { position: 'absolute', left: fit.parentElement.offsetLeft + 'px', top: top + 'px', width: colW + 'px' });
+  box.lastChild.style.cssText = `display:grid;grid-template-columns:repeat(4,1fr);row-gap:${gap}px;justify-items:center`;
+  for (const [f, n] of SAUCEN) box.lastChild.append(el('div', 'sc', `<img src="saucen/${f}.png" width="${b}" height="${b}" alt="${n}"><span>${n}</span>`));
+  if (screen === 1) box.querySelectorAll('span').forEach((s) => (s.style.color = '#fff'));
+  page.append(box); anim.push(box);
+  console.log('saucen', { avail, b, colW, top });
+}
+
+// Fotokreis: senkrecht mittig im Platz unter dem Logo (und den Seitenpunkten)
+const logoBottom = 22 + 150 + (pages.length > 1 ? 18 : 0);
+const heroK = HERO / 608, heroArea = [logoBottom + 18, SCREENS.legend ? 910 : 1080];
+const heroTop = Math.round((heroArea[0] + heroArea[1]) / 2 - 760 * heroK / 2);
+Object.assign($('heroBox').style, { top: heroTop + 'px', transform: `scale(${heroK})` });
+$('halal').style.top = heroTop - 18 + 'px';
+
+// Zeichenerklärung: auf den grünen Bildschirmen unten im Feld, auf dem Pizza-Bildschirm in der Legende
+const KEY = `<span>${SEAL.vegan} vegan</span><span>${SEAL.vegetarian} vegetarisch</span><span>${VM} auf Wunsch vegan</span>`;
+$('key').innerHTML = KEY;
+const extras = SCREENS.legend && C[10].extras;
+if (extras) {
+  $('extras').innerHTML = extras.map(([n, p]) => `<span><i>+</i>${n} <em>${p} €</em></span>`).join('');
+  $('extras').style.display = 'flex';
+}
+if (SCREENS.legend) {
+  const A = new Set(), Z = new Set();
+  for (const c of C) for (const it of c.items) {
+    for (const x of it.allergens ?? []) if (AL[x]) A.add(x);
+    for (const x of it.additives ?? []) if (ZK.includes(x)) Z.add(ZK.indexOf(x) + 1);
+  }
+  $('legend').innerHTML =
+    '<div><b>Allergene</b>' + [...A].sort((x, y) => AL[x][0].localeCompare(AL[y][0])).map((x) => `<em>${AL[x][0]}</em> ${AL[x][1]}`).join(' · ') + '</div>' +
+    '<div><b>Zusatzstoffe</b>' + [...Z].sort((x, y) => x - y).map((n) => `<em>${n}</em> ${ZU[n - 1]}`).join(' · ') + '</div>' +
+    `<div class="k">${KEY}<span>· Ohne Angabe heißt nicht frei davon – bei Allergien bitte das Personal fragen. Fotos sind Symbolbilder.</span></div>`;
+  $('legend').style.display = 'block';
+}
+
+const PAGE = LOOP / pages.length;
+// Fotos wechseln öfter als die Seiten: etwa alle SLIDE Sekunden, bei wenigen Fotos wiederholt
+const slides = pages.flatMap((p, pi) => {
+  const f = p.feats;
+  if (!f.length) return [];
+  const n = f.length === 1 ? 1 : Math.min(Math.max(f.length, Math.round(PAGE / SLIDE)), Math.floor(PAGE / 2.4));
+  return Array.from({ length: n }, (_, i) => ({ ...f[n > f.length ? i % f.length : Math.floor(i * f.length / n)], start: pi * PAGE + i * PAGE / n, dur: PAGE / n }));
+});
+
+const dots = pages.length > 1 ? pages.map(() => { const i = el('i', '', '<b></b>'); $('dots').append(i); return i.firstChild; }) : [];
+
+const rnd = (i) => { const x = Math.sin(i * 91.7 + screen * 13.1) * 43758.5453; return x - Math.floor(x); };
+const allGreen = pages.every((_, i) => green(i)), allDark = !pages.some((_, i) => green(i));
+const embers = allGreen ? [] : Array.from({ length: 38 }, (_, i) => {
+  const e = el('div', 'ember'); const s = 2 + rnd(i) * 5; e.style.width = e.style.height = s + 'px';
+  $('embers').append(e);
+  return { e, x: rnd(i + 100) * 1920, cycles: 4 + Math.floor(rnd(i + 200) * 5), off: rnd(i + 300) };
+});
+
+// Fallende Blätter, Tomaten und Gurken (grüne Seiten): echte ausgeschnittene Fotos aus veg/. Sie fallen nur durch freie Flächen,
+// damit nichts die Liste überdeckt: der grüne Streifen rechts neben dem weißen Feld (A) und, wenn eine Spalte früher endet,
+// der leere Platz unter ihr im Feld (B; nur bei Bildschirmen mit einer einzigen Seite)
+const VEG = ['petersilie-1', 'petersilie-2', 'tomate-1', 'gurke-1', 'petersilie-1', 'tomate-3', 'gurke-2', 'tomate-5', 'petersilie-2', 'gurke-3', 'tomate-2', 'tomate-4'];
+const LANE = 1900 - (20 + LIST_W + 40) - 20, LANE_X = 20 + LIST_W + 40 + 20;
+const freeB = (() => {
+  if (pages.length !== 1) return null;
+  const last = [...pages[0].page.querySelectorAll('.col')].pop(), fit = last.querySelector('.fit');
+  const left = last.getBoundingClientRect().left, right = 20 + LIST_W + 40 - 30;
+  const top = LIST_TOP + pages[0].page.offsetTop + fit.scrollHeight * parseFloat(pages[0].page.dataset.k) + 16, bottom = listH(0);
+  return bottom - top > 220 ? { x: left, w: right - left, top, bottom } : null;
+})();
+const leaves = allDark ? [] : Array.from({ length: freeB ? 34 : 24 }, (_, i) => {
+  const name = VEG[i % VEG.length], isLeaf = name.startsWith('petersilie');
+  const size = (isLeaf ? 74 : 60) + rnd(i + 400) * (isLeaf ? 56 : 40);
+  const e = el('div', 'leaf');
+  e.style.backgroundImage = `url(veg/${name}.png)`;
+  Object.assign(e.style, { width: size + 'px', height: size + 'px' });
+  $('leaves').append(e);
+  const inB = freeB && i % 3 === 2;
+  return { e, size, B: inB, op: 0.92 + rnd(i + 500) * 0.08, x: inB ? freeB.x + rnd(i + 600) * (freeB.w - size) : LANE_X + rnd(i + 600) * (LANE - size), fall: 1 + Math.floor(rnd(i + 700) * 2), off: rnd(i + 800), sway: 8 + rnd(i + 900) * 14, turn: rnd(i + 1000) * 360 };
+});
+
+// Überblendung dunkel ↔ grün: 0 = dunkle Seite, 1 = grüne Seite; Wechsel über 2·R Sekunden an der Seitengrenze
+const R = 0.5;
+const greenAt = (t) => {
+  const pi = Math.floor(t / PAGE) % pages.length, pt = t - pi * PAGE;
+  const g = (i) => (green((i + pages.length) % pages.length) ? 1 : 0);
+  const sm = (x) => x * x * (3 - 2 * x);
+  if (pt < R) return g(pi - 1) + (g(pi) - g(pi - 1)) * sm(0.5 + pt / (2 * R));
+  if (pt > PAGE - R) return g(pi) + (g(pi + 1) - g(pi)) * sm((pt - (PAGE - R)) / (2 * R));
+  return g(pi);
+};
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const out = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const back = (x) => { x = clamp(x) - 1; return 1 + 2.7 * x * x * x + 1.7 * x * x; };
+
+// Alles hängt nur von t ab: so ist das Video nahtlos wiederholbar.
+window.seek = (t) => {
+  t = ((t % LOOP) + LOOP) % LOOP;
+  const wave = (n) => Math.sin((t / LOOP) * Math.PI * 2 * n);
+  // Gemüsefoto zoomt und wandert langsam
+  $('photo').style.transform = `scale(${1.02 + 0.03 * (1 - Math.cos((t / LOOP) * Math.PI * 2)) / 2}) translate(${wave(1) * 22}px, ${wave(2) * 10}px)`;
+  for (const L of leaves) {
+    const p = (t / LOOP * L.fall + L.off) % 1;
+    const x = L.x + Math.sin((p * 2 + L.off) * Math.PI * 2) * L.sway;
+    const y = L.B ? freeB.top + 30 + p * (freeB.bottom - freeB.top - 30 - L.size) : -140 + p * 1360;
+    L.e.style.opacity = L.B ? (L.op * Math.min(1, p * 8, (1 - p) * 8)).toFixed(3) : L.op;
+    L.e.style.transform = `translate(${x}px, ${y}px) rotate(${L.turn + Math.sin((p * 3 + L.off) * Math.PI * 2) * 40}deg) scaleX(${Math.cos((p * 2 + L.off * 3) * Math.PI * 2).toFixed(3)})`;
+  }
+  $('stripes').style.transform = `rotate(-12deg) translateX(${(t / LOOP * 104 * 12) % 104}px)`;
+  for (const m of embers) {
+    const p = (t / LOOP * m.cycles + m.off) % 1;
+    m.e.style.transform = `translate(${m.x + Math.sin(p * 12 + m.off * 9) * 30}px, ${1040 - p * 900}px)`;
+    m.e.style.opacity = Math.sin(p * Math.PI) * 0.8;
+  }
+  const pi = Math.floor(t / PAGE), pt = t - pi * PAGE;
+  // Hintergrund: dunkle und grüne Ebenen überblenden; Farben der Schrift wechseln mit der Seite
+  const g = greenAt(t);
+  for (const id of ['bg', 'stripes', 'embers']) $(id).style.opacity = 1 - g;
+  $('glow').style.opacity = (0.65 + 0.35 * wave(12)) * (1 - g);
+  for (const id of ['photo', 'wash', 'leaves', 'panel', 'logoG']) $(id).style.opacity = g;
+  $('logo').style.opacity = 1 - g;
+  $('key').style.opacity = veggie(pi) ? 1 : 0;
+  document.body.classList.toggle('gruen', green(pi));
+  const si = slides.findLastIndex((s) => s.start <= t + 1e-6), s = slides[si], st = t - s.start;
+  pages.forEach((p, i) => {
+    p.page.style.visibility = i === pi ? 'visible' : 'hidden';
+    if (i !== pi) return;
+    p.anim.forEach((a, j) => {
+      const inn = out((pt - 0.1 - j * 0.04) / 0.5), gone = clamp((pt - (PAGE - 0.45)) / 0.4);
+      a.style.opacity = inn * (1 - gone);
+      a.style.transform = `translateX(${(1 - inn) * -90 - gone * 60}px)`;
+    });
+    for (const f of p.feats) f.row?.classList.toggle('hot', f.row === s.row);
+  });
+  dots.forEach((d, i) => d.style.width = (i < pi ? 100 : i === pi ? (pt / PAGE) * 100 : 0) + '%');
+
+  const prev = slides[(si - 1 + slides.length) % slides.length];
+  const A = $('a'), B = $('b');
+  const cutUrl = (u) => u;
+  if (A.dataset.s !== prev.img) { A.src = cutUrl(prev.img); A.dataset.s = prev.img; }
+  if (B.dataset.s !== s.img) { B.src = cutUrl(s.img); B.dataset.s = s.img; }
+  // auf das Gericht zoomen: Foto bleibt unverändert, der Ausschnitt füllt den Kreis; Tischfotos mittig
+  const FRAME = 602;
+  for (const im of [A, B]) {
+    if (!im.naturalWidth) continue;
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    const bb = window.BBOX[im.dataset.s.split('/').pop().split('?')[0].replace('.jpg', '')];
+    let cx = iw / 2, cy = ih / 2, side = Math.min(iw, ih) * 0.9;
+    if (bb) {
+      const bw = (bb[2] - bb[0]) * iw, bh = (bb[3] - bb[1]) * ih;
+      cx = (bb[0] + bb[2]) / 2 * iw; cy = (bb[1] + bb[3]) / 2 * ih;
+      side = Math.max(bw, bh) / Math.min(bw, bh) < 1.25 ? Math.max(bw, bh) * 1.04 : Math.hypot(bw, bh) * 0.92;
+    }
+    const k = FRAME / side;
+    Object.assign(im.style, { width: iw * k + 'px', height: ih * k + 'px', left: FRAME / 2 - cx * k + 'px', top: FRAME / 2 - cy * k + 'px' });
+  }
+  const bgb = window.BBOX[(st < 0.8 ? prev.img : s.img).split('/').pop().split('?')[0].replace('.jpg', '')];
+  $('frame').style.background = bgb ? bgb[4] : '#1d1d20';
+  const wipe = out(st / 0.8);
+  // Fotos haben teils transparenten Rand: das alte Foto blendet aus, bevor das neue voll da ist
+  A.style.opacity = Math.max(0, 1 - wipe * 2.2);
+  B.style.opacity = Math.min(1, Math.max(0, (wipe - 0.35) * 2.2));
+  A.style.transform = 'scale(1.02)';
+  B.style.clipPath = `circle(${wipe * 75}% at 50% 50%)`;
+  B.style.transform = `scale(${1 + 0.03 * (st / s.dur) + (1 - wipe) * 0.2})`;
+  // unscharfer Grund: bis das neue Foto eingeblendet ist, der des vorigen Fotos
+  const bg = st < 0.8 ? prev.img : s.img;
+  if ($('frame').dataset.bg !== bg) { $('frame').dataset.bg = bg; $('frame').style.setProperty('--bg', `url("${bg}")`); }
+  $('ring').style.transform = `rotate(${t / LOOP * 360 * 2}deg)`;
+  $('hero').style.transform = `translateY(${wave(8) * 7}px)`;
+  // nur bei neuem Foto neu setzen: sonst würden die V-Label-Bilder in jedem Bild neu geladen
+  const hn = `<small>${s.cat}</small>${s.name}${s.diet || s.vm ? `<div class="tags">${tag(s.diet)}${s.vm ? VM : ''}</div>` : ''}`;
+  if ($('hname').dataset.html !== hn) { $('hname').innerHTML = hn; $('hname').dataset.html = hn; }
+  $('hname').style.opacity = out((st - 0.25) / 0.5);
+  $('hname').style.transform = `translateY(${(1 - out((st - 0.25) / 0.5)) * 30}px)`;
+  $('badge').innerHTML = `${s.price}<small>€</small>`;
+  $('badge').style.transform = `scale(${back((st - 0.45) / 0.55) * (1 + 0.045 * Math.sin(st * 5))}) rotate(-9deg)`;
+  if (screen === 1) {
+    $('halal').hidden = false;
+    $('halal').style.transform = `rotate(${-12 + wave(6) * 3}deg) scale(${1 + 0.05 * Math.max(0, wave(12))})`;
+  }
+};
+window.ready = Promise.all([document.fonts.ready, ...slides.map((s) => { const i = new Image(); i.src = s.img; return i.decode(); }), $('logo').decode(), $('logoG').decode(), $('photo').decode(), ...[...document.querySelectorAll('img.seal, img.tag, img.wi')].map((i) => i.decode())]).then(() => { seek(0); return 'ok'; });
+// Im Browser geöffnet: läuft von selbst
+if (!navigator.webdriver && !location.search.includes('render')) { const t0 = performance.now(); (function loop(n) { seek((n - t0) / 1000); requestAnimationFrame(loop); })(t0); }
+</script>
+</html>
