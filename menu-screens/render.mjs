@@ -117,6 +117,53 @@ for (const file of readdirSync(migrations).filter((f) => f >= '20261211120000' &
   for (const [, ci, ii, f, v] of sql.matchAll(/\{categories,(\d+),items,(\d+),img\}',\s*to_jsonb\('[^']*\/fotos\/(tv-[\w-]+)\.jpg\?v=(\d+)'/g)) menu.categories[ci].items[ii].img = `${FOTO_URL}${f}.jpg?v=${v}`;
 }
 
+// Freiburger Bowl und Humus Bowl mit Falloumi wie in der Migration 20261211130000 (je an dritter Stelle, mit Foto);
+// erst hier, weil die Fotos oben mit den Nummern von davor zugeordnet werden
+const falloumi = readFileSync(join(migrations, '20261211130000_freiburger_kebap_falloumi_bowls.sql'), 'utf8');
+for (const [ci, title, price, f, extra] of [
+  [13, 'Freiburger Bowl', '14,00', 'tv-bowl-falloumi', { allergens: ['gluten', 'milch'] }],
+  [14, 'Humus Bowl', '12,50', 'tv-humus-bowl-falloumi', { additives: ['konservierungsstoff'], allergens: ['gluten', 'milch', 'sesam'] }],
+]) {
+  const c = menu.categories[ci], name = `${title} · Falloumi`;
+  if (c.title !== title || c.items[2]?.name !== `${title} · Crispy Vegan` || !falloumi.includes(`'${name}', 'price', '${price}'`)) throw new Error(`${name}: Karte oder Migration passt nicht`);
+  c.items.splice(2, 0, { name, price, diet: 'vegetarian', ...extra, img: `${FOTO_URL}${f}.jpg?v=1` });
+}
+
+// Wünsche vom 12.12.2026 wie in der Migration 20261212190000: Preise und Hinweise (Nummern wie in der Karte;
+// Rubrik, Nummer, Name und alter Wert müssen passen, sonst bricht das Rendern ab)
+const m12 = readFileSync(join(migrations, '20261212190000_freiburger_kebap_tv_wuensche.sql'), 'utf8');
+for (const [, ci, ii, name, alt, neu] of m12.matchAll(/\((\d+), (\d+), '((?:[^']|'')+)', '([\d,]+)', '([\d,]+)'\)/g)) {
+  const it = menu.categories[ci]?.items[ii];
+  if (it?.name !== name.replace(/''/g, "'") || it.price !== alt) throw new Error(`Preis ${ci}/${ii} ${name}: Karte hat ${it?.name} ${it?.price}`);
+  it.price = neu;
+}
+for (const [, ci, alt, neu] of m12.matchAll(/\((\d+), '((?:[^']|'')+)', '((?:[^']|'')+)'\)/g)) {
+  const c = menu.categories[ci];
+  if (c?.note !== alt.replace(/''/g, "'")) throw new Error(`Hinweis ${ci}: Karte hat ${c?.note}`);
+  c.note = neu.replace(/''/g, "'");
+}
+
+// Nur auf den Bildschirmen (Wunsch vom 12.12.2026): Zuschläge stehen unten unter der Rubrik (foot) statt oben im Hinweis
+const foot = (ci, title, parts) => {
+  const c = menu.categories[ci];
+  if (c?.title !== title) throw new Error(`Rubrik ${ci} heißt nicht ${title}`);
+  for (const p of parts) {
+    if (!c.note?.includes(p)) throw new Error(`Hinweis „${title}" enthält nicht: ${p}`);
+    c.note = c.note.replace(p, '').trim();
+  }
+  c.foot = parts.map((p) => p.replace(/\.$/, ''));
+};
+foot(0, 'Fleisch', ['Extra Fleisch 2,50 €']);
+foot(1, 'Fleisch Teller', ['Extra Fleisch 2,50 €']);
+foot(4, 'Arabische Gerichte', ['Extra Fleisch 2,50 €']);
+foot(6, 'Pide', ['Jede Pide mit Beilagensalat +4,00 €.', 'Extra Ei 1,00 €']);
+foot(7, 'Börek', ['Jeder Börek mit Beilagensalat +4,00 €.', 'Extra Ei 1,00 €']);
+// Kurze Beschreibung unter dem Namen (sub), nur auf den Bildschirmen
+set(2, 6, 'Vegi Box', { sub: 'Mit Grillgemüse' });
+set(11, 0, 'Vegi', { sub: 'Mit Weichkäse' });
+set(11, 4, 'Falloumi', { sub: 'Mit Falafel und Halloumi' });
+set(11, 5, 'Freiburger Vegi', { sub: 'Mit Falafel, Halloumi, Grillgemüse, Bulgur, Salat und Soße' });
+
 // tv-freiburger-vegi ist das Falloumi-Sandwich (Migration 20261212110000): bei Freiburger Vegi kein Foto
 for (const c of menu.categories) for (const it of c.items) if (it.img?.includes('/tv-freiburger-vegi.')) delete it.img;
 

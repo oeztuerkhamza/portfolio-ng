@@ -43,6 +43,8 @@ body.gruen h2{color:#0b1d10;text-shadow:none}
 .note .pill{display:inline-block;margin:4px 6px 2px 0;padding:4px 18px 6px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;font-size:1.12em;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 body.gruen .note .pill{background:#1f8a36;color:#fff}
 .note{font-size:19px;color:#e2d4ce;margin:0 0 6px;line-height:1.3}
+/* Zuschläge unten unter der Rubrik */
+.note.foot{margin:8px 0 0}
 body.gruen .note{color:#2c6e3c;font-weight:600}
 .row{display:flex;align-items:baseline;gap:12px;padding:7px 14px;border-radius:12px;font-size:31px;font-weight:700;line-height:1.18;border-bottom:1px solid rgba(255,255,255,.09)}
 body.gruen .row{color:#10261a;font-weight:800;border-bottom-color:rgba(20,90,40,.13)}
@@ -64,6 +66,11 @@ body.gruen .row.hot{background:linear-gradient(90deg,#2fb344,#1b7a30);box-shadow
 /* Bowls: Toppings mit gleichem Preis in einer Zeile */
 .grp .n{line-height:1.42}
 .grp .t{display:inline-block;margin-right:22px;white-space:nowrap}
+/* Bowls: vegetarisch/vegan und mit Fleisch (anderer Preis) durch eine Linie getrennt, jede Zeile mit kleinem Titel */
+.row small.gl{font-size:17px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#ffc21a}
+body.gruen .row small.gl{color:#1f7a32}
+.sep{height:4px;margin:10px 14px;border-radius:2px;background:#ffb300}
+body.gruen .sep{background:#2f9e44}
 table{width:100%;border-collapse:collapse;font-size:31px;font-weight:700}
 th{font-size:22px;color:#e2d4ce;text-align:right;padding:6px 14px;text-transform:uppercase}
 td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.09)}
@@ -141,7 +148,8 @@ const screen = +(new URLSearchParams(location.search).get('s') || 1);
 const SCREENS = {
   1: { hero: 440, pages: [ [[['doener']], [[1]]], [[[3]], [[4]]] ] },
   2: { gruen: [false, true], hero: 470, pages: [ [[[2],[9]], [[6],[7]], [[8],[5]]], [[[11],[12]], [[13],[14]]] ] },
-  3: { gruen: true, hero: 560, pages: [ [[[15],[16],[19],[5,0,6,1]], [[17],[18],[2,4,10,1]]] ] },
+  // Ohne Box und Beilagen (Wunsch vom 12.12.2026): die stehen schon auf Bildschirm 2, die Schrift wird dadurch größer
+  3: { gruen: true, hero: 560, pages: [ [[[15],[16]], [[17],[18],[19]]] ] },
   4: { legend: true, big: true, hero: 400, pages: [ [[[10,0,10]], [[10,10,23]], [[10,23,36]]] ] },
 }[screen];
 // Seit 11.12.2026 sind alle Seiten dunkel mit Orange-Gelb; gruen merkt nur noch, wo die Zeichenerklärung steht
@@ -210,7 +218,13 @@ let brushSeed = screen * 10;
 const label = (ci, it) => {
   if (ci === 8 || ci === 17) return it.name === 'Lahmacun' && it.desc ? [it.name, it.desc.replace('Mit nur mit', 'Nur mit')] : [it.name, ''];
   // Geschützter Bindestrich: „Hähnchen-Wrap" bricht nicht am Bindestrich um
-  return [it.name.replace(/^(Freiburger Bowl|Humus Bowl) · /, '').replace(/(\p{L})-(\p{L})/gu, '$1‑$2'), ''];
+  return [it.name.replace(/^(Freiburger Bowl|Humus Bowl) · /, '').replace(/(\p{L})-(\p{L})/gu, '$1‑$2'), it.sub ?? ''];
+};
+// Zuschläge unten unter der Rubrik (foot aus render.mjs)
+const addFoot = (box, anim, cat) => {
+  if (!cat.foot) return;
+  const f = el('div', 'note foot', cat.foot.map((t) => `<span class="pill">${t.replace(/ €/g, ' €')}</span>`).join(' '));
+  box.append(f); anim.push(f);
 };
 
 // Größen: Fotokreis rechts, Liste links daneben
@@ -250,6 +264,7 @@ const pages = SCREENS.pages.map((cols, pi) => {
         const t = el('table', '', `<tr><th></th>${meats.map((m) => `<th>${find('', m)?.img ? `<img class="wi" src="${src(find('', m).img)}">` : ''}${m}</th>`).join('')}</tr>` +
           kinds.map(([n, d, pre]) => `<tr class="wnr"><td colspan="${meats.length + 1}">${pre}Yufka, Fladen oder Sandwich${codes(find(pre, meats[0]))}</td></tr><tr class="wdr"><td><small>${d}</small></td>${meats.map((m) => `<td style="white-space:nowrap">${find(pre, m)?.price ? find(pre, m).price + '&nbsp;€' : '–'}</td>`).join('')}</tr>`).join(''));
         box.append(t); anim.push(t);
+        addFoot(box, anim, cat);
         for (const [n, , pre] of kinds) for (const m of meats) {
           const it = find(pre, m);
           if (it?.img) feats.push({ img: src(it.img), name: `${n === 'Döner' ? '' : n + ' '}${m === 'Steak' ? 'Steak Yufka' : m} Wrap`, cat: 'Fleisch Wrap', price: it.price });
@@ -264,11 +279,13 @@ const pages = SCREENS.pages.map((cols, pi) => {
           if (!g) groups.push((g = { price: it.price, items: [] }));
           g.items.push(it);
         }
-        for (const g of groups) {
-          const row = el('div', 'row grp', `<span class="n">${g.items.map((it) => `<span class="t">${label(ci, it)[0]}${codes(it)}${dietMarks(it, all)}</span>`).join('')}</span><span class="p">${g.price} €</span>`);
+        groups.forEach((g, gi) => {
+          if (gi) { const sep = el('div', 'sep'); box.append(sep); anim.push(sep); }
+          const gl = g.items.every((it) => it.diet) ? 'Vegetarisch &amp; vegan' : g.items.some((it) => it.diet) ? '' : 'Mit Fleisch';
+          const row = el('div', 'row grp', `<span class="n">${gl ? `<small class="gl">${gl}</small>` : ''}${g.items.map((it) => `<span class="t">${label(ci, it)[0]}${codes(it)}${dietMarks(it, all)}</span>`).join('')}</span><span class="p">${g.price} €</span>`);
           box.append(row); anim.push(row);
           for (const it of g.items) if (it.img) feats.push({ img: src(it.img), name: label(ci, it)[0], cat: cat.title, price: it.price, row, diet: it.diet, vm: veganOk(it) });
-        }
+        });
         continue;
       }
       for (const it of cat.items.slice(from ?? 0, to ?? cat.items.length)) {
@@ -277,6 +294,7 @@ const pages = SCREENS.pages.map((cols, pi) => {
         box.append(row); anim.push(row);
         if (it.img) feats.push({ img: src(it.img), name: n, cat: cat.title, price: it.price, row, diet: it.diet, vm: veganOk(it) });
       }
+      if ((to ?? cat.items.length) >= cat.items.length) addFoot(box, anim, cat);
     }
   });
   return { page, feats, anim };
@@ -306,9 +324,9 @@ pages.forEach(({ page }, pi) => {
 document.body.classList.toggle('gruen', green(0));
 
 // Saucen im freien Platz unter einer Spalte (Fotos aus saucen/): Bildschirm 2, vegetarische Seite, linke Spalte (alle 8);
-// Bildschirm 3, rechte Spalte (die 4 veganen); Bildschirm 1, Tellerspalte (alle 8)
+// Bildschirm 3, linke Spalte (die 4 veganen); Bildschirm 1, Tellerspalte (alle 8)
 if (screen === 1 || screen === 2 || screen === 3) {
-  const pi = screen === 2 ? 1 : 0, colNo = screen === 2 ? 0 : 1;
+  const pi = screen === 2 ? 1 : 0, colNo = screen === 1 ? 1 : 0;
   if (!pages[pi]) throw new Error('keine Seite für Saucen');
   const { page, anim } = pages[pi], fit = page.querySelectorAll('.fit')[colNo], k = +page.dataset.k;
   const colW = fit.clientWidth * k, top = fit.scrollHeight * k + 14;
@@ -362,7 +380,8 @@ const PAGE = LOOP / pages.length;
 const slides = pages.flatMap((p, pi) => {
   const f = p.feats;
   if (!f.length) return [];
-  const n = f.length === 1 ? 1 : Math.min(Math.max(f.length, Math.round(PAGE / SLIDE)), Math.floor(PAGE / 2.4));
+  // höchstens alle 2 s ein Foto: so kommen auf Bildschirm 2 alle Fotos dran (Seite 1: 12, vegetarische Seite: 11 mit Humus Bowl)
+  const n = f.length === 1 ? 1 : Math.min(Math.max(f.length, Math.round(PAGE / SLIDE)), Math.floor(PAGE / 2));
   return Array.from({ length: n }, (_, i) => ({ ...f[n > f.length ? i % f.length : Math.floor(i * f.length / n)], start: pi * PAGE + i * PAGE / n, dur: PAGE / n }));
 });
 
@@ -462,16 +481,19 @@ window.seek = (t) => {
   if (B.dataset.s !== s.img) { B.src = cutUrl(s.img); B.dataset.s = s.img; }
   // auf das Gericht zoomen: Foto bleibt unverändert, der Ausschnitt füllt den Kreis; Tischfotos mittig
   const FRAME = 602;
+  // etwas weiter weg, damit das ganze Gericht im Kreis steht (Wunsch vom 12.12.2026)
+  const ZOOM = { 'tv-boerek-kaese': 1.5, 'tv-lahmacun': 1.25, 'tv-lahmacun-teller': 1.1, 'tv-lahmacun-vegan': 1.4 };
   for (const im of [A, B]) {
     if (!im.naturalWidth) continue;
     const iw = im.naturalWidth, ih = im.naturalHeight;
-    const bb = window.BBOX[im.dataset.s.split('/').pop().split('?')[0].replace('.jpg', '')];
+    const key = im.dataset.s.split('/').pop().split('?')[0].replace('.jpg', ''), bb = window.BBOX[key];
     let cx = iw / 2, cy = ih / 2, side = Math.min(iw, ih) * 0.9;
     if (bb) {
       const bw = (bb[2] - bb[0]) * iw, bh = (bb[3] - bb[1]) * ih;
       cx = (bb[0] + bb[2]) / 2 * iw; cy = (bb[1] + bb[3]) / 2 * ih;
       side = Math.max(bw, bh) / Math.min(bw, bh) < 1.25 ? Math.max(bw, bh) * 1.04 : Math.hypot(bw, bh) * 0.92;
     }
+    side *= ZOOM[key] ?? 1;
     const k = FRAME / side;
     Object.assign(im.style, { width: iw * k + 'px', height: ih * k + 'px', left: FRAME / 2 - cx * k + 'px', top: FRAME / 2 - cy * k + 'px' });
   }
