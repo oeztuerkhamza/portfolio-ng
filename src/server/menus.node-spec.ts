@@ -645,6 +645,13 @@ describe('Zwei Seiten: am Tisch und die ganze Karte', () => {
     const none = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: menuData({ name: 'T', allergenCodes: true, categories: [{ title: 'A', items: [{ name: 'Y' }] }] })! });
     assert.ok(!none.includes('class="legend"'));
   });
+  test('Kürzel der Hauskarte stehen wörtlich hinter dem Namen, auch übersetzt', () => {
+    const d = menuData({ name: 'T', categories: [{ title: 'A', items: [{ name: 'X', marks: '2,9, A,L' }, { name: 'Y', marks: '<b>' }] }] })!;
+    assert.equal(d.categories[0]!.items[0]!.marks, '2, 9, A, L');
+    assert.equal(d.categories[0]!.items[1]!.marks, undefined);
+    const html = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: { ...d, translations: { en: '# A\nX2\nY2' } } }, 'https://breisgaudigital.de', { view: 'full', lang: 'en' });
+    assert.ok(html.includes('X2<sup class="codes" dir="ltr">2, 9, A, L</sup>'));
+  });
   test('ganze Karte: Instagram und Google haben auch ohne Assistent ihre feste Größe', () => {
     const html = renderMenu({ ...base, data: { ...data, instagramUrl: 'https://www.instagram.com/x' } }, 'https://breisgaudigital.de', { view: 'full' });
     assert.ok(html.includes('class="social"') && html.includes('.social .ico{flex:0 0 auto;width:24px;height:24px}'));

@@ -134,6 +134,8 @@ export interface MenuItem {
   allergens?: Allergen[];
   /** Enthaltene Zusatzstoffe; fehlt das Feld, gibt es dazu keine Angabe. */
   additives?: Additive[];
+  /** Kürzel der Hauskarte wörtlich, z. B. „2,9,A,L,V,W"; die Erläuterung gibt das Haus. */
+  marks?: string;
 }
 
 export interface MenuCategory {
@@ -243,6 +245,12 @@ export const MAX_CATEGORIES = 40;
 export const MAX_ITEMS = 60;
 
 /** „37", „M4": höchstens drei Buchstaben, dann bis zu drei Ziffern. */
+/** Kürzel wie „2,9,A,L,V,W": nur Ziffern und Buchstaben, durch Komma getrennt. */
+const menuMarks = (v: unknown): string | undefined => {
+  const s = typeof v === 'string' ? v.replace(/\s+/g, '') : '';
+  return /^[0-9A-Za-z]{1,3}(,[0-9A-Za-z]{1,3}){0,19}$/.test(s) ? s.split(',').join(', ') : undefined;
+};
+
 const menuNum = (v: unknown): string | undefined => {
   const s = typeof v === 'string' ? v.trim() : '';
   return /^[A-Za-z]{0,3}\d{1,3}$/.test(s) ? s : undefined;
@@ -307,6 +315,7 @@ export function menuData(input: unknown): MenuData | null {
         : undefined;
       const additives = Array.isArray(it['additives']) ? ADDITIVES.filter((a) => (it['additives'] as unknown[]).includes(a)) : [];
       const num = menuNum(it['num']);
+      const marks = menuMarks(it['marks']);
       items.push({
         name: itemName,
         ...(num ? { num } : {}),
@@ -316,6 +325,7 @@ export function menuData(input: unknown): MenuData | null {
         ...(diet ? { diet } : {}),
         ...(allergens ? { allergens } : {}),
         ...(additives.length ? { additives } : {}),
+        ...(marks ? { marks } : {}),
       });
     }
     const img = httpsUrl(cat['img']);
@@ -1715,7 +1725,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
             ? `<button type="button" class="add" data-n="${esc(o.name)}" data-c="${priceCents(o.price) ?? ''}" aria-label="${esc(`${ol.add}: ${it.name}`)}">+</button>`
             : '';
           const img = httpsUrl(it.img);
-          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
+          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}${o.marks ? `<sup class="codes" dir="ltr">${esc(o.marks)}</sup>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
         })
         .join('')}</ul>${fold ? '</details>' : ''}</section>`,
     )
