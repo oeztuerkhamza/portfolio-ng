@@ -636,10 +636,11 @@ h1{font:500 clamp(1.9rem,8.6vw,3rem)/1.05 ${SERIF};${SC};letter-spacing:.12em;te
   background:linear-gradient(110deg,#a57834 0%,#ecd6a0 24%,#fff6dc 32%,#d7b26c 46%,#a57834 64%,#e3c88c 82%,#a57834 100%);background-size:260% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 16px rgba(0,0,0,.55))}
 .tagline{color:#d8bf8c;letter-spacing:.22em;text-transform:uppercase;font:500 .78rem/1.4 ${SERIF}}
-h1.wmh{display:flex;justify-content:center;margin:2px auto 0;background:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
-.wm{display:block;width:min(86vw,440px);height:auto}
-.sname.wm{padding:0;background:none;animation:wmIn 1.3s cubic-bezier(.2,.8,.2,1) 1s forwards}
-@keyframes wmIn{from{opacity:0;transform:scale(1.08);filter:blur(6px)}to{opacity:1;transform:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}}
+h1.wmh{display:flex;justify-content:center;margin:2px auto 0;background:none;filter:none}
+/* Schriftzug heller als im Original, damit er auf dem dunklen Holz lesbar ist; kein Weichzeichner, Safari lässt ihn sonst unscharf stehen. */
+.wm{display:block;width:min(86vw,440px);height:auto;filter:brightness(1.45) contrast(1.1) drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.sname.wm{padding:0;background:none;animation:wmIn 1.1s cubic-bezier(.2,.8,.2,1) 1s forwards}
+@keyframes wmIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 .orn{max-width:240px;margin:16px auto 12px}
 .orn::before,.orn::after{background:linear-gradient(90deg,transparent,${brass})}
 .orn i{color:${brass};font-size:.7rem}
