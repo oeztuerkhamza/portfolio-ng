@@ -631,6 +631,7 @@ body{background-size:420px 420px,auto;counter-reset:sec}
 .seal text{fill:${brass};font:600 7.4px ${SERIF};letter-spacing:.14em}
 .seal .blade{stroke:#f0d9a6;stroke-width:.8}
 .seal .haft{fill:#6b4423;stroke:#d9b779;stroke-width:.6}
+.seal .photo{stroke:none;filter:brightness(1.25) saturate(1.1) drop-shadow(0 1.5px 2px rgba(0,0,0,.6))}
 .seal .spk{stroke:#ffd890;stroke-width:1.2;stroke-linecap:round}
 h1{font:500 clamp(1.9rem,8.6vw,3rem)/1.05 ${SERIF};${SC};letter-spacing:.12em;text-shadow:none;
   background:linear-gradient(110deg,#a57834 0%,#ecd6a0 24%,#fff6dc 32%,#d7b26c 46%,#a57834 64%,#e3c88c 82%,#a57834 100%);background-size:260% 100%;
@@ -749,8 +750,11 @@ html.seen .intro,.intro.skip{display:none}
 }
 
 /** Siegel mit Sichel und Umschrift; `id` trennt die Pfade, wenn das Siegel zweimal auf der Seite steht. */
+/** Foto einer alten Sichel (Udmurtisches Nationalmuseum, 1930er, Wikimedia Commons, CC0), freigestellt und gespiegelt. */
+const SMITH_SICKLE = '/menu/themes/schmiede-sichel.webp';
+
 function smithSeal(id: string, ring: string): string {
-  return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sr${id}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><linearGradient id="sg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d2"/><stop offset=".45" stop-color="#d7b26c"/><stop offset="1" stop-color="#8a5f26"/></linearGradient></defs><circle class="ring" cx="60" cy="60" r="56"/><circle class="ring" cx="60" cy="60" r="38"/><text><textPath href="#sr${id}" textLength="276" lengthAdjust="spacing">${esc(ring)}</textPath></text><path class="blade" style="fill:url(#sg${id})" d="M47 77C35 56 50 31 78 34c-19 4-28 19-24 40z"/><path class="haft" d="M45.5 74.5 52 78 44 92.5 38 89z"/><path class="spk" d="M80 32l3.5-3.5M82.5 37.5l4.5-.5M76 29l.5-4"/></svg>`;
+  return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sr${id}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs><circle class="ring" cx="60" cy="60" r="56"/><circle class="ring" cx="60" cy="60" r="38"/><text><textPath href="#sr${id}" textLength="276" lengthAdjust="spacing">${esc(ring)}</textPath></text><image class="blade photo" href="${SMITH_SICKLE}" x="24" y="31" width="72" height="58" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
 
 /** Beim Scrollen: Rubriken und Gerichte tauchen auf, der Kopf bleibt zurück, oben wächst eine Messinglinie. */
