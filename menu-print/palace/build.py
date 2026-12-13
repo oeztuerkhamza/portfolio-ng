@@ -1,95 +1,200 @@
-"""Palace – Speisekarte zum Drucken: A4 quer, beidseitig, je Seite drei Spalten (Wickelfalz).
-
-Daten aus menu.json (Stand der Datenbank vom 13.12.2026), Fotos aus public/.
-Ausgabe: speisekarte.html; daraus druckt Edge/Chrome headless das PDF (siehe README-Zeile unten).
-"""
-import html, json, os
+# Palace – Druck-Speisekarte A4 quer (297 × 210 mm, ein Blatt beidseitig), gleicher Aufbau wie die Freiburger-Karte:
+# Seite 1: Logo, Adresse und Öffnungszeiten links oben, daneben Burger, Schawarma/Teller, Pide/Lahmacun/Box.
+# Seite 2: Pizza | vegetarisch (hell) | vegan (grün). Je Seite drei Spalten.
+# Daten: menu.json (Stand der Datenbank vom 13.12.2026). Fotos aus public/, Fotokreis wie auf den Bildschirmen.
+#   python menu-print/palace/build.py  -> Palace-Speisekarte.pdf mit 3 mm Beschnitt, TrimBox gesetzt
+# Braucht Chrome, Pillow und pypdf.
+import html, json, math, os, pathlib, re, subprocess, tempfile
+from PIL import Image, ImageColor
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import RectangleObject
 
 here = os.path.dirname(os.path.abspath(__file__))
-data = json.load(open(os.path.join(here, 'menu.json'), encoding='utf-8'))
-cat = {c['title']: c for c in data['categories']}
-e = html.escape
-ROOT = '../../public/'
-PHOTO = {'fk': ROOT + 'menu/freiburger-kebap/fotos/', 'pl': ROOT + 'tv/palace/fotos/'}
+REPO = os.path.join(here, '..', '..')
+PHOTO = {'fk': os.path.join(REPO, 'public', 'menu', 'freiburger-kebap', 'fotos'), 'pl': os.path.join(REPO, 'public', 'tv', 'palace', 'fotos')}
+IMG = os.path.join(here, 'img')
+os.makedirs(IMG, exist_ok=True)
 
+def read(*p): return open(os.path.join(*p), encoding='utf-8').read()
+data = json.loads(read(here, 'menu.json'))
+T = {c['title']: c for c in data['categories']}
+url = lambda p: pathlib.Path(p).resolve().as_uri()
+e = lambda s: html.escape(s, quote=False)
 
-def src(img):
-    kind, name = img.split('/', 1)
-    return PHOTO[kind] + name
+# Lage der Gerichte auf den Fotos, wie auf den Bildschirmen (src/server/tv-bbox.ts)
+BBOX = {k: (float(a), float(b), float(c), float(d), col) for k, a, b, c, d, col in
+        re.findall(r"'([\w-]+)': \[([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+), '(#\w+)'", read(REPO, 'src', 'server', 'tv-bbox.ts'))}
 
+def circle(img):
+    # quadratischer Ausschnitt um das Gericht, wie der Fotokreis auf den Bildschirmen
+    kind, fname = img.split('/', 1)
+    key = fname.rsplit('.', 1)[0]
+    im = Image.open(os.path.join(PHOTO[kind], fname)).convert('RGB')
+    iw, ih = im.size
+    bb = BBOX.get(key)
+    cx, cy, side, bg = iw / 2, ih / 2, min(iw, ih) * 0.9, (230, 220, 218)
+    if bb:
+        bw, bh = (bb[2] - bb[0]) * iw, (bb[3] - bb[1]) * ih
+        cx, cy = (bb[0] + bb[2]) / 2 * iw, (bb[1] + bb[3]) / 2 * ih
+        side = max(bw, bh) * 1.04 if max(bw, bh) / min(bw, bh) < 1.25 else math.hypot(bw, bh) * 0.92
+        bg = ImageColor.getrgb(bb[4])
+    if key in ('tv-lahmacun', 'tv-lahmacun-vegan'):  # auf dem Tisch fotografiert
+        side = min(side, iw, ih)
+        cx, cy = min(max(cx, side / 2), iw - side / 2), min(max(cy, side / 2), ih - side / 2)
+    side = round(side)
+    out = Image.new('RGB', (side, side), bg)
+    out.paste(im, (round(side / 2 - cx), round(side / 2 - cy)))
+    if side > 500: out = out.resize((500, 500), Image.LANCZOS)
+    out.save(os.path.join(IMG, key + '.jpg'), quality=90)
+    return f'img/{key}.jpg'
 
-def item(it):
-    marks = f'<sup>{e(it["marks"])}</sup>' if it.get('marks') else ''
-    diet = ''
-    if it.get('diet') == 'vegan':
-        diet = '<em class="vg">vegan</em>'
-    elif it.get('diet') == 'vegetarian':
-        diet = '<em class="vt">vegetarisch</em>'
-    desc = f'<small>{e(it["desc"])}</small>' if it.get('desc') else ''
-    return f'<li><span class="n">{e(it["name"])}{marks}{diet}</span><i></i><b>{e(it["price"])}</b>{desc}</li>'
+# V-Label wie auf der Freiburger-Karte (menu-screens/v-label), auf Wunsch des Inhabers 13.12.2026
+VL = os.path.join(REPO, 'menu-screens', 'v-label')
+def seal(d, cls='seal'):
+    f = {'vegan': 'vegan-kreis', 'vegetarian': 'vegetarisch-kreis'}.get(d)
+    if cls == 'tag': f = {'vegan': 'vegan', 'vegetarian': 'vegetarisch'}.get(d)
+    return f'<img class="{cls}" src="{url(os.path.join(VL, f + ".png"))}">' if f else ''
 
+VM = '<i class="vm">vegan möglich</i>'
+VM_RE = re.compile(r',?\s*auch vegan möglich', re.I)
 
-def section(title, cols=1, head=None, diet_in_panel=False):
-    c = cat[title]
-    note = f'<p class="note">{e(c["note"])}</p>' if c.get('note') else ''
-    if c.get('sauces'):
-        chips = ''.join(f'<span class="sauce"><img src="{src(i["img"])}"><span>{e(i["name"])}</span></span>' for i in c['items'])
-        return f'<section class="cat"><h2>{e(head or title)}</h2>{note}<div class="sauces">{chips}</div></section>'
-    items = c['items']
-    if diet_in_panel:
-        items = [{k: v for k, v in it.items() if k != 'diet'} for it in items]
-    rows = ''.join(item(it) for it in items)
-    extra = f'<p class="extra">{e(c["extra"])}</p>' if c.get('extra') else ''
-    return f'<section class="cat"><h2>{e(head or title)}</h2>{note}<ul class="c{cols}">{rows}</ul>{extra}</section>'
+def same(c):
+    d = c['items'][0].get('diet')
+    return d if d and all(i.get('diet') == d for i in c['items']) else None
 
+def head(title, c=None):
+    d = same(c) if c else None
+    if c and not d:  # in den Daten haben die veganen/vegetarischen Kategorien keine diet-Angabe
+        d = 'vegan' if c['title'].startswith(('Vegan', 'Vegane')) else 'vegetarian' if c['title'].startswith('Vegetarisch') else None
+    tag = seal(d, 'tag')
+    return f'<div class="head"><h2>{title}</h2>{tag}</div>'
 
-def tiles(*picks):
-    out = []
-    for title, name, caption in picks:
-        it = next(i for i in cat[title]['items'] if i['name'] == name and i.get('img'))
-        out.append(f'<figure><img src="{src(it["img"])}"><figcaption><span>{e(caption or name)}</span><b>{e(it["price"])} €</b></figcaption></figure>')
-    return '<div class="tiles">' + ''.join(out) + '</div>'
+def note(c): return f'<p class="note">{e(c["note"])}</p>' if c.get('note') else ''
 
+def pills(*texts): return ''.join(f'<span class="pill">{e(t)}</span>' for t in texts if t)
 
-LOGO = ROOT + 'tv/palace/logo.png'
+def row(it, c):
+    desc = it.get('desc', '')
+    vm = bool(VM_RE.search(desc)) or desc.strip().lower() == 'auch vegan möglich'
+    desc = '' if desc.strip().lower() == 'auch vegan möglich' else VM_RE.sub('', desc).strip()
+    marks = f'<sup>{e(it["marks"].replace(" ", ""))}</sup>' if it.get('marks') else ''
+    diet = '' if same(c) else seal(it.get('diet'))
+    return (f'<li><span class="n">{e(it["name"])}{marks}{diet}{VM if vm else ""}'
+            f'{f"<small>{e(desc)}</small>" if desc else ""}</span><b>{it["price"]} €</b></li>')
 
+def section(title, label=None):
+    c = T[title]
+    body = ''.join(row(i, c) for i in c['items'])
+    return f'<section>{head(label or title, c)}{note(c)}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
 
-def panel(cls, kicker, body, top=''):
-    return f'<div class="panel {cls}"><header><img class="lg" src="{LOGO}"><span class="k">{kicker}</span></header>{top}<div class="flow">{body}</div></div>'
+def bowl(title):
+    c = T[title]
+    out = ''
+    for it in c['items']:
+        label = 'Mit Fleisch' if re.search(r'Chicken|Schawarma|Hähnchen|Steak', it['name']) else 'Vegetarisch &amp; vegan'
+        out += f'<li><span class="n"><small class="gl">{label}</small>{e(it["name"])}</span><b>{it["price"]} €</b></li>'
+    return f'<section>{head(title)}{note(c)}<ul>{out}</ul></section>'
 
+def photos(*picks):
+    out = ''
+    for title, name in picks:
+        it = next(i for i in T[title]['items'] if i['name'] == name and i.get('img'))
+        out += f'<img src="{circle(it["img"])}">'
+    return f'<div class="photos">{out}</div>'
 
-# --- Vorderseite: Pizza | Pide, Lahmacun, Box | Titel mit Burgern -------------------------
-p1 = panel('dark', 'Pizza',
-           section('Pizza'),
-           tiles(('Pizza', 'Margherita', None), ('Pizza', 'Diavolo', None), ('Pizza', 'Sucuk', None)))
-p2 = panel('dark', 'Pide · Lahmacun · Box',
-           section('Pide') + section('Lahmacun') + section('Box', cols=1),
-           tiles(('Pide', 'Pide Käse', None), ('Lahmacun', 'Lahmacun Teller', None), ('Pide', 'Pide Spinat', None)))
-burger = cat['Smash Burger']
-cover = f'''<div class="panel dark cover">
-<div class="brand"><img src="{LOGO}"><p>Speisekarte</p></div>
-<div class="flow">{section('Smash Burger')}
-<div class="menu"><img src="{src(burger['img'])}"><p>{e(burger['menu'])}</p></div>
-{section('Beilagen', cols=2)}{section('Saucen')}</div></div>'''
+def sauces():
+    its = T['Saucen']['items'] + T['Vegane Saucen']['items']
+    body = ''.join(f'<figure><img src="{url(os.path.join(PHOTO["fk"], i["img"].split("/", 1)[1]))}"><figcaption>{e(i["name"])}</figcaption></figure>' for i in its)
+    return f'<section>{head("Saucen")}<p class="note">Je Sauce 1,00 €</p><div class="sauces">{body}</div></section>'
 
-# --- Rückseite: Fleisch | Vegetarisch | Vegan -----------------------------------------------
-p4 = panel('dark', 'Schawarma & Teller',
-           section('Schawarma Gerichte') + section('Fleisch Teller') + section('Spezialitäten'),
-           tiles(('Schawarma Gerichte', 'Schawarma-Hähnchen-Wrap', 'Schawarma-Wrap'), ('Fleisch Teller', 'Fajita-Teller', None), ('Spezialitäten', 'Zinger', None)))
-p5 = panel('green', 'Vegetarisch',
-           section('Vegetarische Wraps', diet_in_panel=True) + section('Vegetarische Teller', diet_in_panel=True)
-           + section('Palace Bowl', diet_in_panel=True) + section('Humus Bowl', diet_in_panel=True) + section('Salate', cols=2),
-           tiles(('Vegetarische Teller', 'Falloumi Teller', None), ('Vegetarische Wraps', 'Palace Vegi', None), ('Palace Bowl', 'Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß', 'Palace Bowl')))
-legend = ''.join(f'<p>{e(l)}</p>' for l in data['footnote'])
-p6 = panel('green vegan', 'Vegan',
-           section('Vegane Wraps', diet_in_panel=True) + section('Veganer Lahmacun', diet_in_panel=True)
-           + section('Vegane Teller', diet_in_panel=True) + section('Vegane Spezialitäten', diet_in_panel=True)
-           + section('Vegane Saucen', diet_in_panel=True) + f'<footer>{legend}</footer>',
-           tiles(('Vegane Teller', 'Mix Vegan Teller', None), ('Vegane Wraps', 'Crispy Vegan', 'Crispy Vegan Wrap'), ('Vegane Spezialitäten', 'Zinger', 'Zinger vegan')))
+def burger():
+    c = T['Smash Burger']
+    body = ''.join(row(i, c) for i in c['items'])
+    menu = f'<div class="menu"><img src="{url(os.path.join(PHOTO["pl"], c["img"].split("/", 1)[1]))}"><span class="pill">{e(c["menu"])}</span></div>'
+    return f'<section>{head("Smash Burger", c)}{note(c)}<ul>{body}</ul>{menu}</section>'
 
-css = open(os.path.join(here, 'menu.css'), encoding='utf-8').read()
-page = f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Palace – Speisekarte</title><style>{css}</style></head>
-<body><div class="sheet">{p1}{p2}{cover}</div><div class="sheet">{p4}{p5}{p6}</div></body></html>'''
-open(os.path.join(here, 'speisekarte.html'), 'w', encoding='utf-8').write(page)
-print('ok', len(page))
-# PDF: msedge --headless --no-pdf-header-footer --print-to-pdf=Palace-Speisekarte.pdf speisekarte.html
+def beilagen():
+    c = T['Beilagen']
+    body = ''.join(row(i, c) for i in c['items'])
+    return f'<section>{head("Beilagen")}<ul class="two">{body}</ul></section>'
+
+def col(body, cls=''): return f'<div class="col {cls}">{body}</div>'
+
+# --- Kopf links oben: Logo, Öffnungszeiten, Telefon, Adresse (nur hier) -------
+BRAND = f'''<header>
+<img class="logo" src="{url(os.path.join(REPO, 'public', 'tv', 'palace', 'logo.png'))}">
+<div class="info">
+<p><em>Öffnungszeiten</em>Mo – Sa 11:00 – 22:00 Uhr<br>So 12:00 – 22:00 Uhr</p>
+<p class="tel">0761 48999614</p>
+<p>Breisacher Str. 145<br>79110 Freiburg im Breisgau</p>
+</div>
+</header>'''
+
+AL = 'A Weizen · C Gerste · G Krebstiere · H Eier · I Fisch · J Erdnüsse · K Soja · L Milch/Laktose · M-T Schalenfrüchte · U Sesam · V Sellerie · W Senf · X Sulfite · Y Lupinen · Z Weichtiere'
+ZU = '1 Farbstoff · 2 Konservierungsstoff · 3 Geschmacksverstärker · 4 Antioxidationsmittel · 5 Phosphat · 6 Süßungsmittel · 7 Phenylalaninquelle · 8 geschwärzt · 9 geschwefelt · 10 gewachst · 11 koffeinhaltig · 12 chininhaltig · 13 Taurin'
+em = lambda s: ' · '.join(re.sub(r'^(\S+)', r'<em>\1</em>', x) for x in s.split(' · '))
+LEGEND = (f'<footer><p><b>Allergene</b> {em(AL)} &nbsp; <b>Zusatzstoffe</b> {em(ZU)}</p>'
+          f'<p>{seal("vegan")} vegan &nbsp; {seal("vegetarian")} vegetarisch &nbsp; {VM} auf Wunsch vegan &nbsp;·&nbsp; '
+          'Alle Preise in Euro inkl. MwSt. Ohne Angabe heißt nicht frei davon – bei Allergien bitte das Personal fragen. Fotos sind Beispielfotos.</p></footer>')
+
+# --- Seiten ------------------------------------------------------------------
+page1 = ''.join([
+    col(BRAND + burger() + beilagen() + sauces()),
+    col(section('Schawarma Gerichte') + photos(('Schawarma Gerichte', 'Schawarma-Hähnchen-Wrap'), ('Fleisch Teller', 'Fajita-Teller')) +
+        section('Fleisch Teller') + section('Spezialitäten') + photos(('Spezialitäten', 'Zinger'), ('Fleisch Teller', 'Crispy-Chicken-Teller'))),
+    col(photos(('Pide', 'Pide Käse'), ('Lahmacun', 'Lahmacun Teller')) + section('Pide') + section('Lahmacun') + section('Box')),
+])
+pizza = T['Pizza']
+half = 14
+pcol = lambda its: '<ul>' + ''.join(row(i, pizza) for i in its) + '</ul>'
+page2 = ''.join([
+    col(f'<section class="pizza">{head("Pizza")}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
+        f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>'
+        + photos(*[('Pizza', n) for n in ('Margherita', 'Diavolo', 'Sucuk', 'Spinat')]), 'pz'),
+    col(section('Vegetarische Wraps', label='Vegi Wraps') + photos(('Vegetarische Wraps', 'Falloumi'), ('Vegetarische Teller', 'Falafel Teller')) +
+        section('Vegetarische Teller', label='Vegi Teller') + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate')
+        + photos(('Palace Bowl', 'Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß'), ('Vegetarische Teller', 'Veggie Teller')), 'light'),
+    col(section('Vegane Wraps') + photos(('Vegane Wraps', 'Crispy Vegan'), ('Vegane Teller', 'Mix Vegan Teller')) + section('Vegane Teller') +
+        section('Vegane Spezialitäten', label='Vegan Spezial') + section('Veganer Lahmacun', label='Vegan Lahmacun')
+        + photos(('Vegane Spezialitäten', 'Zinger'), ('Veganer Lahmacun', 'Lahmacun')), 'green'),
+])
+
+# Pinselstrich aus menu-screens/board.html, damit die Überschriften wie auf dem Fernseher aussehen
+board = read(REPO, 'menu-screens', 'board.html')
+brush = board[board.index('const brush = (color, seed) => {'):board.index('const brushColor')]
+FIT = '<script>' + brush + '''
+document.querySelectorAll('h2').forEach((h,i)=>h.style.backgroundImage=brush(h.closest('.light,.green')?'#3dcc3d':'#ffb300',30+i));
+const res=[];
+document.querySelectorAll('.sheet').forEach(sh=>{
+  const cols=[...sh.querySelectorAll('.col')];
+  const need=c=>[...c.children].reduce((a,x)=>a+x.offsetHeight,0);
+  const room=c=>c.clientHeight-parseFloat(getComputedStyle(c).paddingTop)-parseFloat(getComputedStyle(c).paddingBottom);
+  const ok=()=>cols.every(c=>need(c)<=room(c)-4&&c.scrollWidth<=c.clientWidth+1);
+  let s=1.5;for(;s>0.5;s-=0.01){sh.style.setProperty('--s',s.toFixed(2));if(ok())break;}
+  res.push(s.toFixed(2)+'/'+ok()+'/'+cols.map(c=>Math.round((room(c)-need(c))*25.4/96)).join(','));
+});
+document.body.dataset.res=res.join(' ');
+</script>'''
+
+page = f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Palace – Speisekarte</title><style>{read(here, 'menu.css')}</style></head>
+<body><div class="sheet p1"><div class="cols">{page1}</div>{LEGEND}</div><div class="sheet p2"><div class="cols">{page2}</div></div>{FIT}</body></html>'''
+
+out_html = os.path.join(here, 'speisekarte.html')
+out_pdf = os.path.join(here, 'Palace-Speisekarte.pdf')
+open(out_html, 'w', encoding='utf-8').write(page)
+CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
+    base = [CHROME, '--headless', '--disable-gpu', f'--user-data-dir={prof}', '--virtual-time-budget=10000', '--allow-file-access-from-files']
+    dom = subprocess.run(base + ['--dump-dom', url(out_html)], capture_output=True, timeout=200).stdout.decode('utf-8', 'replace')
+    print('Schrift-Faktor/passt/frei(mm) je Seite:', re.search(r'data-res="([^"]*)"', dom).group(1))
+    pathlib.Path(out_pdf).unlink(missing_ok=True)
+    subprocess.run(base + ['--no-pdf-header-footer', f'--print-to-pdf={out_pdf}', url(out_html)], capture_output=True, timeout=200)
+    if not os.path.exists(out_pdf): raise SystemExit('PDF wurde nicht erzeugt')
+w = PdfWriter(clone_from=PdfReader(out_pdf))
+m = 3 * 72 / 25.4
+for p in w.pages:
+    b = p.mediabox
+    p.trimbox = RectangleObject([m, m, float(b.width) - m, float(b.height) - m])
+    p.bleedbox = RectangleObject(b)
+w.write(out_pdf)
+print('ok', len(w.pages), 'Seiten,', round(float(w.pages[0].mediabox.width) * 25.4 / 72, 1), 'x', round(float(w.pages[0].mediabox.height) * 25.4 / 72, 1), 'mm')

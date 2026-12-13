@@ -1,68 +1,68 @@
-@page{size:297mm 210mm;margin:0}
+/* A4 quer 297 × 210 mm Endformat + 3 mm Beschnitt. --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
+   Aufbau und Farben wie die Freiburger-Karte (menu-print/build.py dort). */
+@page{size:303mm 216mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#303338}
 body{font-family:"Segoe UI",Arial,sans-serif;color:#fff}
-.sheet{width:297mm;height:210mm;display:grid;grid-template-columns:repeat(3,99mm);overflow:hidden;break-after:page}
-.sheet:last-child{break-after:auto}
-
-/* Spalte */
-.panel{height:210mm;padding:5.5mm 6mm 4.5mm;display:flex;flex-direction:column;overflow:hidden;position:relative}
-.dark{background:radial-gradient(70mm 60mm at 15% 0%,rgba(255,149,0,.10),transparent 70%),linear-gradient(165deg,#1b1b1d,#0f0f11 55%,#0a0a0b);color:#fff}
-.green{background:linear-gradient(170deg,#f4fbf2,#e9f6e6);color:#14301c}
-.panel header{display:flex;align-items:center;gap:2.2mm;border-bottom:.6mm solid #ff9500;padding-bottom:1.6mm;margin-bottom:2.4mm}
-.green header{border-bottom-color:#2f9e44}
-.lg{height:8mm;width:auto;display:block}
-.green .lg{background:#151815;border-radius:1.5mm;padding:.8mm 1.2mm;height:9.6mm}
-.k{font-size:12.5pt;font-weight:800;color:#ff9500;letter-spacing:.03em;text-transform:uppercase;line-height:1.05}
-.green .k{color:#2f9e44}
-
-/* Fotos */
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm;margin-bottom:2.6mm}
-figure{border-radius:1.6mm;overflow:hidden;background:#e3dbd8}
-figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-figcaption{background:#1f1f1f;display:flex;justify-content:space-between;gap:1mm;padding:.6mm 1.2mm;font-size:5pt;line-height:1.15;align-items:center;color:#fff}
-figcaption b{color:#ffb000;white-space:nowrap}
-.green figcaption{background:#1f7a36}
-.green figcaption b{color:#e2f7d4}
-
-/* Listen */
-.flow{flex:1;display:flex;flex-direction:column}
-.cat{margin-bottom:2.2mm}
-.cat h2{font-size:8.6pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#ffb000;margin-bottom:.5mm}
-.green .cat h2{color:#1f8a3a}
-.note{font-size:5.4pt;color:#b3aaa6;margin-bottom:.8mm;line-height:1.25}
-.green .note{color:#4f6b55}
-.extra{display:inline-block;margin-top:.8mm;padding:.35mm 1.8mm .45mm;border-radius:2mm;background:#ff9500;color:#141414;font-size:5.3pt;font-weight:700}
-.green .extra{background:#2f9e44;color:#fff}
+.sheet{--s:1;width:303mm;height:215.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:radial-gradient(220mm 160mm at 25% 0,#474b50,#383c40 55%,#2b2e32)}
+.sheet:last-of-type{break-after:auto}
+.cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 3mm}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:7.5mm 3mm 3.5mm;overflow:hidden}
+.col>*{flex:none}
+/* Überschrift auf dem Pinselstrich */
+.head{display:flex;align-items:center;gap:1.5mm}
+h2{display:inline-block;font-size:calc(10.5pt * var(--s));font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#17110a;padding:.6mm 4mm 1.2mm 3mm;margin-left:-1mm;background-size:100% 100%;background-repeat:no-repeat;white-space:nowrap}
+.tag{height:calc(9mm * var(--s))}
+.note{font-size:calc(5.6pt * var(--s));color:#e2d4ce;margin:.5mm 0;line-height:1.2}
 ul{list-style:none}
-ul.c2{column-count:2;column-gap:4mm}
-li{display:flex;flex-wrap:wrap;align-items:baseline;font-size:6.9pt;line-height:1.2;break-inside:avoid;margin-bottom:.35mm}
-li .n{flex:0 1 auto;font-weight:600}
-li sup{font-size:4.2pt;font-weight:600;color:#9b938f;margin-left:.6mm;vertical-align:.5em;line-height:0}
-.green li sup{color:#6c8572}
-li em{font-style:normal;font-size:4.4pt;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-left:1mm;padding:.1mm .9mm;border-radius:1mm;vertical-align:.15em}
-li em.vg{background:rgba(76,212,92,.18);color:#8fe49a;border:.15mm solid #4cd45c}
-li em.vt{background:rgba(76,212,92,.10);color:#b5e8bc;border:.15mm solid #6fbf78}
-li i{flex:1;border-bottom:.2mm dotted #5a5a5a;margin:0 1mm;transform:translateY(-.6mm);min-width:2mm}
-.green li i{border-bottom-color:#a9c8ae}
-li b{font-weight:800;color:#ffb000;white-space:nowrap}
-.green li b{color:#c2410c}
-li small{flex-basis:100%;font-size:5.2pt;color:#a49d99;line-height:1.18}
-.green li small{color:#5a7360}
-
-/* Saucen */
-.sauces{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm}
-.sauce{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:5.3pt;font-weight:600;line-height:1.1}
-.sauce img{width:9mm;height:9mm;object-fit:contain;margin-bottom:.4mm}
-
-/* Titelseite */
-.cover .brand{text-align:center;padding:1mm 0 2.6mm;border-bottom:.6mm solid #ff9500;margin-bottom:2.6mm}
-.cover .brand img{height:30mm;width:auto}
-.cover .brand p{margin-top:1.2mm;font-size:8pt;letter-spacing:.5em;text-transform:uppercase;color:#ffb000;font-weight:700;padding-left:.5em}
-.menu{position:relative;margin:-1mm 0 2.4mm;text-align:center}
-.menu:before{content:"";position:absolute;left:10%;right:10%;top:12%;bottom:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.32),transparent)}
-.menu img{position:relative;width:78%;filter:drop-shadow(0 2.5mm 2.5mm rgba(0,0,0,.6))}
-.menu p{position:relative;margin-top:.6mm;display:inline-block;padding:.6mm 2.4mm .8mm;border-radius:2.4mm;background:#ff9500;color:#141414;font-size:5.6pt;font-weight:800;line-height:1.25}
-
-footer{margin-top:auto;font-size:4.3pt;line-height:1.3;color:#5a7360;border-top:.2mm solid #b9d4bd;padding-top:1mm}
-footer p{margin-bottom:.4mm}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:1.5mm;padding:calc(.35mm * var(--s)) 0;border-bottom:.15mm solid rgba(255,255,255,.12)}
+.n{flex:1;min-width:0;font-size:calc(7.6pt * var(--s));font-weight:700;line-height:1.15}
+li b{font-size:calc(7.6pt * var(--s));font-weight:900;color:#ffc63d;white-space:nowrap}
+small{display:block;font-size:calc(5.6pt * var(--s));font-weight:400;color:#cdbfb9;line-height:1.18}
+sup{font-size:.55em;font-weight:600;color:#ffd98a;margin-left:.5mm;vertical-align:.55em;line-height:0}
+.seal{width:1.15em;height:1.15em;margin-left:.8mm;vertical-align:-.2em}
+.vm{display:inline-block;font-style:normal;font-size:.62em;font-weight:800;text-transform:uppercase;white-space:nowrap;margin-left:.8mm;padding:0 1.2mm;border-radius:3mm;border:.2mm solid #4cd45c;color:#b5f5bc;vertical-align:.15em}
+.pill{display:inline-block;font-size:calc(5.8pt * var(--s));font-weight:800;color:#1b1111;background:#ffc21a;border-radius:4mm;padding:.2mm 2mm .4mm;margin:.8mm 1mm 0 0}
+.photos{display:flex;justify-content:space-evenly;gap:1.5mm}
+.photos img{width:calc(22mm * var(--s));height:calc(22mm * var(--s));min-width:0;border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
+/* Kopf links oben */
+header{display:grid;grid-template-columns:auto 1fr;gap:4mm;align-items:center;border-bottom:.6mm solid #ffb000;padding-bottom:2.5mm}
+header .logo{width:30mm}
+header p{font-size:calc(6.6pt * var(--s));line-height:1.3;margin-bottom:.8mm}
+header em{display:block;font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:.1em;font-size:.85em;color:#ffc63d}
+header .tel{font-size:calc(11pt * var(--s));font-weight:900}
+/* Burger-Menü */
+.menu{position:relative;text-align:center;margin-top:1mm}
+.menu:before{content:"";position:absolute;left:12%;right:12%;top:6%;bottom:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.35),transparent)}
+.menu img{position:relative;display:block;width:calc(52mm * var(--s));aspect-ratio:935/670;margin:0 auto;filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.55))}
+.menu .pill{position:relative;margin:.6mm 0 0;line-height:1.25}
+ul.two{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm;row-gap:0!important}
+.sauces{display:grid;grid-template-columns:repeat(8,1fr);gap:1mm;margin-top:1mm}
+.sauces figure{text-align:center}
+.sauces img{width:calc(9.5mm * var(--s));height:calc(9.5mm * var(--s));border-radius:50%}
+.sauces figcaption{font-size:calc(3.9pt * var(--s));font-weight:800;text-transform:uppercase;line-height:1.1}
+footer{flex:none;margin:0 6mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:rgba(0,0,0,.4);font-size:5.4pt;line-height:1.4;color:#e2d4ce}
+footer b{color:#fff;text-transform:uppercase}
+footer em{font-style:normal;font-weight:900;color:#ffc63d}
+/* Pizza */
+.p2 .pz{flex:1.25}
+.pz section{display:flex;flex-direction:column}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;align-items:start}
+/* Vegetarisch hell, vegan grün – wie die Freiburger-Karte */
+.light{background:#f6fbf3;color:#10261a}
+.green{background:#e3f2dd;color:#10261a}
+.light li,.green li{border-bottom-color:rgba(20,90,40,.18)}
+.light li b,.green li b{color:#d9480f}
+.light small,.green small,.light .note,.green .note{color:#2b6f3a}
+.light sup,.green sup{color:#2f9e44}
+.light .vm,.green .vm{border-color:#2f9e44;color:#16702c}
+.light .photos img,.green .photos img{outline-color:#2f9e44}
+.light .pill,.green .pill{background:#1f8a36;color:#fff}
+.gl{font-weight:900;text-transform:uppercase;letter-spacing:.05em}
+/* helle Spalten laufen in den Beschnitt */
+.p2 .cols{padding:0}
+.p2 .col:first-child{padding-left:6mm}
+.p2 .col:last-child{padding-right:6mm}
+.pz .photos{justify-content:space-between}
+.pz .photos img{width:calc(19mm * var(--s));height:calc(19mm * var(--s))}
+.pz .head{margin-bottom:1.5mm}
