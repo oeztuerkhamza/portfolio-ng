@@ -1,0 +1,68 @@
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+.sheet{width:297mm;height:210mm;display:grid;grid-template-columns:repeat(3,99mm);overflow:hidden;break-after:page}
+.sheet:last-child{break-after:auto}
+
+/* Spalte */
+.panel{height:210mm;padding:5.5mm 6mm 4.5mm;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.dark{background:radial-gradient(70mm 60mm at 15% 0%,rgba(255,149,0,.10),transparent 70%),linear-gradient(165deg,#1b1b1d,#0f0f11 55%,#0a0a0b);color:#fff}
+.green{background:linear-gradient(170deg,#f4fbf2,#e9f6e6);color:#14301c}
+.panel header{display:flex;align-items:center;gap:2.2mm;border-bottom:.6mm solid #ff9500;padding-bottom:1.6mm;margin-bottom:2.4mm}
+.green header{border-bottom-color:#2f9e44}
+.lg{height:8mm;width:auto;display:block}
+.green .lg{background:#151815;border-radius:1.5mm;padding:.8mm 1.2mm;height:9.6mm}
+.k{font-size:12.5pt;font-weight:800;color:#ff9500;letter-spacing:.03em;text-transform:uppercase;line-height:1.05}
+.green .k{color:#2f9e44}
+
+/* Fotos */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm;margin-bottom:2.6mm}
+figure{border-radius:1.6mm;overflow:hidden;background:#e3dbd8}
+figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+figcaption{background:#1f1f1f;display:flex;justify-content:space-between;gap:1mm;padding:.6mm 1.2mm;font-size:5pt;line-height:1.15;align-items:center;color:#fff}
+figcaption b{color:#ffb000;white-space:nowrap}
+.green figcaption{background:#1f7a36}
+.green figcaption b{color:#e2f7d4}
+
+/* Listen */
+.flow{flex:1;display:flex;flex-direction:column}
+.cat{margin-bottom:2.2mm}
+.cat h2{font-size:8.6pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#ffb000;margin-bottom:.5mm}
+.green .cat h2{color:#1f8a3a}
+.note{font-size:5.4pt;color:#b3aaa6;margin-bottom:.8mm;line-height:1.25}
+.green .note{color:#4f6b55}
+.extra{display:inline-block;margin-top:.8mm;padding:.35mm 1.8mm .45mm;border-radius:2mm;background:#ff9500;color:#141414;font-size:5.3pt;font-weight:700}
+.green .extra{background:#2f9e44;color:#fff}
+ul{list-style:none}
+ul.c2{column-count:2;column-gap:4mm}
+li{display:flex;flex-wrap:wrap;align-items:baseline;font-size:6.9pt;line-height:1.2;break-inside:avoid;margin-bottom:.35mm}
+li .n{flex:0 1 auto;font-weight:600}
+li sup{font-size:4.2pt;font-weight:600;color:#9b938f;margin-left:.6mm;vertical-align:.5em;line-height:0}
+.green li sup{color:#6c8572}
+li em{font-style:normal;font-size:4.4pt;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-left:1mm;padding:.1mm .9mm;border-radius:1mm;vertical-align:.15em}
+li em.vg{background:rgba(76,212,92,.18);color:#8fe49a;border:.15mm solid #4cd45c}
+li em.vt{background:rgba(76,212,92,.10);color:#b5e8bc;border:.15mm solid #6fbf78}
+li i{flex:1;border-bottom:.2mm dotted #5a5a5a;margin:0 1mm;transform:translateY(-.6mm);min-width:2mm}
+.green li i{border-bottom-color:#a9c8ae}
+li b{font-weight:800;color:#ffb000;white-space:nowrap}
+.green li b{color:#c2410c}
+li small{flex-basis:100%;font-size:5.2pt;color:#a49d99;line-height:1.18}
+.green li small{color:#5a7360}
+
+/* Saucen */
+.sauces{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm}
+.sauce{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:5.3pt;font-weight:600;line-height:1.1}
+.sauce img{width:9mm;height:9mm;object-fit:contain;margin-bottom:.4mm}
+
+/* Titelseite */
+.cover .brand{text-align:center;padding:1mm 0 2.6mm;border-bottom:.6mm solid #ff9500;margin-bottom:2.6mm}
+.cover .brand img{height:30mm;width:auto}
+.cover .brand p{margin-top:1.2mm;font-size:8pt;letter-spacing:.5em;text-transform:uppercase;color:#ffb000;font-weight:700;padding-left:.5em}
+.menu{position:relative;margin:-1mm 0 2.4mm;text-align:center}
+.menu:before{content:"";position:absolute;left:10%;right:10%;top:12%;bottom:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.32),transparent)}
+.menu img{position:relative;width:78%;filter:drop-shadow(0 2.5mm 2.5mm rgba(0,0,0,.6))}
+.menu p{position:relative;margin-top:.6mm;display:inline-block;padding:.6mm 2.4mm .8mm;border-radius:2.4mm;background:#ff9500;color:#141414;font-size:5.6pt;font-weight:800;line-height:1.25}
+
+footer{margin-top:auto;font-size:4.3pt;line-height:1.3;color:#5a7360;border-top:.2mm solid #b9d4bd;padding-top:1mm}
+footer p{margin-bottom:.4mm}

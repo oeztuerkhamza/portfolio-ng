@@ -1,0 +1,142 @@
+{
+  "footnote": [
+    "Zusatzstoffe: 1 Farbstoff · 2 Konservierungsstoff · 3 Geschmacksverstärker · 4 Antioxidationsmittel · 5 Phosphat · 6 Süßungsmittel · 7 Phenylalaninquelle · 8 geschwärzt · 9 geschwefelt · 10 gewachst · 11 koffeinhaltig · 12 chininhaltig · 13 Taurin",
+    "Allergene: A Weizen · C Gerste · G Krebstiere · H Eier · I Fisch · J Erdnüsse · K Soja · L Milch/Laktose · M-T Schalenfrüchte · U Sesam · V Sellerie · W Senf · X Sulfite · Y Lupinen · Z Weichtiere",
+    "Alle Bilder sind Beispielfotos und können vom Produkt abweichen. Preise in Euro inkl. MwSt."
+  ],
+  "categories": [
+    {"title": "Vegane Wraps", "note": "Mit Brot nach Wahl (Wrap oder Sandwich)", "items": [
+      {"name": "Falafel Vegan", "price": "8,50", "marks": "A", "desc": "Mit Humus, Falafel, Bulgur, Salat und veganer Sauce", "img": "fk/tv-wrap-falafel.jpg"},
+      {"name": "Grillgemüse Vegan", "price": "8,50", "marks": "A", "desc": "Mit Humus, Grillgemüse, Bulgur, Salat und veganer Sauce"},
+      {"name": "Drehspieß Vegan", "price": "9,50", "marks": "A", "desc": "Mit Humus, veganem Drehspieß, Bulgur, Salat und veganer Sauce"},
+      {"name": "Schawarma Vegan", "price": "9,50", "marks": "A, K", "desc": "Mit Humus, Sojaschnitzel, Bulgur, Salat und veganer Sauce"},
+      {"name": "Crispy Vegan", "price": "10,00", "marks": "A, K", "desc": "Mit Humus, knusprigen Soja-Nuggets, Bulgur, Salat und veganer Sauce", "img": "fk/tv-wrap-crispy-vegan-sesam.jpg"}]},
+    {"title": "Veganer Lahmacun", "items": [
+      {"name": "Lahmacun", "price": "6,50", "marks": "A, K", "desc": "Mit veganer Sauce", "img": "fk/tv-lahmacun-vegan.jpg"},
+      {"name": "Lahmacun", "price": "8,50", "marks": "A, K", "desc": "Mit Salat und veganer Sauce"},
+      {"name": "Lahmacun", "price": "10,00", "marks": "A, K", "desc": "Mit veganem Drehspieß, Salat und veganer Sauce"},
+      {"name": "Lahmacun Teller", "price": "14,50", "marks": "A, K", "desc": "Mit veganem Drehspieß, Salat und veganer Sauce"}]},
+    {"title": "Vegane Teller", "note": "Mit einer Beilage nach Wahl (Pommes, Bulgur oder Kartoffel-Wedges)", "items": [
+      {"name": "Falafel Vegan Teller", "price": "13,50", "desc": "Mit Bulgur, Salat, Falafel und veganer Sauce"},
+      {"name": "Schawarma Vegan Teller", "price": "14,00", "marks": "K", "desc": "Mit Bulgur, Salat, Sojaschnitzel und veganer Sauce"},
+      {"name": "Drehspieß Vegan Teller", "price": "14,50", "desc": "Mit Bulgur, Salat, veganem Drehspieß und veganer Sauce"},
+      {"name": "Crispy Vegan Teller", "price": "14,50", "marks": "K", "desc": "Mit Bulgur, Salat, knusprigen Soja-Nuggets und veganer Sauce", "img": "fk/tv-crispy-vegan-teller.jpg"},
+      {"name": "Mix Vegan Teller", "price": "15,00", "marks": "K", "desc": "Mit Bulgur, Salat, Falafel, Drehspieß, Crispy Vegan und veganer Sauce", "img": "fk/tv-mix-vegan-teller.jpg"}]},
+    {"title": "Vegane Spezialitäten", "note": "Alle Gerichte werden im Sesam-Sandwichbrot zubereitet", "items": [
+      {"name": "Fajita", "price": "11,00", "marks": "A, K, U", "desc": "Mit gegrilltem Sojaschnitzel, Paprika und Zwiebeln, Pommes, Salat und veganem Käse"},
+      {"name": "Mexicano", "price": "11,00", "marks": "A, K, U", "desc": "Mit gegrilltem Sojaschnitzel, Paprika und Champignons, Pommes, Salat und veganem Käse"},
+      {"name": "Zinger", "price": "11,00", "marks": "A, K, U", "desc": "Mit knusprigen Soja-Nuggets, Pommes, Salat und veganem Cheddar", "img": "pl/palace-zinger-vegan.jpg"}]},
+    {"title": "Vegetarische Wraps", "note": "Mit Brot nach Wahl (Wrap oder Sandwich)", "items": [
+      {"name": "Vegi", "price": "8,50", "marks": "A, H, L, U, W", "desc": "Mit Humus, Weichkäse, Bulgur, Salat und Sauce"},
+      {"name": "Grillgemüse", "price": "8,50", "marks": "A, H, W", "desc": "Mit Humus, Grillgemüse, Bulgur, Salat und Sauce"},
+      {"name": "Falafel", "price": "8,50", "marks": "A, H, U, W", "desc": "Mit Humus, Falafel, Bulgur, Salat und Sauce", "img": "fk/tv-wrap-falafel.jpg"},
+      {"name": "Halloumi", "price": "9,00", "marks": "A, H, L, U, W", "desc": "Mit Humus, Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-wrap-halloumi.jpg"},
+      {"name": "Falloumi", "price": "9,50", "marks": "A, H, L, W", "desc": "Mit Humus, Falafel, Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-wrap-falloumi.jpg"},
+      {"name": "Palace Vegi", "price": "10,00", "marks": "A, H, L, W", "desc": "Mit Humus, Grillgemüse, Falafel, Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-freiburger-vegi.jpg"}]},
+    {"title": "Vegetarische Teller", "note": "Mit einer Beilage nach Wahl (Pommes, Bulgur oder Kartoffel-Wedges)", "items": [
+      {"name": "Falafel Teller", "price": "13,50", "desc": "Mit Falafel, Bulgur, Salat und Sauce", "img": "fk/tv-falafel-teller.jpg"},
+      {"name": "Halloumi Teller", "price": "14,00", "marks": "H, L", "desc": "Mit Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-halloumi-teller.jpg"},
+      {"name": "Falloumi Teller", "price": "14,50", "marks": "H, L", "desc": "Mit Falafel, Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-falloumi-teller.jpg"},
+      {"name": "Veggie Teller", "price": "15,00", "marks": "H, L", "desc": "Mit Humus, Falafel, Halloumi, Grillgemüse, Weichkäse, Bulgur, Salat und Sauce", "img": "fk/tv-vegi-teller.jpg"}]},
+    {"title": "Palace Bowl", "note": "Mit Bulgur, Grillgemüse und Salat, dazu Topping nach Wahl (auch vegan möglich)", "items": [
+      {"name": "Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß", "price": "14,00", "img": "pl/palace-bowl-vegan-doener.jpg"},
+      {"name": "Crispy Chicken, Schawarma, Hähnchen oder Steak", "price": "15,00"}]},
+    {"title": "Humus Bowl", "note": "Mit Grillgemüse, Tomaten, sauren Gurken, Kichererbsen und Brot, dazu Topping nach Wahl", "items": [
+      {"name": "Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß", "price": "12,50", "img": "fk/tv-humus-bowl-falloumi.jpg"},
+      {"name": "Crispy Chicken, Schawarma, Hähnchen oder Steak", "price": "13,50"}]},
+    {"title": "Salate", "items": [
+      {"name": "Gemischter Salat", "price": "8,00", "marks": "H, L, W"},
+      {"name": "Bauernsalat", "price": "8,50", "marks": "8, H, L, W"},
+      {"name": "Tonno-Salat", "price": "9,00"},
+      {"name": "Halloumi-Salat", "price": "8,50", "marks": "H, L, W"}]},
+    {"title": "Smash Burger", "note": "Alle Fleischpattys aus Rindfleisch", "menu": "Menü mit Getränk (0,33 l) und Beilage nach Wahl: Pommes, Süßkartoffelpommes oder Kartoffelecken +6,00 €", "img": "pl/palace-burger-menue-fanta.webp", "items": [
+      {"name": "Burger", "price": "9,00", "marks": "A, K, L, W, U, V", "desc": "Rindfleisch, Salat, Zwiebeln, Tomaten, Essiggurken, Haus-Sauce", "img": "pl/palace-burger.jpg"},
+      {"name": "Cheeseburger", "price": "10,00", "marks": "A, K, L, W, U, V", "desc": "Rindfleisch, Salat, Zwiebeln, Tomaten, Essiggurken, Cheddar-Käse, Haus-Sauce", "img": "pl/palace-cheeseburger.jpg"},
+      {"name": "Palace Burger", "price": "12,50", "marks": "A, K, L, W, U, V", "desc": "Rindfleisch, Salat, gegrillte Zwiebeln, Bacon, Tomaten, Essiggurken, Cheddar-Käse, Haus-Sauce", "img": "pl/palace-palace-burger.jpg"},
+      {"name": "Double Burger", "price": "13,50", "marks": "A, K, L, W, U, V", "desc": "Doppelte Portion Fleisch, Käse, Salat, Zwiebeln, Tomaten, Essiggurken, Haus-Sauce", "img": "pl/palace-double-burger.jpg"},
+      {"name": "BBQ Burger", "price": "11,00", "marks": "A, K, L, W, U, V", "desc": "Fleisch, Käse, Salat, Zwiebeln, Tomaten, Essiggurken, BBQ-Sauce"},
+      {"name": "Crispy Burger", "price": "10,00", "marks": "A, K, L, W, U, V", "desc": "Knuspriges Hähnchenfilet, Salat, Zwiebeln, Tomaten, Essiggurken, Haus-Sauce", "img": "pl/palace-crispy-burger.jpg"},
+      {"name": "Vegan Burger", "price": "10,00", "marks": "A, K, L, W, U, V", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, vegane Sauce"},
+      {"name": "Vegan Cheeseburger", "price": "11,00", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, Cheddar-Käse, vegane Sauce", "img": "pl/palace-vegan-cheeseburger.jpg"}]},
+    {"title": "Beilagen", "items": [
+      {"name": "Pommes", "price": "4,50"}, {"name": "Süßkartoffelpommes", "price": "6,00"}, {"name": "Bulgur", "price": "4,00"},
+      {"name": "Kartoffelecken", "price": "6,00"}, {"name": "Grillgemüse", "price": "5,00"}, {"name": "Brot", "price": "1,00"},
+      {"name": "Crispy Chicken", "price": "3,00"}, {"name": "Halloumi", "price": "1,00"}, {"name": "Falafel", "price": "1,00"}]},
+    {"title": "Pizza", "note": "Alle Pizzen Ø 31 cm, auch mit Hollandaise-Soße", "extra": "Extra Fleisch +2,50 € · Extra Gemüse +1,50 € · Extra Käse +1,50 €", "items": [
+      {"name": "Margherita", "price": "9,50", "marks": "A", "desc": "Auch vegan möglich", "img": "fk/tv-pizza-margherita.jpg"},
+      {"name": "Paprika", "price": "11,00", "marks": "A", "desc": "Auch vegan möglich", "img": "fk/tv-pizza-paprika.jpg"},
+      {"name": "Spinat", "price": "11,00", "marks": "A", "desc": "Auch vegan möglich", "img": "fk/tv-pizza-spinat.jpg"},
+      {"name": "Champignons", "price": "11,00", "marks": "A", "desc": "Auch vegan möglich", "img": "fk/tv-pizza-champignons.jpg"},
+      {"name": "Oliven", "price": "11,00", "marks": "8, A", "desc": "Mit schwarzen Oliven, auch vegan möglich", "img": "fk/tv-pizza-oliven.jpg"},
+      {"name": "Brokkoli", "price": "11,00", "marks": "A", "desc": "Auch vegan möglich"},
+      {"name": "Crème fraîche", "price": "11,00", "marks": "A, L", "img": "fk/tv-pizza-creme-fraiche.jpg"},
+      {"name": "Mozzarella", "price": "11,50", "marks": "A, L", "desc": "Mit Cocktailtomaten"},
+      {"name": "Artischocken", "price": "11,50", "marks": "A", "desc": "Auch vegan möglich"},
+      {"name": "Gorgonzola", "price": "11,50", "marks": "A"},
+      {"name": "Schinken", "price": "12,00", "marks": "2, 4, 5, A", "desc": "Mit Putenschinken", "img": "fk/tv-pizza-schinken.jpg"},
+      {"name": "Salami", "price": "12,00", "marks": "1, 2, 4, 5, A", "desc": "Mit Geflügelsalami", "img": "fk/tv-pizza-salami.jpg"},
+      {"name": "Hawaii", "price": "13,00", "marks": "2, 4, 5, 6, A", "desc": "Mit Putenschinken und Ananas"},
+      {"name": "Romana", "price": "13,00", "marks": "2, 4, 5, A", "desc": "Mit Putenschinken und Champignons"},
+      {"name": "Tonno", "price": "12,50", "marks": "A, L", "desc": "Mit Thunfisch und Zwiebeln", "img": "fk/tv-pizza-tonno.jpg"},
+      {"name": "Diavolo", "price": "13,00", "marks": "1, 2, 4, A", "desc": "Mit Geflügelsalami, Jalapeños und Champignons", "img": "fk/tv-pizza-diavolo.jpg"},
+      {"name": "Grillgemüse", "price": "13,00", "marks": "A", "desc": "Mit gegrilltem Brokkoli, Paprika, Zucchini und Aubergine"},
+      {"name": "Sucuk", "price": "13,00", "marks": "2, 3, 4, A", "desc": "Mit Knoblauchwurst", "img": "fk/tv-pizza-sucuk.jpg"},
+      {"name": "Schawarma", "price": "13,00", "marks": "3, A, L, M-T", "desc": "Mit Schawarma-Hähnchenfleisch"},
+      {"name": "Vegetarisch", "price": "14,00", "marks": "2, 8, 9, A, X", "desc": "Mit schwarzen Oliven, Paprika, Champignons, Cocktailtomaten und Zwiebeln, auch vegan möglich"},
+      {"name": "Vierjahreszeiten", "price": "14,00", "marks": "1, 2, 4, 5, A", "desc": "Mit Geflügelsalami, Putenschinken, Paprika und Champignons"},
+      {"name": "Formaggi", "price": "13,50", "marks": "A, L", "desc": "Mit vier Käsesorten"},
+      {"name": "Palace", "price": "14,00", "marks": "A, H, L, V", "desc": "Mit gegrilltem Hähnchenfleisch, Zwiebeln und Hollandaise-Soße"},
+      {"name": "Bolognese", "price": "13,00", "marks": "A", "desc": "Mit Rinderhackfleisch"},
+      {"name": "Fajita", "price": "14,00", "marks": "A, H", "desc": "Mit gegrilltem Hähnchenfleisch, Zwiebeln und Paprika"},
+      {"name": "Philadelphia", "price": "15,50", "marks": "A, H", "desc": "Mit gegrilltem Kalbfleisch, Zwiebeln und Paprika"},
+      {"name": "BBQ", "price": "14,50", "marks": "6, A, H", "desc": "Mit gegrilltem Hähnchenfleisch, Champignons, Zwiebeln und BBQ-Soße"}]},
+    {"title": "Pide", "extra": "Jede Pide mit Beilagensalat +4,50 € · Extra Ei +1,00 €", "items": [
+      {"name": "Pide Käse", "price": "9,50", "marks": "A, L", "desc": "Mit Weichkäse, auch vegan möglich", "img": "fk/tv-pide-kaese.jpg"},
+      {"name": "Pide Grillgemüse", "price": "12,00", "marks": "A, L", "desc": "Mit Grillgemüse und Weichkäse, auch vegan möglich"},
+      {"name": "Pide Oliven", "price": "11,00", "marks": "A, L", "desc": "Mit schwarzen Oliven und Weichkäse, auch vegan möglich", "img": "fk/tv-pide-oliven.jpg"},
+      {"name": "Pide Spinat", "price": "11,00", "marks": "A, L", "desc": "Mit Spinat und Weichkäse, auch vegan möglich", "img": "fk/tv-pide-spinat.jpg"},
+      {"name": "Pide Vegan Drehspieß", "price": "12,50", "diet": "vegan", "desc": "Mit Erbsenpaste"},
+      {"name": "Pide Schawarma", "price": "12,50", "marks": "3, 5, A, K, L, W", "desc": "Mit Drehspießfleisch und Weichkäse"},
+      {"name": "Pide Hackfleisch", "price": "12,50", "marks": "A, L", "desc": "Mit Hackfleisch und Weichkäse"},
+      {"name": "Pide Sucuk", "price": "12,50", "marks": "2, 3, 4, A, L", "desc": "Mit Knoblauchwurst und Weichkäse"}]},
+    {"title": "Box", "note": "Mit einer Beilage nach Wahl (Pommes, Salat oder Bulgur) und Sauce", "items": [
+      {"name": "Schawarma Box", "price": "9,00"}, {"name": "Steak Box", "price": "10,00"}, {"name": "Crispy Box", "price": "9,50"},
+      {"name": "Chicken Nuggets Box", "price": "9,00"},
+      {"name": "Falafel Box", "price": "8,00", "diet": "vegetarian", "desc": "Auch vegan möglich"},
+      {"name": "Halloumi Box", "price": "8,00", "diet": "vegetarian"}, {"name": "Falloumi Box", "price": "8,50", "diet": "vegetarian"},
+      {"name": "Vegi Box", "price": "8,00", "diet": "vegetarian", "desc": "Mit Grillgemüse, auch vegan möglich"},
+      {"name": "Vegan Drehspieß Box", "price": "8,50", "diet": "vegan"}, {"name": "Vegan Crispy Box", "price": "8,50", "diet": "vegan"}]},
+    {"title": "Lahmacun", "items": [
+      {"name": "Lahmacun", "price": "6,50", "marks": "A, H, L, W", "desc": "Nur mit Soße", "img": "fk/tv-lahmacun.jpg"},
+      {"name": "Lahmacun", "price": "8,50", "marks": "A, H, L, W", "desc": "Mit Salat und Soße"},
+      {"name": "Lahmacun", "price": "9,50", "marks": "A, H, L, W", "desc": "Mit Käse, Salat und Soße"},
+      {"name": "Lahmacun", "price": "10,00", "marks": "3, 5, A, H, L, W", "desc": "Mit Drehspießfleisch, Salat und Soße"},
+      {"name": "Lahmacun Teller", "price": "14,50", "marks": "3, 5, A, H, L, W", "desc": "Mit Drehspießfleisch, Salat und Soße", "img": "fk/tv-lahmacun-teller.jpg"}]},
+    {"title": "Schawarma Gerichte", "extra": "Extra Schawarma-Fleisch +2,50 €", "items": [
+      {"name": "Schawarma-Hähnchen-Wrap", "price": "9,00", "marks": "2, 3, A, L, M, T", "desc": "Mit Hähnchenfleisch, Knoblauchsauce, Pommes, sauren Gurken und Granatapfelsauce", "img": "fk/tv-schawarma-wrap.jpg"},
+      {"name": "Schawarma-Steak-Wrap", "price": "11,00", "marks": "2, 3, A, H, L, M-T, W", "desc": "Mit Steak, Pommes, sauren Gurken, Zwiebeln, Roter Bete, Tomaten und Sesamsauce"},
+      {"name": "Hähnchen-Sandwich", "price": "9,50", "marks": "2, 3, A, L, M, T", "desc": "Mit Schawarma-Hähnchenfleisch, Salat und Sauce", "img": "pl/palace-schawarma-sandwich.jpg"},
+      {"name": "Steak-Sandwich", "price": "11,00", "marks": "2, 3, A, H, L, M-T, W", "desc": "Mit Schawarma-Steak, Salat und Sauce"}]},
+    {"title": "Fleisch Teller", "note": "Alle Teller werden mit Kartoffel-Wedges zubereitet", "extra": "Extra Schawarma-Fleisch +2,50 €", "items": [
+      {"name": "Schawarma-Hähnchen-Teller", "price": "14,50", "marks": "3, A, L, M-T", "desc": "Mit Schawarma-Hähnchen, Kartoffel-Wedges, Salat und Sauce", "img": "fk/tv-schawarma-teller.jpg"},
+      {"name": "Schawarma-Steak-Teller", "price": "16,00", "marks": "3, A, H, L, M-T, W", "desc": "Mit Schawarma-Steak, Kartoffel-Wedges, Salat und Sauce"},
+      {"name": "Fajita-Teller", "price": "15,00", "marks": "L", "desc": "Mit gegrilltem Hähnchen, Paprika und Zwiebeln, dazu Käse, Kartoffel-Wedges, Salat und Sauce", "img": "fk/tv-faijta-teller.jpg"},
+      {"name": "Mexicano-Teller", "price": "16,50", "desc": "Mit gegrilltem Kalb, Paprika und Champignons, dazu Käse, Kartoffel-Wedges, Salat und Sauce"},
+      {"name": "Crispy-Chicken-Teller", "price": "15,00", "marks": "A, H, L", "desc": "Mit knusprigem Hähnchen, Kartoffel-Wedges, Salat und Sauce", "img": "fk/tv-crispy-chicken-teller.jpg"},
+      {"name": "Chicken-Nuggets-Teller", "price": "14,00", "desc": "Mit knusprigen Chicken Nuggets, Kartoffel-Wedges, Salat und Sauce"}]},
+    {"title": "Spezialitäten", "note": "Alle Gerichte werden im Sesam-Sandwichbrot mit Pommes und Salat zubereitet", "items": [
+      {"name": "Crispy Chicken", "price": "11,00", "marks": "A, L, U", "desc": "Mit knuspriger Hähnchenbrust, Pommes und Salat", "img": "fk/tv-crispy-chicken-sandwich.jpg"},
+      {"name": "Zinger", "price": "12,00", "marks": "A, L, U", "desc": "Mit knuspriger Hähnchenbrust, Pommes, Salat und Cheddar", "img": "fk/tv-zinger.jpg"},
+      {"name": "Fajita", "price": "11,00", "marks": "A, L, U", "desc": "Mit gegrilltem Hähnchenfleisch, Paprika und Zwiebeln, Pommes, Salat und Käse", "img": "fk/tv-faijta-sandwich.jpg"},
+      {"name": "Francisco", "price": "11,00", "marks": "A, L, U", "desc": "Mit gegrilltem Hähnchenfleisch, Paprika und Champignons, Pommes, Salat und Käse"},
+      {"name": "Philadelphia", "price": "12,00", "marks": "A, L, U", "desc": "Mit gegrilltem Kalbfleisch, Paprika und Zwiebeln, Pommes, Salat und Käse"},
+      {"name": "Mexicano", "price": "12,00", "marks": "A, L, U", "desc": "Mit gegrilltem Kalbfleisch, Paprika und Champignons, Pommes, Salat und Käse"},
+      {"name": "BBQ Chicken", "price": "12,00", "marks": "A, L, U", "desc": "Mit gegrilltem Hähnchenfleisch, Paprika und Zwiebeln, Pommes, Salat und BBQ-Sauce"}]},
+    {"title": "Saucen", "note": "Je Sauce 1,00 €", "sauces": true, "items": [
+      {"name": "Tzatziki", "img": "fk/sosse-tzatziki.png"}, {"name": "Cocktail", "img": "fk/sosse-cocktail.png"},
+      {"name": "Krem Thom", "img": "fk/sosse-krem-thom.png"}, {"name": "Scharfe Soße", "img": "fk/sosse-scharfe-sosse.png"}]},
+    {"title": "Vegane Saucen", "note": "Je Sauce 1,00 €", "sauces": true, "items": [
+      {"name": "Hummus Vegan", "img": "fk/sosse-hummus-vegan.png"}, {"name": "Tzatziki Vegan", "img": "fk/sosse-tzatziki-vegan.png"},
+      {"name": "Cocktail Vegan", "img": "fk/sosse-cocktail-vegan.png"}, {"name": "Sesam Vegan", "img": "fk/sosse-sesam-vegan.png"}]}
+  ]
+}
