@@ -245,10 +245,11 @@ export const MAX_CATEGORIES = 40;
 export const MAX_ITEMS = 60;
 
 /** „37", „M4": höchstens drei Buchstaben, dann bis zu drei Ziffern. */
-/** Kürzel wie „2,9,A,L,V,W": nur Ziffern und Buchstaben, durch Komma getrennt. */
+/** Kürzel wie „2,9,A,L,V,W": nur Ziffern und Buchstaben, durch Komma getrennt; ein Kürzel darf einen Bindestrich haben („M-T" bei Palace). */
 const menuMarks = (v: unknown): string | undefined => {
   const s = typeof v === 'string' ? v.replace(/\s+/g, '') : '';
-  return /^[0-9A-Za-z]{1,3}(,[0-9A-Za-z]{1,3}){0,19}$/.test(s) ? s.split(',').join(', ') : undefined;
+  const code = '[0-9A-Za-z]{1,3}(-[0-9A-Za-z]{1,3})?';
+  return new RegExp(`^${code}(,${code}){0,19}$`).test(s) ? s.split(',').join(', ') : undefined;
 };
 
 const menuNum = (v: unknown): string | undefined => {
