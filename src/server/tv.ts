@@ -346,6 +346,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .slide video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
 .dark .bg{background:radial-gradient(900px 700px at 18% 8%,rgba(255,176,64,.13),transparent 70%),radial-gradient(1200px 900px at 85% 100%,rgba(255,140,30,.07),transparent 70%),${NOISE} 0 0/600px 600px,linear-gradient(160deg,#17171a,#0e0e10 45%,#08080a)}
+.dark .bg:after{content:"";position:absolute;left:26px;top:26px;right:26px;bottom:26px;border:3px solid rgba(255,248,236,.55);border-radius:8px;box-shadow:inset 0 0 0 8px rgba(255,248,236,.05)}
 .glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.09),transparent);animation:glow 6s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 .embers{overflow:hidden}
