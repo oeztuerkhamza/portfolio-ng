@@ -227,12 +227,16 @@ function splitDesc(desc: string | undefined): [string, boolean] {
   return [desc.replace(VEGAN_OK, '').replace(/[\s,;·–-]+$/, '').trim(), true];
 }
 
-/** Hinweis einer Rubrik: Teile mit „ · " getrennt; ein Teil mit Preis (€) wird zur Pille, wie auf den Freiburger Tafeln. */
-const noteHtml = (note: string): string =>
-  note
-    .split(/\s+·\s+/)
-    .map((t) => (t.includes('€') ? `<span class="pill">${esc(t)}</span>` : esc(t)))
-    .join(' ');
+/**
+ * Hinweis einer Rubrik: Teile mit „ · " getrennt. Teile ohne Preis stehen unter der Überschrift;
+ * Teile mit Preis (€: Extras, Menü) werden zu Pillen unter den Gerichten, wie der Kunde es will.
+ */
+function noteHtml(note: string | undefined): [string, string] {
+  const parts = (note ?? '').split(/\s+·\s+/).filter(Boolean);
+  const top = parts.filter((t) => !t.includes('€')).map(esc).join(' · ');
+  const foot = parts.filter((t) => t.includes('€')).map((t) => `<span class="pill">${esc(t)}</span>`).join(' ');
+  return [top ? `<div class="note a">${top}</div>` : '', foot ? `<div class="note foot a">${foot}</div>` : ''];
+}
 
 /** Zusatzstoffe und Allergene unten auf der Seite (`footnote` der Karte); „Titel: Text" je Zeile. */
 function legendHtml(text: string | undefined): string {
@@ -280,7 +284,7 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
           const first = c.items[0]?.diet;
           const all = !!first && c.items.every((it) => it.diet === first);
           const head = `<div class="head a"><h2>${esc(c.title)}</h2>${all ? `<span class="dm big ${first}">${SEAL_SVG(first === 'vegan')}<b>${first === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>` : ''}</div>`;
-          const note = c.note ? `<div class="note a">${noteHtml(c.note)}</div>` : '';
+          const [note, foot] = noteHtml(c.note);
           // Rubrik ohne Einzelpreise, jedes Gericht mit Foto (Saucen): kleine Fotos nebeneinander statt Fotokreis
           if (isTiles(c)) {
             const tiles = c.items
@@ -289,7 +293,7 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
             // Auf dunklen Seiten laufen „Vegane Saucen" direkt unter „Saucen" weiter, ohne eigene Überschrift
             const prev = list[i - 1];
             if (page.look !== 'green' && prev && isTiles(prev)) return `<div class="cat cont"><div class="tiles">${tiles}</div></div>`;
-            return `<div class="cat">${head}${note}<div class="tiles">${tiles}</div></div>`;
+            return `<div class="cat">${head}${note}<div class="tiles">${tiles}</div>${foot}</div>`;
           }
           const rows = c.items
             .map((it) => {
@@ -300,7 +304,7 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
               return `<div class="row a"${f >= 0 ? ` data-f="${f}"` : ''}><span class="n">${it.num ? `<i class="num">${esc(it.num)}</i>` : ''}${esc(it.name)}${it.marks ? `<span class="c">${esc(it.marks)}</span>` : ''}${dietMark(it, all)}${vegan ? '<span class="vm">vegan möglich</span>' : ''}${desc ? `<small>${esc(desc)}</small>` : ''}</span><span class="p">${esc(p)}</span></div>`;
             })
             .join('');
-          return `<div class="cat">${head}${note}${flow && c.items.length > 12 ? `<div class="two">${rows}</div>` : rows}</div>`;
+          return `<div class="cat">${head}${note}${flow && c.items.length > 12 ? `<div class="two">${rows}</div>` : rows}${foot}</div>`;
         })
         .join('');
       return `<div class="col"><div class="fit">${boxes}</div></div>`;
@@ -367,7 +371,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .frame{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 5px #ffb000,0 30px 70px rgba(0,0,0,.6);background:#e3dbd8}
 .green .frame{box-shadow:0 0 0 5px #2fb344,0 30px 70px rgba(10,60,25,.4)}
 .frame img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;opacity:0;transform:scale(1.18);-webkit-clip-path:circle(0% at 50% 50%);clip-path:circle(0% at 50% 50%)}
-.frame img.prev{opacity:1;z-index:1;transform:scale(1.03);-webkit-clip-path:circle(75% at 50% 50%);clip-path:circle(75% at 50% 50%)}
+.frame img.prev{opacity:0;transition:opacity .4s .9s;z-index:1;transform:scale(1.03);-webkit-clip-path:circle(75% at 50% 50%);clip-path:circle(75% at 50% 50%)}
 .frame img.cur{opacity:1;z-index:2;transform:scale(1.03);-webkit-clip-path:circle(75% at 50% 50%);clip-path:circle(75% at 50% 50%);transition:-webkit-clip-path .9s cubic-bezier(.2,.7,.2,1),clip-path .9s cubic-bezier(.2,.7,.2,1),transform 4s cubic-bezier(.2,.7,.2,1)}
 .badge{position:absolute;right:-18px;bottom:16px;width:134px;height:134px;z-index:3}
 .badge b{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe07a,#ffb800);color:#1b1111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:36px;line-height:1;border:6px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;transform:scale(0) rotate(-40deg)}
@@ -395,6 +399,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:12px 46px 16px 30px;margin:0 14px 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
 .green h2{color:#0b1d10}
 .note{font-size:28px;color:#e2d4ce;margin:0 0 8px;line-height:1.35}
+.note.foot{margin:10px 0 0}
 .green .note{color:#2c6e3c;font-weight:600}
 .pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;max-width:100%;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .green .pill{background:#1f8a36;color:#fff}

@@ -163,7 +163,9 @@ describe('renderTvScreen', () => {
     assert.ok(out.includes('<div class="hi"><small>Pizza</small>Marg&lt;b&gt;</div>'));
     assert.ok(out.includes('<b>8,50<small>€</small></b>'));
     assert.ok(out.includes('<span class="vm">vegan möglich</span>') && !out.includes('Auch vegan möglich'));
-    assert.ok(out.includes('Ø 31 cm <span class="pill">Extra Käse +1,50 €</span>'));
+    // Hinweis ohne Preis unter der Überschrift, Extras mit Preis als Pille unter den Gerichten
+    assert.ok(out.includes('<div class="note a">Ø 31 cm</div>'));
+    assert.ok(out.indexOf('<div class="note foot a"><span class="pill">Extra Käse +1,50 €</span></div>') > out.indexOf('Marg&lt;b&gt;'));
     assert.ok(out.includes('<p><b>Allergene</b> A Weizen</p><p>Fotos sind Beispiele</p>'));
   });
 
