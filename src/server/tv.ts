@@ -263,6 +263,8 @@ interface Feat {
   price: string;
 }
 
+const isTiles = (c: MenuCategory): boolean => c.items.length > 0 && c.items.every((it) => !it.price && !!httpsUrl(it.img));
+
 function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: number, logo: string): string {
   const cats = menu?.categories ?? [];
   const feats: Feat[] = [];
@@ -273,12 +275,22 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
       const boxes = col
         .map((ci) => cats[ci])
         .filter((c): c is MenuCategory => !!c)
-        .map((c) => {
+        .map((c, i, list) => {
           // Ist die ganze Rubrik vegan oder vegetarisch, steht das Zeichen einmal an der Überschrift
           const first = c.items[0]?.diet;
           const all = !!first && c.items.every((it) => it.diet === first);
           const head = `<div class="head a"><h2>${esc(c.title)}</h2>${all ? `<span class="dm big ${first}">${SEAL_SVG(first === 'vegan')}<b>${first === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>` : ''}</div>`;
           const note = c.note ? `<div class="note a">${noteHtml(c.note)}</div>` : '';
+          // Rubrik ohne Einzelpreise, jedes Gericht mit Foto (Saucen): kleine Fotos nebeneinander statt Fotokreis
+          if (isTiles(c)) {
+            const tiles = c.items
+              .map((it) => `<div class="tile a"><img src="${esc(httpsUrl(it.img)!)}" alt="" decoding="async"><span>${esc(it.name)}</span></div>`)
+              .join('');
+            // Auf dunklen Seiten laufen „Vegane Saucen" direkt unter „Saucen" weiter, ohne eigene Überschrift
+            const prev = list[i - 1];
+            if (page.look !== 'green' && prev && isTiles(prev)) return `<div class="cat cont"><div class="tiles">${tiles}</div></div>`;
+            return `<div class="cat">${head}${note}<div class="tiles">${tiles}</div></div>`;
+          }
           const rows = c.items
             .map((it) => {
               const p = price(it);
@@ -377,6 +389,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .col+.col{margin-left:34px}
 .fit{transform-origin:0 0}
 .cat{margin-bottom:26px}
+.cat.cont{margin-top:-22px}
 .head{display:flex;flex-wrap:wrap;align-items:center}
 h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:12px 46px 16px 30px;margin:0 14px 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
 .green h2{color:#0b1d10}
@@ -390,6 +403,10 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .row:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;border-radius:12px;background:linear-gradient(90deg,#ffc21a,#ff9500);box-shadow:0 6px 24px rgba(255,165,0,.45);opacity:0;transition:opacity .45s}
 .green .row:before{background:linear-gradient(90deg,#2fb344,#1b7a30);box-shadow:0 6px 22px rgba(30,140,60,.45)}
 .row.hot:before{opacity:1}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 12px;padding:8px 14px 4px}
+.tile{text-align:center;font-size:26px;font-weight:700;line-height:1.1}
+.tile img{display:block;width:78%;aspect-ratio:1;object-fit:contain;margin:0 auto 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.green .tile{color:#10261a;font-weight:800}
 .row .n{flex:1;min-width:0;font-size:1.06em;margin-right:14px}
 .row small{display:block;font-size:24px;font-weight:500;color:#cdbfb9;margin-top:2px}
 .green .row small{color:#2b8a3e;font-weight:600}
@@ -477,10 +494,12 @@ if(hero){D=336;hx=W-M-C/2-D/2;hy=26+LG+70;box(hero,hx,hy,D,D);nameTop=hy+D+52;na
 if(green&&panel){if(tall)box(panel,22,top-28,W-44,H-18-(top-28));else box(panel,20,20,right+20-20,H-40)}
 box(list,left,top,right-left,bottom-top);
 all(sl,'h2').forEach(function(h){h.style.backgroundImage=brush(green?'#3dcc3d':'#ffb300',seed++)});
-// Liste so groß wie möglich (höchstens 1,3-fach), alle Spalten gleich; eine zu breite Überschrift wird für sich kleiner
+// Liste so groß wie möglich (höchstens 1,3-fach), alle Spalten gleich; ist eine Überschrift zu breit, werden alle der Seite gleich kleiner
 var fits=all(sl,'.fit'),heads=all(sl,'h2'),names=all(sl,'.row .n'),LH=bottom-top,k;
 function size(k){fits.forEach(function(f){f.style.width=100/k+'%';f.style.transform='scale('+k+')'});heads.forEach(function(h){h.style.fontSize=''});
-heads.forEach(function(h){var cs=getComputedStyle(h),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=h.closest('.fit').clientWidth+14-pad,need=h.offsetWidth-pad;if(need>avail)h.style.fontSize=parseFloat(cs.fontSize)*avail/need*.98+'px'})}
+var r=1,fs=0;heads.forEach(function(h){var cs=getComputedStyle(h),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=h.closest('.fit').clientWidth+14-pad,need=h.offsetWidth-pad;fs=parseFloat(cs.fontSize);if(need>avail)r=Math.min(r,avail/need*.98)});
+// Alle Überschriften der Seite gleich groß, sonst sitzt eine kleinere schief neben der anderen
+if(r<1)heads.forEach(function(h){h.style.fontSize=fs*r+'px'})}
 // Ein langes Wort im Namen („Grillgemüse") darf nicht unter den Preis laufen: auch das zählt als zu groß
 function over(){return fits.some(function(f){return f.scrollHeight*k>LH||f.scrollWidth>f.clientWidth+1})||names.some(function(n){return n.scrollWidth>n.clientWidth+1})}
 k=1.3;size(k);while(k>.3&&over()){k-=.02;size(k)}

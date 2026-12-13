@@ -181,6 +181,40 @@ describe('renderTvScreen', () => {
   });
 });
 
+describe('renderTvScreen: Saucen als kleine Fotos', () => {
+  const img = (n: string) => `https://x.de/${n}.png`;
+  const sauces: MenuData = {
+    name: 'Palace',
+    categories: [
+      { title: 'Teller', items: [{ name: 'Teller', price: '14,00', img: img('teller') }] },
+      { title: 'Saucen', note: 'Je Sauce 1,00 €', items: [{ name: 'Tzatziki', img: img('tz') }] },
+      { title: 'Vegane Saucen', note: 'Je Sauce 1,00 €', items: [{ name: 'Sesam Vegan', diet: 'vegan', img: img('se') }] },
+    ],
+  };
+  const html = (look: string) =>
+    renderTvScreen({
+      slug: 'palace',
+      name: 'Palace',
+      n: 1,
+      stamp: 'abc',
+      cfg: tvConfig({ pages: [{ id: 'p', look, cols: [[0, 1, 2]] }], screens: [{ name: 'A', items: [{ page: 'p' }] }] }, { categories: 3 }),
+      menu: sauces,
+      videos: [],
+    });
+
+  test('Saucen ohne Preis stehen als kleine Fotos, nicht im Fotokreis', () => {
+    const h = html('dark');
+    assert.equal((h.match(/class="tile a"/g) ?? []).length, 2);
+    assert.ok(h.includes(`<img src="${img('teller')}"`) && h.includes('data-f="0"'));
+    assert.ok(!h.includes('data-f="1"'));
+  });
+
+  test('auf dunklen Seiten laufen vegane Saucen ohne eigene Überschrift weiter, auf grünen nicht', () => {
+    assert.ok(!html('dark').includes('<h2>Vegane Saucen</h2>'));
+    assert.ok(html('green').includes('<h2>Vegane Saucen</h2>'));
+  });
+});
+
 describe('mergeItems (Inhaber ändert Gerichte)', () => {
   test('Gerichte neu, Rubriken bleiben', () => {
     const out = mergeItems(menu, {
