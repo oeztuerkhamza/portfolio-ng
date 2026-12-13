@@ -356,7 +356,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .ember{position:absolute;bottom:-20px;border-radius:50%;background:#ffb04a;box-shadow:0 0 14px 5px rgba(255,100,20,.6);opacity:0;animation:rise linear infinite}
 @keyframes rise{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:.85}50%{transform:translate3d(28px,-1000px,0)}85%{opacity:.55}100%{opacity:0;transform:translate3d(-14px,-2000px,0)}}
 .green .bg{background:radial-gradient(1500px 1800px at 50% 10%,#e4f7cb,#dcf2c4 55%,#cfeaba)}
-.panel{position:absolute;border-radius:34px;background:rgba(255,255,255,.84);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 2px #fff}
+.panel{position:absolute;border-radius:34px;background:rgba(255,255,255,.84);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 4px #2fb344}
 .leaves{overflow:hidden}
 .leaf{position:absolute;left:0;top:0;background:center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(16,70,32,.3));will-change:transform}
 .logo{position:absolute;z-index:3;line-height:0}
@@ -403,8 +403,10 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .green h2{color:#0b1d10}
 .note{font-size:28px;color:#e2d4ce;margin:0 0 8px;line-height:1.35}
 .note.foot{margin:10px 0 0}
-.catimg{padding:12px 14px 0}
-.catimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.catimg{position:relative;padding:18px 14px 4px}
+.catimg:before{content:"";position:absolute;left:8%;right:8%;top:14%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.30),rgba(255,149,0,.08) 60%,transparent)}
+.green .catimg:before{background:radial-gradient(closest-side,rgba(47,179,68,.22),transparent)}
+.catimg img{position:relative;display:block;width:100%;aspect-ratio:7/5;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .green .note{color:#2c6e3c;font-weight:600}
 .pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;max-width:100%;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .green .pill{background:#1f8a36;color:#fff}
