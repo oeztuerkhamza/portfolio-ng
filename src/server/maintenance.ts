@@ -112,6 +112,8 @@ export function alwaysOpen(pathname: string): boolean {
   if (p === '/api' || p.startsWith('/api/')) return true;
   if (p === '/admin' || p.startsWith('/admin/')) return true;
   if (p.startsWith('/k/') || p.startsWith('/r/') || p.startsWith('/m/')) return true;
+  // TV-Tafeln in Läden und der Kundenbereich, in dem Inhaber ihre Preise ändern: laufen auch in der Wartung.
+  if (p.startsWith('/tv/') || p === '/kunde' || p.startsWith('/kunde/')) return true;
   if (p === '/hamza' || p.startsWith('/hamza/')) return true;
   if (p.startsWith('/assets/') || p.startsWith('/.well-known/')) return true;
 

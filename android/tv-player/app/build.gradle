@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+/*
+ * Signaturschlüssel liegt außerhalb des Repositorys (es ist öffentlich):
+ * ~/.breisgau-tv/keystore.properties mit storeFile, storePassword, keyAlias, keyPassword.
+ * Geht der Schlüssel verloren, nimmt kein Fernseher mehr ein Update an —
+ * dann hilft nur Deinstallieren und neu Einrichten. Darum sichern.
+ */
+def keyProps = new Properties()
+def keyFile = new File(System.getProperty('user.home'), '.breisgau-tv/keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+android {
+    namespace 'de.breisgaudigital.tv'
+    compileSdk 34
+
+    defaultConfig {
+        // Je Kunde eine eigene App: Kennung, Name und Anlage (/tv/<slug>)
+        applicationId 'de.breisgaudigital.tv.palace'
+        resValue 'string', 'app_name', 'Palace'
+        buildConfigField 'String', 'SITE_SLUG', '"palace"'
+        buildConfigField 'String', 'SITE_URL', '"https://breisgau-digital.de"'
+
+        minSdk 21
+        targetSdk 34
+        // Für jedes Update um 1 erhöhen; release.mjs schreibt die Nummer in public/tv/app/<slug>.json
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            if (keyProps['storeFile']) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keyProps['storeFile'] ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

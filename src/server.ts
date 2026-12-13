@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bootstrap from './main.server';
 import { api, cardLead, cardPage, cardVcard, leadBody, menuPage, nfcRedirect } from './server/api';
+import { tvPage } from './server/tv-api';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const browserDistFolder = resolve(serverDistFolder, '../browser');
@@ -24,6 +25,7 @@ app.use('/api', api);
 app.get('/r/:slug', nfcRedirect);
 app.get('/k/:slug', cardPage);
 app.get('/m/:slug', menuPage);
+app.get('/tv/:slug/:n', tvPage);
 app.get('/k/:slug/kontakt.vcf', cardVcard);
 app.post('/k/:slug/kontakt', leadBody, cardLead);
 

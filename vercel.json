@@ -208,6 +208,10 @@
       "destination": "/api"
     },
     {
+      "source": "/tv/:slug/:n(\\d+)",
+      "destination": "/api"
+    },
+    {
       "source": "/k/:slug",
       "destination": "/api"
     },

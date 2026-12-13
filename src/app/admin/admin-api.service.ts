@@ -29,8 +29,6 @@ export class ApiError extends Error {
   }
 }
 
-const STORE = 'bd-admin-session';
-
 /**
  * Anmeldung über Supabase Auth (REST, ohne SDK) und Zugriff auf /api/admin.
  * Die Sitzung liegt im localStorage dieses Browsers; der Server prüft das
@@ -39,6 +37,10 @@ const STORE = 'bd-admin-session';
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  /** API-Pfad, Speicherplatz der Sitzung und Rückkehrseite; der Kundenbereich (/kunde) setzt eigene. */
+  protected readonly base: string = '/api/admin';
+  protected readonly storeKey: string = 'bd-admin-session';
+  protected readonly home: string = '/admin';
 
   readonly config = signal<AdminConfig | null>(null);
   readonly session = signal<Session | null>(null);
@@ -65,7 +67,7 @@ export class AdminApi {
       return;
     }
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Session | null;
+      const saved = JSON.parse(localStorage.getItem(this.storeKey) ?? 'null') as Session | null;
       if (saved) this.session.set(saved);
     } catch {
       /* kein Speicher verfügbar */
@@ -88,7 +90,7 @@ export class AdminApi {
   private store(s: Session) {
     this.session.set(s);
     try {
-      localStorage.setItem(STORE, JSON.stringify(s));
+      localStorage.setItem(this.storeKey, JSON.stringify(s));
     } catch {
       /* ignorieren */
     }
@@ -97,7 +99,7 @@ export class AdminApi {
   private clear() {
     this.session.set(null);
     try {
-      localStorage.removeItem(STORE);
+      localStorage.removeItem(this.storeKey);
     } catch {
       /* ignorieren */
     }
@@ -145,7 +147,7 @@ export class AdminApi {
   }
 
   async recover(email: string) {
-    const redirect = encodeURIComponent(`${location.origin}/admin`);
+    const redirect = encodeURIComponent(`${location.origin}${this.home}`);
     const res = await this.auth(`recover?redirect_to=${redirect}`, { method: 'POST', body: JSON.stringify({ email }) });
     if (!res.ok) throw new ApiError(res.status, 'recover_failed');
   }
@@ -177,7 +179,7 @@ export class AdminApi {
    */
   async upload<T = unknown>(path: string, file: File): Promise<T> {
     const token = await this.freshToken();
-    const res = await fetch(`/api/admin${path}`, {
+    const res = await fetch(`${this.base}${path}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': file.type },
       body: file,
@@ -193,7 +195,7 @@ export class AdminApi {
   /** Aufruf von /api/admin<path>. */
   async req<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
     const token = await this.freshToken();
-    const res = await fetch(`/api/admin${path}`, {
+    const res = await fetch(`${this.base}${path}`, {
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
