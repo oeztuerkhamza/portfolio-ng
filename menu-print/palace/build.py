@@ -157,8 +157,8 @@ pizza = T['Pizza']
 half = 14
 pcol = lambda its: '<ul>' + ''.join(row(i, pizza) for i in its) + '</ul>'
 page2 = ''.join([
-    col(f'<section class="pizza">{head("Pizza")}{pizzafotos()}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
-        f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>', 'pz'),
+    col(f'<section class="pizza">{head("Pizza")}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
+        f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>' + pizzafotos(), 'pz'),
     col(section('Vegetarische Wraps', label='Vegi Wraps', pics=('Falloumi', 'Palace Vegi')) +
         section('Vegetarische Teller', label='Vegi Teller', pics=('Falafel Teller', 'Veggie Teller')) + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate'), 'light'),
     col(section('Vegane Wraps', pics=('Crispy Vegan', 'Falafel Vegan')) + section('Vegane Teller', pics=('Mix Vegan Teller', 'Crispy Vegan Teller')) +
