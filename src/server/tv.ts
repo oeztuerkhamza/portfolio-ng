@@ -346,7 +346,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .slide video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
 .dark .bg{background:radial-gradient(900px 700px at 18% 8%,rgba(255,176,64,.13),transparent 70%),radial-gradient(1200px 900px at 85% 100%,rgba(255,140,30,.07),transparent 70%),${NOISE} 0 0/600px 600px,linear-gradient(160deg,#17171a,#0e0e10 45%,#08080a)}
-.dark .bg:after{content:"";position:absolute;left:26px;top:26px;right:26px;bottom:26px;border:3px solid rgba(255,248,236,.55);border-radius:8px;box-shadow:inset 0 0 0 8px rgba(255,248,236,.05)}
+.dark .bg:after{content:"";position:absolute;left:26px;top:var(--ft,26px);right:26px;bottom:26px;border:3px solid rgba(255,248,236,.55);border-radius:8px;box-shadow:inset 0 0 0 8px rgba(255,248,236,.05)}
 .glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.09),transparent);animation:glow 6s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 .embers{overflow:hidden}
@@ -498,6 +498,8 @@ else{LG=220;mid(logo,W/2,40);logo.style.height=LG+'px';mid(dots,W/2,40+LG+18);to
 else{LG=150;mid(logo,W-M-C/2,26);logo.style.height=LG+'px';mid(dots,W-M-C/2,26+LG+16);top=44;
 if(hero){D=336;hx=W-M-C/2-D/2;hy=26+LG+70;box(hero,hx,hy,D,D);nameTop=hy+D+52;nameBottom=bottom;box(hn,W-M-C,nameTop,C);hn.style.textAlign='center'}}
 if(green&&panel){if(tall)box(panel,22,top-28,W-44,H-18-(top-28));else box(panel,20,20,right+20-20,H-40)}
+// Dunkle Hochkant-Seite mit Foto: die obere Rahmenlinie läuft unter dem Foto durch, Logo, Name und Foto stehen darüber
+if(!green&&tall&&hero)sl.style.setProperty('--ft',(top-28)+'px');
 box(list,left,top,right-left,bottom-top);
 all(sl,'h2').forEach(function(h){h.style.backgroundImage=brush(green?'#3dcc3d':'#ffb300',seed++)});
 // Liste so groß wie möglich (höchstens 1,3-fach), alle Spalten gleich; ist eine Überschrift zu breit, werden alle der Seite gleich kleiner
