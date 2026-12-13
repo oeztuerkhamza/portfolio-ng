@@ -347,7 +347,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .embers{overflow:hidden}
 .ember{position:absolute;bottom:-20px;border-radius:50%;background:#ffb04a;box-shadow:0 0 14px 5px rgba(255,100,20,.6);opacity:0;animation:rise linear infinite}
 @keyframes rise{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:.85}50%{transform:translate3d(28px,-1000px,0)}85%{opacity:.55}100%{opacity:0;transform:translate3d(-14px,-2000px,0)}}
-.green .bg{background:linear-gradient(170deg,rgba(255,255,255,.9),rgba(238,250,233,.76) 50%,rgba(150,214,138,.55)),url(/tv/assets/gruen.jpg) center/cover}
+.green .bg{background:radial-gradient(1500px 1800px at 50% 10%,#e4f7cb,#dcf2c4 55%,#cfeaba)}
 .panel{position:absolute;border-radius:34px;background:rgba(255,255,255,.84);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 2px #fff}
 .leaves{overflow:hidden}
 .leaf{position:absolute;left:0;top:0;background:center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(16,70,32,.3));will-change:transform}
