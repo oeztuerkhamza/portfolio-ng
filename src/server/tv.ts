@@ -508,7 +508,7 @@ if(r<1)heads.forEach(function(h){h.style.fontSize=fs*r+'px'})}
 // Ein langes Wort im Namen („Grillgemüse") darf nicht unter den Preis laufen: auch das zählt als zu groß
 function over(){return fits.some(function(f){return f.scrollHeight*k>LH||f.scrollWidth>f.clientWidth+1})||names.some(function(n){return n.scrollWidth>n.clientWidth+1})}
 k=1.3;size(k);while(k>.3&&over()){k-=.02;size(k)}
-var free=LH-Math.max.apply(null,fits.map(function(f){return f.scrollHeight*k}).concat([0]));if(free>0)list.style.top=(top+Math.round(free*.35))+'px';
+// Liste beginnt immer oben (top): so stehen die obersten Überschriften auf allen Bildschirmen gleich hoch
 // Name im Fotokreis: kleiner, bis er in den Platz passt
 if(hn)all(hn,'.hi').forEach(function(e){var fs=tall?46:44;e.style.fontSize=fs+'px';while(e.offsetHeight>nameBottom-nameTop&&fs>24){fs-=2;e.style.fontSize=fs+'px'}});
 all(sl,'.frame img').forEach(function(im){if(im.complete&&im.naturalWidth)edge(im);crop(im)});
