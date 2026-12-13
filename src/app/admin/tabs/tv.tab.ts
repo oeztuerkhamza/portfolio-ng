@@ -28,6 +28,7 @@ interface Page {
   look: Look;
   cols: number[][];
   photos?: string[];
+  legend?: boolean;
 }
 
 interface Screen {
@@ -161,6 +162,7 @@ const parseCols = (s: string) =>
               <label class="adm-field">Sütunlar<input [value]="cols(p)" (change)="setPage(i, 'cols', val($event))" /></label>
               <label class="adm-field">Fotoğraflar (https, satır başına bir)<textarea rows="2" [value]="(p.photos ?? []).join('\\n')" (change)="setPage(i, 'photos', val($event))"></textarea></label>
             </div>
+            <label class="adm-toggle"><input type="checkbox" [checked]="!!p.legend" (change)="setLegend(i, $any($event.target).checked)" /> Altta katkı maddeleri ve alerjenler</label>
             <button class="adm-link danger" (click)="pages.set(without(pages(), i))">Sayfayı sil</button>
           </div>
         }
@@ -312,6 +314,13 @@ export class TvTab implements OnInit {
       this.pages.set(structuredClone(d.config.pages));
       this.screens.set(structuredClone(d.config.screens));
     });
+  }
+
+  setLegend(i: number, on: boolean) {
+    const next = structuredClone(this.pages());
+    if (on) next[i]!.legend = true;
+    else delete next[i]!.legend;
+    this.pages.set(next);
   }
 
   setPage(i: number, key: 'id' | 'title' | 'look' | 'cols' | 'photos', value: string) {
