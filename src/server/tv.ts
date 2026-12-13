@@ -378,11 +378,11 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .fit{transform-origin:0 0}
 .cat{margin-bottom:26px}
 .head{display:flex;flex-wrap:wrap;align-items:center}
-h2{display:inline-block;font-size:59px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:12px 46px 16px 30px;margin:0 14px 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
+h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;padding:12px 46px 16px 30px;margin:0 14px 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
 .green h2{color:#0b1d10}
 .note{font-size:28px;color:#e2d4ce;margin:0 0 8px;line-height:1.35}
 .green .note{color:#2c6e3c;font-weight:600}
-.pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;max-width:100%;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .green .pill{background:#1f8a36;color:#fff}
 .two{-webkit-column-count:2;column-count:2;-webkit-column-gap:34px;column-gap:34px}
 .row{position:relative;z-index:0;display:flex;align-items:baseline;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.1);font-size:45px;font-weight:700;line-height:1.18;-webkit-column-break-inside:avoid;break-inside:avoid;page-break-inside:avoid}
@@ -477,11 +477,10 @@ if(hero){D=336;hx=W-M-C/2-D/2;hy=26+LG+70;box(hero,hx,hy,D,D);nameTop=hy+D+52;na
 if(green&&panel){if(tall)box(panel,22,top-28,W-44,H-18-(top-28));else box(panel,20,20,right+20-20,H-40)}
 box(list,left,top,right-left,bottom-top);
 all(sl,'h2').forEach(function(h){h.style.backgroundImage=brush(green?'#3dcc3d':'#ffb300',seed++)});
-// Liste so groß wie möglich (höchstens 1,3-fach), alle Spalten gleich; zu breite Überschriften werden gemeinsam kleiner
+// Liste so groß wie möglich (höchstens 1,3-fach), alle Spalten gleich; eine zu breite Überschrift wird für sich kleiner
 var fits=all(sl,'.fit'),heads=all(sl,'h2'),names=all(sl,'.row .n'),LH=bottom-top,k;
 function size(k){fits.forEach(function(f){f.style.width=100/k+'%';f.style.transform='scale('+k+')'});heads.forEach(function(h){h.style.fontSize=''});
-var r=1;heads.forEach(function(h){var cs=getComputedStyle(h),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=h.closest('.fit').clientWidth+14-pad,need=h.offsetWidth-pad;if(need>0)r=Math.min(r,avail/need)});
-if(r<1)heads.forEach(function(h){h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*r*.98+'px'})}
+heads.forEach(function(h){var cs=getComputedStyle(h),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=h.closest('.fit').clientWidth+14-pad,need=h.offsetWidth-pad;if(need>avail)h.style.fontSize=parseFloat(cs.fontSize)*avail/need*.98+'px'})}
 // Ein langes Wort im Namen („Grillgemüse") darf nicht unter den Preis laufen: auch das zählt als zu groß
 function over(){return fits.some(function(f){return f.scrollHeight*k>LH||f.scrollWidth>f.clientWidth+1})||names.some(function(n){return n.scrollWidth>n.clientWidth+1})}
 k=1.3;size(k);while(k>.3&&over()){k-=.02;size(k)}
