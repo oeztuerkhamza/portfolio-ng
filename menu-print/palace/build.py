@@ -88,7 +88,8 @@ def section(title, label=None, pics=()):
     c = T[title]
     body = ''.join(row(i, c) for i in c['items'])
     pic = photos(*[(title, n) for n in pics]) if pics else ''
-    return f'<section>{head(label or title, c)}{pic}{note(c)}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
+    top = f'<div class="hrow"><div>{head(label or title, c)}{note(c)}</div>{pic}</div>' if pic else head(label or title, c) + note(c)
+    return f'<section>{top}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
 
 def bowl(title, pic=False):
     c = T[title]
