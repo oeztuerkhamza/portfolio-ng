@@ -341,8 +341,9 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .ready .slide{transition:opacity .8s ease,visibility 0s linear .8s}
 .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
 .slide video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
-.dark .bg{background:${NOISE} 0 0/600px 600px,radial-gradient(1400px 1300px at 30% 0,#4b4f54,#3a3e42 55%,#2c2f33)}
-.glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.17),transparent);animation:glow 6s ease-in-out infinite alternate}
+.dark .bg{background:radial-gradient(900px 700px at 18% 8%,rgba(255,176,64,.13),transparent 70%),radial-gradient(1200px 900px at 85% 100%,rgba(255,140,30,.07),transparent 70%),${NOISE} 0 0/600px 600px,linear-gradient(160deg,#17171a,#0e0e10 45%,#08080a)}
+.dark .bg:after{content:"";position:absolute;left:26px;top:26px;right:26px;bottom:26px;border:2px solid rgba(255,190,80,.28);border-radius:6px;box-shadow:inset 0 0 0 8px rgba(255,190,80,.04)}
+.glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.09),transparent);animation:glow 6s ease-in-out infinite alternate}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 .embers{overflow:hidden}
 .ember{position:absolute;bottom:-20px;border-radius:50%;background:#ffb04a;box-shadow:0 0 14px 5px rgba(255,100,20,.6);opacity:0;animation:rise linear infinite}
