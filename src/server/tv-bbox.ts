@@ -5,6 +5,13 @@
  * Fotos unter /menu/freiburger-kebap/fotos/); Schlüssel = Dateiname ohne Endung.
  */
 export const TV_BBOX: Readonly<Record<string, readonly [number, number, number, number, string, number]>> = {
+  // Palace-Burger (Fotos des Kunden unter /tv/palace/fotos/, 13.12.2026), gleiches Verfahren wie bbox.py
+  'palace-burger': [0.286, 0.228, 0.772, 0.83, '#e1e1dc', 1],
+  'palace-cheeseburger': [0.254, 0.219, 0.812, 0.922, '#e2e2dd', 1],
+  'palace-crispy-burger': [0.265, 0.218, 0.796, 0.868, '#dcdbd5', 1],
+  'palace-double-burger': [0.289, 0.231, 0.783, 0.889, '#dfded9', 1],
+  'palace-palace-burger': [0.227, 0.245, 0.717, 0.884, '#dfdeda', 1],
+  'palace-vegan-cheeseburger': [0.279, 0.245, 0.783, 0.889, '#dfdfda', 1],
   'tv-bowl-falafel': [0.226, 0.102, 0.736, 0.913, '#e6dcda', 1],
   'tv-bowl-falloumi': [0.268, 0.084, 0.742, 0.938, '#e6dcda', 1],
   'tv-bowl-veganer-doener': [0.274, 0.102, 0.743, 0.913, '#e6dcda', 1],
