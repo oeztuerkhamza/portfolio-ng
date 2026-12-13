@@ -304,7 +304,10 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
               return `<div class="row a"${f >= 0 ? ` data-f="${f}"` : ''}><span class="n">${it.num ? `<i class="num">${esc(it.num)}</i>` : ''}${esc(it.name)}${it.marks ? `<span class="c">${esc(it.marks)}</span>` : ''}${dietMark(it, all)}${vegan ? '<span class="vm">vegan möglich</span>' : ''}${desc ? `<small>${esc(desc)}</small>` : ''}</span><span class="p">${esc(p)}</span></div>`;
             })
             .join('');
-          return `<div class="cat">${head}${note}${flow && c.items.length > 12 ? `<div class="two">${rows}</div>` : rows}${foot}</div>`;
+          // Bild der Rubrik (z. B. Burger-Menü) unter den Gerichten, die Menü-Pille darunter
+          const cimg = httpsUrl(c.img);
+          const pic = cimg ? `<div class="catimg a"><img src="${esc(cimg)}" alt="" decoding="async"></div>` : '';
+          return `<div class="cat">${head}${note}${flow && c.items.length > 12 ? `<div class="two">${rows}</div>` : rows}${pic}${foot}</div>`;
         })
         .join('');
       return `<div class="col"><div class="fit">${boxes}</div></div>`;
@@ -400,6 +403,8 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .green h2{color:#0b1d10}
 .note{font-size:28px;color:#e2d4ce;margin:0 0 8px;line-height:1.35}
 .note.foot{margin:10px 0 0}
+.catimg{padding:12px 14px 0}
+.catimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .green .note{color:#2c6e3c;font-weight:600}
 .pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;max-width:100%;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .green .pill{background:#1f8a36;color:#fff}
