@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { type MenuData } from './menus';
+import { localize, type MenuData } from './menus';
 import { mergeItems, mergePlaylists } from './tv-api';
 import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, playlist, renderTvScreen, screenList, screenStamp, stageSize, tvConfig } from './tv';
 
@@ -232,6 +232,17 @@ describe('mergeItems (Inhaber ändert Gerichte)', () => {
     assert.deepEqual(out.categories[0]!.items.map((i) => [i.name, i.price]), [['Margherita', '11,00'], ['Neu', '12,00']]);
     assert.equal(out.categories[0]!.items[1]!.img, undefined);
     assert.deepEqual(out.categories[1]!.items.map((i) => i.name), ['Falafel']);
+  });
+
+  test('Übersetzungen bleiben beim richtigen Gericht', () => {
+    const tr = { ...menu, translations: { en: '# Pizza EN\nMargherita EN | | basil\nSalami EN\n\n# Vegan EN\nFalafel EN' } };
+    const out = mergeItems(tr, {
+      categories: [{ items: [{ name: 'Neu', price: '9,00' }, { name: 'Salami', price: '11,00', desc: 'scharf' }, { name: 'Margherita', price: '10,00' }] }, {}],
+    })!;
+    const en = localize(out, 'en');
+    assert.equal(en[0]!.title, 'Pizza EN');
+    assert.deepEqual(en[0]!.items.map((i) => [i.name, i.desc, i.price]), [['Neu', undefined, '9,00'], ['Salami EN', 'scharf', '11,00'], ['Margherita EN', 'basil', '10,00']]);
+    assert.equal(en[1]!.items[0]!.name, 'Falafel EN');
   });
 
   test('andere Zahl von Rubriken wird abgelehnt', () => {
