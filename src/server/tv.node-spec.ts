@@ -215,6 +215,12 @@ describe('renderTvScreen: Saucen als kleine Fotos', () => {
     assert.ok(!html('dark').includes('<h2>Vegane Saucen</h2>'));
     assert.ok(html('green').includes('<h2>Vegane Saucen</h2>'));
   });
+
+  test('V-Label: ganzes Zeichen an rein veganer Rubrik, kein Kreis mehr an deren Gerichten', () => {
+    const h = html('green');
+    assert.ok(h.includes('<h2>Vegane Saucen</h2><img class="tag" src="/tv/assets/v-label/vegan.png"'));
+    assert.ok(!h.includes('vegan-kreis.png'));
+  });
 });
 
 describe('mergeItems (Inhaber ändert Gerichte)', () => {

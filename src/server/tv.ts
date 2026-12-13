@@ -205,13 +205,23 @@ export const stageSize = (rotate: TvRotation): [number, number] => (rotate === 9
 /** „9,50" → „9,50 €"; leer bleibt leer (Preis folgt). */
 const price = (it: MenuItem): string => (it.price ? priceText(it.price) : '');
 
-/** Grünes Siegel mit Blatt (eigenes Zeichen, nicht das geschützte V-Label). */
-const SEAL_SVG = (dark: boolean) =>
-  `<svg class="seal" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${dark ? '#1f8a36' : '#7ad36b'}" stroke="#fff" stroke-width="2"/><path d="M12 27c1-9 7-14 17-15-1 10-6 16-15 16-1 0-2-.4-2-1zm2-1c3-4 6-7 10-9" fill="${dark ? '#fff' : '#10361b'}" stroke="${dark ? '#1f8a36' : '#7ad36b'}" stroke-width="1.4"/></svg>`;
+/**
+ * V-Label wie auf den Freiburger Tafeln (Lizenz laut Wirt vorhanden, Dateien aus menu-screens/v-label):
+ * kleiner Kreis neben dem Gericht, ganzes Zeichen mit Schriftzug an einer rein veganen oder vegetarischen Rubrik.
+ * width/height geben das Seitenverhältnis vor, damit die Liste schon vor dem Laden richtig vermessen wird.
+ */
+const VL: Record<string, { kreis: [string, number, number]; ganz: [string, number, number]; alt: string }> = {
+  vegan: { kreis: ['vegan-kreis', 228, 229], ganz: ['vegan', 228, 304], alt: 'Vegan' },
+  vegetarian: { kreis: ['vegetarisch-kreis', 236, 236], ganz: ['vegetarisch', 256, 299], alt: 'Vegetarisch' },
+};
+const vimg = (cls: string, [file, w, h]: [string, number, number], alt: string): string =>
+  `<img class="${cls}" src="/tv/assets/v-label/${file}.png" width="${w}" height="${h}" alt="${alt}">`;
+const VL_OF = (diet: string | undefined) => VL[diet === 'vegan' ? 'vegan' : 'vegetarian']!;
 
 function dietMark(it: MenuItem, all: boolean): string {
   if (all || !it.diet) return '';
-  return `<span class="dm ${it.diet}">${SEAL_SVG(it.diet === 'vegan')}<b>${it.diet === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>`;
+  const v = VL_OF(it.diet);
+  return vimg('seal', v.kreis, v.alt);
 }
 
 /** Lage des Gerichts auf einem bekannten Foto (Dateiname ohne Endung), sonst nichts. */
@@ -283,7 +293,7 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
           // Ist die ganze Rubrik vegan oder vegetarisch, steht das Zeichen einmal an der Überschrift
           const first = c.items[0]?.diet;
           const all = !!first && c.items.every((it) => it.diet === first);
-          const head = `<div class="head a"><h2>${esc(c.title)}</h2>${all ? `<span class="dm big ${first}">${SEAL_SVG(first === 'vegan')}<b>${first === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>` : ''}</div>`;
+          const head = `<div class="head a"><h2>${esc(c.title)}</h2>${all ? vimg('tag', VL_OF(first).ganz, VL_OF(first).alt) : ''}</div>`;
           const [note, foot] = noteHtml(c.note);
           // Rubrik ohne Einzelpreise, jedes Gericht mit Foto (Saucen): kleine Fotos nebeneinander statt Fotokreis
           if (isTiles(c)) {
@@ -432,13 +442,8 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .green .num{color:#1f7a32}
 .c{font-size:.42em;font-weight:700;color:#ffd98a;margin-left:6px;vertical-align:.9em;letter-spacing:.02em;white-space:nowrap}
 .green .c{color:#2f9e44}
-.dm{display:inline-flex;align-items:center;margin-left:10px;vertical-align:.12em;font-size:21px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#b5f5bc;white-space:nowrap}
-.dm b{margin-left:6px}
-.green .dm{color:#16702c}
-.row.hot .dm{color:inherit}
-.dm .seal{width:42px;height:42px}
-.dm.big{font-size:28px;margin:0 0 6px}
-.dm.big .seal{width:73px;height:73px}
+.seal{display:inline-block;width:1.1em;height:auto;margin-left:10px;vertical-align:-.18em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.tag{display:inline-block;height:110px;width:auto;margin:0 0 6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
 .vm{display:inline-block;margin-left:10px;padding:3px 11px 4px;border-radius:999px;font-size:21px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;vertical-align:.28em;white-space:nowrap;line-height:1.1;border:2px solid #4cd45c;color:#b5f5bc;background:rgba(22,120,50,.35)}
 .green .vm{border-color:#2f9e44;color:#16702c;background:#e6f7e9}
 .row.hot .vm{border-color:#17110a;color:#17110a;background:rgba(255,255,255,.35)}
