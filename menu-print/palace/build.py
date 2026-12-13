@@ -3,8 +3,9 @@
 # Seite 2: Pizza | vegetarisch (hell) | vegan (grün). Je Seite drei Spalten.
 # Daten: menu.json (Stand der Datenbank vom 13.12.2026). Fotos aus public/, Fotokreis wie auf den Bildschirmen.
 #   python menu-print/palace/build.py  -> Palace-Speisekarte.pdf mit 3 mm Beschnitt, TrimBox gesetzt
-# Braucht Chrome, Pillow und pypdf.
+# Braucht Chrome, Pillow, segno und pypdf.
 import html, json, math, os, pathlib, re, subprocess, tempfile
+import segno
 from PIL import Image, ImageColor
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import RectangleObject
@@ -129,7 +130,9 @@ def beilagen():
 
 def col(body, cls=''): return f'<div class="col {cls}">{body}</div>'
 
-# --- Kopf links oben: Logo, Öffnungszeiten, Telefon, Adresse (nur hier) -------
+# --- Kopf links oben: Logo, Öffnungszeiten, Telefon, Adresse, QR-Code (nur hier) -------
+# QR zur Online-Karte wie auf dem Tischaufsteller (palace-qr-seite-anthrazit-85x55.pdf)
+segno.make('https://breisgau-digital.de/m/palace', error='m').save(os.path.join(IMG, 'qr.svg'), scale=10, border=2, dark='#111', light='#fff')
 BRAND = f'''<header>
 <img class="logo" src="{url(os.path.join(REPO, 'public', 'tv', 'palace', 'logo.png'))}">
 <div class="info">
@@ -137,6 +140,7 @@ BRAND = f'''<header>
 <p class="tel">0761 48999614</p>
 <p>Breisacher Str. 145<br>79110 Freiburg im Breisgau</p>
 </div>
+<figure class="qr"><img src="img/qr.svg"><figcaption>Speisekarte online</figcaption></figure>
 </header>'''
 
 AL = 'A Weizen · C Gerste · G Krebstiere · H Eier · I Fisch · J Erdnüsse · K Soja · L Milch/Laktose · M-T Schalenfrüchte · U Sesam · V Sellerie · W Senf · X Sulfite · Y Lupinen · Z Weichtiere'
