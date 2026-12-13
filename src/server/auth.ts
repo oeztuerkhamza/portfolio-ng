@@ -9,7 +9,7 @@ import { config } from './config';
 const cache = new Map<string, { email: string; until: number }>();
 
 /** E-Mail zum Token oder der Grund, warum Supabase es abgelehnt hat. */
-async function emailForToken(token: string): Promise<{ email: string } | { reason: string }> {
+export async function emailForToken(token: string): Promise<{ email: string } | { reason: string }> {
   const hit = cache.get(token);
   if (hit && hit.until > Date.now()) return { email: hit.email };
   if (!config.supabaseUrl || !config.supabaseAnonKey) return { reason: 'supabase_not_configured' };
@@ -51,6 +51,32 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
       return;
     }
     res.locals['adminEmail'] = who.email;
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * Kundenbereich (/kunde): jedes gültige Supabase-Konto kommt hier durch, die
+ * E-Mail steht danach in `res.locals.ownerEmail`. Welche Anlage das Konto
+ * sehen darf, prüft jede Route selbst über `tv_owners` — die Liste der
+ * Admin-Adressen spielt hier keine Rolle.
+ */
+export async function requireOwner(req: Request, res: Response, next: NextFunction) {
+  try {
+    const header = req.headers.authorization ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+    if (!token) {
+      res.status(401).json({ error: 'unauthorized', reason: 'no_token' });
+      return;
+    }
+    const who = await emailForToken(token);
+    if ('reason' in who) {
+      res.status(401).json({ error: 'unauthorized', reason: who.reason });
+      return;
+    }
+    res.locals['ownerEmail'] = who.email;
     next();
   } catch (err) {
     next(err);

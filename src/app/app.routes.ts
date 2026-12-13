@@ -209,6 +209,12 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/admin.component').then((m) => m.AdminComponent),
     data: { animation: 'Admin', bare: true },
   },
+  // Kundenbereich: Inhaber ändern Preise und Bildschirme ihrer TV-Speisekarte.
+  {
+    path: 'kunde',
+    loadComponent: () => import('./kunde/kunde.component').then((m) => m.KundeComponent),
+    data: { animation: 'Kunde', bare: true },
+  },
   // Digitale Einladungen: eigene Seiten ohne Navigation der Website, mit
   // eigener Sprachwahl. Stehen vor `:locale`, sonst hielte der Guard
   // „einladung" für ein Sprachkürzel.

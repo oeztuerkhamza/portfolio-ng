@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import { type MenuData } from './menus';
+import { mergeItems, mergePlaylists } from './tv-api';
+import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, playlist, renderTvScreen, screenList, screenStamp, stageSize, tvConfig } from './tv';
+
+/**
+ * Tests der TV-Menütafeln (/tv/<slug>/<n>). Ausführen mit `npm run test:server`.
+ * Wichtig: alles aus der Datenbank wird maskiert, und der Inhaber kann nur
+ * Gerichte und Wiedergabelisten ändern — nicht Rubriken, Seiten oder Drehung.
+ */
+
+const VID = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+const menu: MenuData = {
+  name: 'Palace',
+  categories: [
+    { title: 'Pizza', items: [{ name: 'Margherita', price: '10,00', diet: 'vegetarian' }, { name: 'Salami', price: '10,50' }] },
+    { title: 'Vegan', items: [{ name: 'Falafel', price: '8,50', diet: 'vegan' }] },
+  ],
+};
+
+const raw = {
+  pages: [
+    { id: 'pizza', title: 'Pizza', look: 'dark', cols: [[0]] },
+    { id: 'vegan', title: 'Vegan', look: 'green', cols: [[1, 1, 7, -1, 'x']], photos: ['https://x.de/a.jpg', 'http://x.de/b.jpg'] },
+    { id: 'pizza', title: 'doppelt' },
+    { id: 'Böse Id!', cols: [[0]] },
+  ],
+  screens: [
+    { name: 'Eins', rotate: 90, items: [{ page: 'pizza', seconds: 2 }, { video: VID }, { page: 'gibtsnicht' }] },
+    { rotate: 45, items: [{ page: 'vegan', seconds: 9999 }] },
+  ],
+};
+
+describe('tvConfig', () => {
+  const cfg = tvConfig(raw, { categories: 2, videos: new Set([VID]) });
+
+  test('Seiten: doppelte und ungültige Ids fallen weg, Spalten nur mit bekannten Rubriken', () => {
+    assert.deepEqual(cfg.pages.map((p) => p.id), ['pizza', 'vegan']);
+    assert.deepEqual(cfg.pages[1]!.cols, [[1]]);
+    assert.equal(cfg.pages[1]!.look, 'green');
+    assert.deepEqual(cfg.pages[1]!.photos, ['https://x.de/a.jpg']);
+  });
+
+  test('Bildschirme: Drehung nur 0/90/180/270, Name als Ersatz, Sekunden begrenzt', () => {
+    assert.equal(cfg.screens[0]!.rotate, 90);
+    assert.equal(cfg.screens[1]!.rotate, 0);
+    assert.equal(cfg.screens[1]!.name, 'Bildschirm 2');
+    assert.deepEqual(cfg.screens[0]!.items, [{ page: 'pizza', seconds: MIN_SECONDS }, { video: VID }]);
+    assert.deepEqual(cfg.screens[1]!.items, [{ page: 'vegan', seconds: MAX_SECONDS }]);
+  });
+
+  test('unbekanntes Video fällt weg', () => {
+    const c = tvConfig(raw, { categories: 2, videos: new Set() });
+    assert.deepEqual(c.screens[0]!.items, [{ page: 'pizza', seconds: MIN_SECONDS }]);
+  });
+
+  test('Müll ergibt eine leere Anlage', () => {
+    assert.deepEqual(tvConfig(null), { pages: [], screens: [] });
+    assert.deepEqual(tvConfig({ pages: 'x', screens: {} }), { pages: [], screens: [] });
+  });
+
+  test('Hochkant-Bühne bei 90 und 270', () => {
+    assert.deepEqual(stageSize(90), [1080, 1920]);
+    assert.deepEqual(stageSize(270), [1080, 1920]);
+    assert.deepEqual(stageSize(0), [1920, 1080]);
+  });
+});
+
+describe('playlist', () => {
+  test('ohne Sekunden gilt der Standard', () => {
+    assert.deepEqual(playlist([{ page: 'a' }], new Set(['a'])), [{ page: 'a', seconds: DEFAULT_SECONDS }]);
+  });
+  test('Video nur als UUID', () => {
+    assert.deepEqual(playlist([{ video: '../x' }, { video: VID }], new Set()), [{ video: VID }]);
+  });
+});
+
+describe('screenStamp', () => {
+  const cfg = tvConfig(raw, { categories: 2, videos: new Set([VID]) });
+  const videos = [{ id: VID, name: 'Intro', url: 'https://s.supabase.co/v.mp4' }];
+
+  test('neue Preise ändern den Stempel eines Bildschirms mit Seiten', () => {
+    assert.notEqual(screenStamp(cfg, 0, 'a', videos, 'b1'), screenStamp(cfg, 0, 'b', videos, 'b1'));
+  });
+
+  test('ein Deploy ändert den Stempel', () => {
+    assert.notEqual(screenStamp(cfg, 0, 'a', videos, 'b1'), screenStamp(cfg, 0, 'a', videos, 'b2'));
+  });
+
+  test('eine fremde Seite ändert ihn nicht', () => {
+    const other = { ...cfg, pages: cfg.pages.map((p) => (p.id === 'vegan' ? { ...p, title: 'neu' } : p)) };
+    assert.equal(screenStamp(cfg, 0, 'a', videos, 'b'), screenStamp(other, 0, 'a', videos, 'b'));
+    assert.notEqual(screenStamp(cfg, 1, 'a', videos, 'b'), screenStamp(other, 1, 'a', videos, 'b'));
+  });
+
+  test('Liste für die App: Nummern ab 1', () => {
+    assert.deepEqual(screenList(cfg, 'a', videos, 'b').map((s) => [s.n, s.name]), [[1, 'Eins'], [2, 'Bildschirm 2']]);
+  });
+});
+
+describe('renderTvScreen', () => {
+  const evil: MenuData = {
+    name: 'Palace',
+    categories: [{ title: '<script>alert(1)</script>', items: [{ name: 'A"><img src=x onerror=alert(1)>', price: '9,50', desc: '</style>' }] }],
+  };
+  const cfg = tvConfig(
+    { pages: [{ id: 'p', cols: [[0]] }], screens: [{ name: '</title><b>', rotate: 90, items: [{ page: 'p' }, { video: VID }] }] },
+    { categories: 1, videos: new Set([VID]) },
+  );
+  const html = renderTvScreen({
+    slug: 'palace',
+    name: 'Palace',
+    n: 1,
+    stamp: 'abc',
+    cfg,
+    menu: evil,
+    videos: [{ id: VID, name: 'v', url: 'https://s.supabase.co/v.mp4?a=1&b="2"' }],
+  });
+
+  test('Texte aus der Datenbank sind maskiert', () => {
+    assert.ok(!html.includes('<script>alert(1)'));
+    assert.ok(!html.includes('<img src=x'));
+    assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+    assert.ok(!html.includes('</title><b>'));
+    assert.ok(html.includes('data-src="https://s.supabase.co/v.mp4?a=1&amp;b=&quot;2&quot;"'));
+  });
+
+  test('Preis mit Euro, Seitendauer und Daten für das Skript', () => {
+    assert.ok(html.includes('9,50 €'));
+    assert.ok(html.includes(`data-s="${DEFAULT_SECONDS}"`));
+    const data = JSON.parse(/<script type="application\/json" id="tv-data">(.*?)<\/script>/.exec(html)![1]!);
+    assert.deepEqual(data, { slug: 'palace', n: 1, stamp: 'abc', rotate: 90, w: 1080, h: 1920, p: 0 });
+  });
+
+  test('das Skript der Tafel ist gültiges JavaScript', () => {
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+    assert.equal(scripts.length, 1);
+    assert.doesNotThrow(() => new Function(scripts[0]!));
+  });
+
+  test('leerer Bildschirm sagt, dass nichts eingestellt ist', () => {
+    const empty = renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 'x', cfg: tvConfig({ screens: [{}] }), menu: null, videos: [] });
+    assert.ok(empty.includes('noch nichts eingestellt'));
+  });
+});
+
+describe('mergeItems (Inhaber ändert Gerichte)', () => {
+  test('Gerichte neu, Rubriken bleiben', () => {
+    const out = mergeItems(menu, {
+      categories: [{ title: 'Gehackt', items: [{ name: 'Margherita', price: '11,00' }, { name: 'Neu', price: '12,00', img: 'javascript:alert(1)' }] }, {}],
+    })!;
+    assert.equal(out.categories[0]!.title, 'Pizza');
+    assert.deepEqual(out.categories[0]!.items.map((i) => [i.name, i.price]), [['Margherita', '11,00'], ['Neu', '12,00']]);
+    assert.equal(out.categories[0]!.items[1]!.img, undefined);
+    assert.deepEqual(out.categories[1]!.items.map((i) => i.name), ['Falafel']);
+  });
+
+  test('andere Zahl von Rubriken wird abgelehnt', () => {
+    assert.equal(mergeItems(menu, { categories: [{ items: [] }] }), null);
+    assert.equal(mergeItems(menu, {}), null);
+  });
+});
+
+describe('mergePlaylists (Inhaber wählt Seiten und Videos)', () => {
+  const cfg = tvConfig(raw, { categories: 2, videos: new Set([VID]) });
+
+  test('nur die Listen ändern sich, Name und Drehung bleiben', () => {
+    const out = mergePlaylists(cfg, { screens: [{ name: 'X', rotate: 0, items: [{ page: 'vegan', seconds: 30 }] }, { items: [] }] }, new Set([VID]))!;
+    assert.equal(out.screens[0]!.name, 'Eins');
+    assert.equal(out.screens[0]!.rotate, 90);
+    assert.deepEqual(out.screens[0]!.items, [{ page: 'vegan', seconds: 30 }]);
+    assert.deepEqual(out.screens[1]!.items, []);
+    assert.deepEqual(out.pages, cfg.pages);
+  });
+
+  test('falsche Zahl von Bildschirmen wird abgelehnt', () => {
+    assert.equal(mergePlaylists(cfg, { screens: [] }, new Set()), null);
+  });
+});

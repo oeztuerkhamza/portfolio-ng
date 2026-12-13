@@ -29,6 +29,7 @@ import { DEMO_SLUG, MENU_LANGS, MENU_THEMES, type Menu, buildOrder, demoMenu, me
 import { ALLOWED_TYPES, deleteImage, uploadImage } from './storage';
 import { invoices } from './invoices';
 import { adminInvites, invites } from './invites';
+import { kunde, tvAdmin, tvPublic } from './tv-api';
 import {
   PLACE_ID_SETTING,
   REVIEWS_SETTING,
@@ -778,6 +779,10 @@ api.post('/admin/invoices/:id/send', requireAdmin, express.json({ limit: '4mb' }
 // darum vor dem allgemeinen JSON-Parser.
 api.use('/invites', invites);
 
+// TV-Menütafeln: Kundenbereich mit eigener Körpergrenze (ganze Karte), Stempel öffentlich.
+api.use('/kunde', kunde);
+api.use('/tv', tvPublic);
+
 api.use(express.json({ limit: '32kb' }));
 
 /**
@@ -1187,6 +1192,7 @@ admin.use((_req, res, next) => {
 });
 
 admin.use('/invites', adminInvites);
+admin.use('/tv', tvAdmin);
 
 admin.get('/me', (_req, res) => {
   res.json({ email: res.locals['adminEmail'] });

@@ -1,5 +1,6 @@
 import express from 'express';
 import { api, cardLead, cardPage, cardVcard, leadBody, menuPage, nfcRedirect } from './api';
+import { tvPage } from './tv-api';
 
 /**
  * Einstieg für die Vercel-Funktion (api/index.js). Vercel liefert die Seiten
@@ -17,6 +18,7 @@ app.use('/api', api);
 app.get('/r/:slug', nfcRedirect);
 app.get('/k/:slug', cardPage);
 app.get('/m/:slug', menuPage);
+app.get('/tv/:slug/:n', tvPage);
 app.get('/m/:slug/karte', menuPage);
 app.get('/k/:slug/kontakt.vcf', cardVcard);
 app.post('/k/:slug/kontakt', leadBody, cardLead);

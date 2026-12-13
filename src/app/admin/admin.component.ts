@@ -16,8 +16,9 @@ import { TableOrdersTab } from './tabs/table-orders.tab';
 import { SettingsTab } from './tabs/settings.tab';
 import { InvoicesTab } from './tabs/invoices.tab';
 import { InvitesTab } from './tabs/invites.tab';
+import { TvTab } from './tabs/tv.tab';
 
-type Tab = 'overview' | 'enquiries' | 'customers' | 'subscriptions' | 'invoices' | 'cards' | 'links' | 'menus' | 'invites' | 'reviews' | 'prices' | 'orders' | 'tableorders' | 'settings';
+type Tab = 'overview' | 'enquiries' | 'customers' | 'subscriptions' | 'invoices' | 'cards' | 'links' | 'menus' | 'tv' | 'invites' | 'reviews' | 'prices' | 'orders' | 'tableorders' | 'settings';
 
 /**
  * Admin-Portal unter /admin. Läuft nur im Browser; der Server liefert
@@ -27,7 +28,7 @@ type Tab = 'overview' | 'enquiries' | 'customers' | 'subscriptions' | 'invoices'
   selector: 'app-admin',
   standalone: true,
   encapsulation: ViewEncapsulation.None,
-  imports: [OverviewTab, EnquiriesTab, CustomersTab, SubscriptionsTab, CardsTab, LinksTab, MenusTab, ReviewsTab, PricesTab, OrdersTab, TableOrdersTab, SettingsTab, InvoicesTab, InvitesTab],
+  imports: [OverviewTab, EnquiriesTab, CustomersTab, SubscriptionsTab, CardsTab, LinksTab, MenusTab, ReviewsTab, PricesTab, OrdersTab, TableOrdersTab, SettingsTab, InvoicesTab, InvitesTab, TvTab],
   styleUrl: './admin.component.scss',
   template: `
     <div class="adm">
@@ -122,6 +123,7 @@ type Tab = 'overview' | 'enquiries' | 'customers' | 'subscriptions' | 'invoices'
             @case ('cards') { <adm-cards /> }
             @case ('links') { <adm-links /> }
             @case ('menus') { <adm-menus /> }
+            @case ('tv') { <adm-tv /> }
             @case ('invites') { <adm-invites /> }
             @case ('reviews') { <adm-reviews /> }
             @case ('prices') { <adm-prices /> }
@@ -147,6 +149,7 @@ export class AdminComponent implements OnInit {
     { id: 'cards', label: 'NFC kartları' },
     { id: 'links', label: 'NFC linkleri' },
     { id: 'menus', label: 'Menüler' },
+    { id: 'tv', label: 'TV ekranları' },
     { id: 'invites', label: 'Davetiyeler' },
     { id: 'reviews', label: 'Google yorumları' },
     { id: 'prices', label: 'Fiyatlar' },

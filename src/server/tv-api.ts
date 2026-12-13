@@ -1,0 +1,437 @@
+import express, { type Request, type Response } from 'express';
+import { requireOwner } from './auth';
+import { config } from './config';
+import { db } from './db';
+import { h, sqlOr503, str, UUID } from './http';
+import { type MenuCategory, type MenuData, menuData } from './menus';
+import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
+import { type TvConfig, type TvVideo, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+/**
+ * Strecken der TV-Menütafeln (src/server/tv.ts):
+ *
+ *   GET  /tv/<slug>/<n>        die Tafel für Bildschirm n (die App auf dem Fernseher lädt sie)
+ *   GET  /api/tv/<slug>        Bildschirme mit Stempel — Auswahl in der App, Abgleich der Tafel
+ *   /api/kunde/…               Kundenbereich: Preise, Gerichte, Wiedergabelisten (Inhaber)
+ *   /api/admin/tv/…            Portal: Anlagen, Seiten, Videos, Inhaber
+ */
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+const SLUG = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Stand der Website: ein neuer Deploy ändert jeden Stempel, die Fernseher laden die neue Gestaltung. */
+const BUILD = (process.env['VERCEL_GIT_COMMIT_SHA'] ?? '').slice(0, 12);
+
+interface Site {
+  id: string;
+  slug: string;
+  label: string;
+  menuId: string | null;
+  menu: MenuData | null;
+  /** updated_at der Karte als Text — genau genug für den Vergleich beim Speichern. */
+  menuStamp: string;
+  cfg: TvConfig;
+  videos: TvVideo[];
+}
+
+async function loadSite(sql: Sql, slug: string): Promise<Site | null> {
+  if (!SLUG.test(slug)) return null;
+  const [row] = await sql`
+    select s.id, s.slug, s.label, s.config, s.menu_id, m.data as menu_data, m.updated_at::text as menu_stamp
+    from tv_sites s left join menus m on m.id = s.menu_id
+    where s.slug = ${slug}`;
+  if (!row) return null;
+  const videos = (await sql`select id, name, url from tv_videos where site_id = ${row['id']} order by created_at`).map((v) => ({
+    id: String(v['id']),
+    name: String(v['name']),
+    url: String(v['url']),
+  }));
+  const menu = menuData(row['menu_data']);
+  return {
+    id: String(row['id']),
+    slug: String(row['slug']),
+    label: String(row['label'] ?? row['slug']),
+    menuId: row['menu_id'] ? String(row['menu_id']) : null,
+    menu,
+    menuStamp: String(row['menu_stamp'] ?? ''),
+    cfg: tvConfig(row['config'], { categories: menu?.categories.length ?? 0, videos: new Set(videos.map((v) => v.id)) }),
+    videos,
+  };
+}
+
+const supabaseOrigin = () => {
+  try {
+    return config.supabaseUrl ? new URL(config.supabaseUrl).origin : '';
+  } catch {
+    return '';
+  }
+};
+
+// ── Die Tafel ───────────────────────────────────────────────
+export async function tvPage(req: Request, res: Response) {
+  res.set('Cache-Control', 'no-cache');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('X-Robots-Tag', 'noindex');
+  const sb = supabaseOrigin();
+  // Videos kommen per fetch() aus dem Supabase-Speicher und spielen als blob:; Fotos von überall per https.
+  res.set(
+    'Content-Security-Policy',
+    `default-src 'none'; img-src 'self' https: data:; media-src 'self' blob: ${sb}; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' ${sb}; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+  );
+  const slug = String(req.params['slug'] ?? '').toLowerCase();
+  const n = Number(req.params['n']);
+  const sql = db();
+  if (!sql) return res.status(503).type('text').send('Datenbank nicht erreichbar.');
+  try {
+    const site = await loadSite(sql, slug);
+    if (!site || !Number.isInteger(n) || n < 1 || n > site.cfg.screens.length) return res.status(404).type('text').send('Unbekannter Bildschirm.');
+    const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos, BUILD);
+    return res.type('html').send(
+      renderTvScreen({ slug, name: site.label, n, stamp, cfg: site.cfg, menu: site.menu, videos: site.videos, preview: req.query['vorschau'] !== undefined }),
+    );
+  } catch (err) {
+    console.error('[tv]', err);
+    return res.status(500).type('text').send('Fehler.');
+  }
+}
+
+// ── Öffentlich: Bildschirme und Stempel ─────────────────────
+export const tvPublic = express.Router();
+tvPublic.get(
+  '/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    // Alle Fernseher eines Ladens fragen dieselbe Adresse: kurz am Rand zwischenspeichern, im Gerät nicht.
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=20');
+    return res.json({ name: site.label, screens: screenList(site.cfg, site.menuStamp, site.videos, BUILD) });
+  }),
+);
+
+// ── Gemeinsam: was Portal und Kundenbereich zum Bearbeiten bekommen ─
+function siteView(site: Site) {
+  return {
+    slug: site.slug,
+    label: site.label,
+    menuStamp: site.menuStamp,
+    categories: (site.menu?.categories ?? []).map((c) => ({ title: c.title, note: c.note, items: c.items })),
+    pages: site.cfg.pages.map((p) => ({ id: p.id, title: p.title, look: p.look })),
+    screens: site.cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })),
+    videos: site.videos,
+  };
+}
+
+/**
+ * Neue Gerichte des Inhabers übernehmen: Rubriken (Titel, Hinweis, Bild, Zeiten) bleiben, wie sie sind;
+ * je Rubrik kommen nur die Gerichte vom Inhaber. Fehlt eine Rubrik in der Eingabe, bleibt sie unverändert.
+ * Zurück kommt die geprüfte Karte oder null.
+ */
+export function mergeItems(menu: MenuData, input: unknown): MenuData | null {
+  const cats = Array.isArray((input as any)?.categories) ? ((input as any).categories as unknown[]) : null;
+  if (!cats || cats.length !== menu.categories.length) return null;
+  const categories: MenuCategory[] = menu.categories.map((c, i) => {
+    const items = (cats[i] as any)?.items;
+    return Array.isArray(items) ? { ...c, items } : c;
+  });
+  return menuData({ ...menu, categories });
+}
+
+/** Nur die Wiedergabelisten ändern; Namen und Drehung der Bildschirme bleiben beim Portal. */
+export function mergePlaylists(cfg: TvConfig, input: unknown, videoIds: ReadonlySet<string>): TvConfig | null {
+  const screens = Array.isArray((input as any)?.screens) ? ((input as any).screens as unknown[]) : null;
+  if (!screens || screens.length !== cfg.screens.length) return null;
+  const pages = new Set(cfg.pages.map((p) => p.id));
+  return { ...cfg, screens: cfg.screens.map((s, i) => ({ ...s, items: playlist((screens[i] as any)?.items, pages, videoIds) })) };
+}
+
+async function saveMenu(sql: Sql, site: Site, body: any, res: Response) {
+  if (!site.menu || !site.menuId) return res.status(400).json({ error: 'no_menu' });
+  const data = mergeItems(site.menu, body);
+  if (!data) return res.status(400).json({ error: 'invalid_menu' });
+  // Nur speichern, wenn seit dem Laden niemand sonst gespeichert hat.
+  const [row] = await sql`
+    update menus set data = ${sql.json(data as any)}
+    where id = ${site.menuId} and updated_at::text = ${String(body?.since ?? '')}
+    returning updated_at::text as stamp`;
+  if (!row) return res.status(409).json({ error: 'conflict' });
+  return res.json({ ok: true, menuStamp: row['stamp'] });
+}
+
+async function savePlaylists(sql: Sql, site: Site, body: any, res: Response) {
+  const cfg = mergePlaylists(site.cfg, body, new Set(site.videos.map((v) => v.id)));
+  if (!cfg) return res.status(400).json({ error: 'invalid_screens' });
+  await sql`update tv_sites set config = ${sql.json(cfg as any)} where id = ${site.id}`;
+  return res.json({ ok: true });
+}
+
+// ── Kundenbereich ───────────────────────────────────────────
+export const kunde = express.Router();
+kunde.use(requireOwner, express.json({ limit: '256kb' }), (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
+/** Die Anlage, wenn das angemeldete Konto sie bearbeiten darf. */
+async function ownedSite(sql: Sql, req: Request, res: Response): Promise<Site | null> {
+  const slug = String(req.params['slug'] ?? '').toLowerCase();
+  const [ok] = await sql`
+    select 1 from tv_owners o join tv_sites s on s.id = o.site_id
+    where s.slug = ${slug} and o.email = ${String(res.locals['ownerEmail'])}`;
+  return ok ? loadSite(sql, slug) : null;
+}
+
+kunde.get(
+  '/me',
+  h(async (_req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const email = String(res.locals['ownerEmail']);
+    const sites = await sql`
+      select s.slug, s.label from tv_owners o join tv_sites s on s.id = o.site_id
+      where o.email = ${email} order by s.label`;
+    if (!sites.length) return res.status(403).json({ error: 'not_owner', email });
+    return res.json({ email, sites });
+  }),
+);
+
+kunde.get(
+  '/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? res.json(siteView(site)) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+kunde.put(
+  '/:slug/menu',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? saveMenu(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+kunde.put(
+  '/:slug/screens',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? savePlaylists(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+// ── Portal ──────────────────────────────────────────────────
+export const tvAdmin = express.Router();
+
+tvAdmin.get(
+  '/',
+  h(async (_req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const rows = await sql`
+      select s.id, s.slug, s.label, s.menu_id, m.slug as menu_slug,
+        jsonb_array_length(coalesce(s.config->'screens', '[]'::jsonb)) as screens,
+        coalesce((select json_agg(o.email order by o.email) from tv_owners o where o.site_id = s.id), '[]'::json) as owners,
+        (select count(*)::int from tv_videos v where v.site_id = s.id) as videos
+      from tv_sites s left join menus m on m.id = s.menu_id
+      order by s.created_at`;
+    const menus = await sql`select id, slug, label from menus order by slug`;
+    return res.json({ sites: rows, menus });
+  }),
+);
+
+tvAdmin.post(
+  '/',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const slug = String(req.body?.slug ?? '').toLowerCase().trim();
+    if (!SLUG.test(slug)) return res.status(400).json({ error: 'invalid_slug' });
+    const menuId = UUID.test(String(req.body?.menu_id ?? '')) ? String(req.body.menu_id) : null;
+    const [row] = await sql`
+      insert into tv_sites (slug, label, menu_id, config)
+      values (${slug}, ${str(req.body?.label, 200) ?? slug}, ${menuId}, ${sql.json({ pages: [], screens: [{ name: 'Bildschirm 1', rotate: 0, items: [] }] } as any)})
+      returning id, slug`;
+    return res.status(201).json(row);
+  }),
+);
+
+tvAdmin.get(
+  '/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const owners = await sql`select email from tv_owners where site_id = ${site.id} order by email`;
+    return res.json({
+      ...siteView(site),
+      menuId: site.menuId,
+      config: site.cfg,
+      owners: owners.map((o) => o['email']),
+      build: BUILD,
+    });
+  }),
+);
+
+tvAdmin.put(
+  '/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const b = req.body ?? {};
+    const menuId = b.menu_id === null ? null : UUID.test(String(b.menu_id ?? '')) ? String(b.menu_id) : site.menuId;
+    // Gegen die Karte prüfen, die nach dem Speichern gilt
+    let categories = site.menu?.categories.length ?? 0;
+    if (menuId !== site.menuId) {
+      const [m] = menuId ? await sql`select data from menus where id = ${menuId}` : [];
+      categories = menuData(m?.['data'])?.categories.length ?? 0;
+    }
+    const cfg = tvConfig(b.config, { categories, videos: new Set(site.videos.map((v) => v.id)) });
+    await sql`
+      update tv_sites set label = ${str(b.label, 200) ?? site.label}, menu_id = ${menuId}, config = ${sql.json(cfg as any)}
+      where id = ${site.id}`;
+    return res.json({ ok: true, config: cfg });
+  }),
+);
+
+tvAdmin.delete(
+  '/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const vids = await sql`select path from tv_videos where site_id = ${site.id}`;
+    for (const v of vids) await deleteVideo(String(v['path']));
+    await sql`delete from tv_sites where id = ${site.id}`;
+    return res.status(204).end();
+  }),
+);
+
+/** Preise und Gerichte auch aus dem Portal, mit derselben Prüfung wie im Kundenbereich. */
+tvAdmin.put(
+  '/:slug/menu',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    return site ? saveMenu(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+/**
+ * Inhaber eintragen. Mit Passwort legt der Server das Konto in Supabase Auth an (bestätigt, ohne
+ * E-Mail); gibt es das Konto schon, bleibt sein Passwort — dann hilft „Passwort vergessen" in /kunde.
+ */
+tvAdmin.post(
+  '/:slug/owners',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    if (!EMAIL.test(email) || email.length > 200) return res.status(400).json({ error: 'invalid_email' });
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    let account: 'created' | 'exists' | 'skipped' = 'skipped';
+    if (password) {
+      if (password.length < 10) return res.status(400).json({ error: 'weak_password' });
+      account = await createAuthUser(email, password);
+    }
+    await sql`insert into tv_owners (site_id, email) values (${site.id}, ${email}) on conflict do nothing`;
+    return res.status(201).json({ email, account });
+  }),
+);
+
+tvAdmin.delete(
+  '/:slug/owners/:email',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    await sql`delete from tv_owners where site_id = ${site.id} and email = ${String(req.params['email']).toLowerCase()}`;
+    return res.status(204).end();
+  }),
+);
+
+/** Schritt 1 des Video-Uploads: signierte Adresse holen; der Browser lädt direkt zu Supabase. */
+tvAdmin.post(
+  '/:slug/videos/sign',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const r = await signVideoUpload(req.body?.type, req.body?.bytes);
+    if (!r.ok) {
+      console.error('[tv] Video-Upload', r.error, r.detail ?? '');
+      return res.status(r.error === 'storage_not_configured' ? 503 : r.error === 'upload_failed' ? 502 : 400).json({ error: r.error });
+    }
+    return res.json({ path: r.path, uploadUrl: r.uploadUrl });
+  }),
+);
+
+/** Schritt 2: hochgeladenes Video eintragen — nur, wenn die Datei wirklich im Speicher liegt. */
+tvAdmin.post(
+  '/:slug/videos',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const path = String(req.body?.path ?? '');
+    const name = str(req.body?.name, 120) ?? 'Video';
+    if (!VIDEO_PATH.test(path)) return res.status(400).json({ error: 'invalid_path' });
+    if (!(await videoExists(path))) return res.status(400).json({ error: 'not_uploaded' });
+    const bytes = Number(req.body?.bytes);
+    const [row] = await sql`
+      insert into tv_videos (site_id, name, path, url, bytes)
+      values (${site.id}, ${name}, ${path}, ${publicUrl(VIDEO_BUCKET, path)}, ${Number.isFinite(bytes) ? Math.round(bytes) : null})
+      returning id, name, url`;
+    return res.status(201).json(row);
+  }),
+);
+
+tvAdmin.delete(
+  '/:slug/videos/:id',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    if (!UUID.test(req.params['id'])) return res.status(400).json({ error: 'invalid_id' });
+    const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
+    if (!site) return res.status(404).json({ error: 'not_found' });
+    const [row] = await sql`delete from tv_videos where id = ${req.params['id']} and site_id = ${site.id} returning path`;
+    if (row) await deleteVideo(String(row['path']));
+    return res.status(204).end();
+  }),
+);
+
+/** Konto in Supabase Auth anlegen (Admin-API, Dienstschlüssel); „exists", wenn es die Adresse schon gibt. */
+async function createAuthUser(email: string, password: string): Promise<'created' | 'exists'> {
+  if (!config.supabaseUrl || !config.supabaseServiceKey) throw Object.assign(new Error('auth_not_configured'), { code: 'auth_not_configured' });
+  const res = await fetch(`${config.supabaseUrl}/auth/v1/admin/users`, {
+    method: 'POST',
+    headers: { apikey: config.supabaseServiceKey, Authorization: `Bearer ${config.supabaseServiceKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, email_confirm: true }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (res.ok) return 'created';
+  const body = (await res.json().catch(() => ({}))) as { error_code?: string; code?: string; msg?: string };
+  if (res.status === 422 || body.error_code === 'email_exists' || /already/i.test(body.msg ?? '')) return 'exists';
+  throw new Error(`Supabase Auth ${res.status}: ${body.error_code ?? body.msg ?? ''}`);
+}

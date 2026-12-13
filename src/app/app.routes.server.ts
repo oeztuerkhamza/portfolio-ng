@@ -18,6 +18,7 @@ export const serverRoutes: ServerRoute[] = [
   // Admin-Portal: als leere Hülle vorgerendert (Vercel liefert nur fertige
   // Seiten aus); Anmeldung und Daten laufen danach im Browser.
   { path: 'admin', renderMode: RenderMode.Prerender },
+  { path: 'kunde', renderMode: RenderMode.Prerender },
   /**
    * Einladungen: die zehn Beispiele fertig im HTML, dazu eine Hülle „live",
    * auf die vercel.json alle echten Einladungen umschreibt — deren Daten

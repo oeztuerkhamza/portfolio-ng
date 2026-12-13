@@ -40,11 +40,11 @@ export class AppComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly analytics = inject(AnalyticsService);
 
-  /** Admin-Portal und Einladungen ohne Navigation, Footer und Handy-Leiste. */
+  /** Admin-Portal, Kundenbereich und Einladungen ohne Navigation, Footer und Handy-Leiste. */
   readonly bare = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
-      map(() => /^\/(admin|einladung\/)/.test(this.router.url)),
+      map(() => /^\/(admin|kunde|einladung\/)/.test(this.router.url)),
     ),
     { initialValue: false },
   );

@@ -142,3 +142,97 @@ async function createBucket(bucket: string): Promise<boolean> {
     return false;
   }
 }
+
+// ── Videos der TV-Tafeln ────────────────────────────────────
+/**
+ * Videos sind zu groß für den Weg über die Vercel-Funktion (Körper höchstens
+ * 4,5 MB). Darum lädt der Browser sie selbst hoch: der Server stellt mit dem
+ * Dienstschlüssel eine einmalige, signierte Upload-Adresse für genau einen
+ * Pfad aus und vergibt den Namen selbst. Eigener Eimer „tv", weil „cards"
+ * nur Bilder bis 5 MB annimmt.
+ */
+export const VIDEO_BUCKET = 'tv';
+export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' };
+/** Obergrenze von Supabase im Gratis-Tarif je Datei. */
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+/** So sieht ein Pfad aus, den `signVideoUpload` vergeben hat. */
+export const VIDEO_PATH = /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm)$/;
+
+export type VideoSign = { ok: true; path: string; uploadUrl: string; url: string } | UploadFail;
+
+export async function signVideoUpload(contentType: unknown, bytes: unknown): Promise<VideoSign> {
+  if (!config.supabaseUrl || !config.supabaseServiceKey) return { ok: false, error: 'storage_not_configured' };
+  const ext = VIDEO_TYPES[String(contentType ?? '').split(';')[0].trim().toLowerCase()];
+  if (!ext) return { ok: false, error: 'unsupported_type' };
+  const size = Number(bytes);
+  if (!Number.isFinite(size) || size <= 0) return { ok: false, error: 'empty' };
+  if (size > MAX_VIDEO_BYTES) return { ok: false, error: 'too_large' };
+
+  const path = `${new Date().getFullYear()}/${randomUUID()}.${ext}`;
+  let res = await sign(path);
+  if (res.status === 400 || res.status === 404) {
+    if (await createVideoBucket()) res = await sign(path);
+  }
+  if (!res.ok) return { ok: false, error: 'upload_failed', detail: `HTTP ${res.status}` };
+  const data = (await res.json().catch(() => ({}))) as { url?: string };
+  if (!data.url?.startsWith('/object/upload/sign/')) return { ok: false, error: 'upload_failed', detail: 'keine Adresse' };
+  return { ok: true, path, uploadUrl: `${base()}/storage/v1${data.url}`, url: publicUrl(VIDEO_BUCKET, path) };
+}
+
+/** Liegt die Datei wirklich im Speicher? Vor dem Eintragen eines Videos geprüft. */
+export async function videoExists(path: string): Promise<boolean> {
+  if (!VIDEO_PATH.test(path) || !config.supabaseUrl) return false;
+  try {
+    const res = await fetch(publicUrl(VIDEO_BUCKET, path), { method: 'HEAD', signal: AbortSignal.timeout(15_000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteVideo(path: string): Promise<boolean> {
+  if (!config.supabaseUrl || !config.supabaseServiceKey || !VIDEO_PATH.test(path)) return false;
+  try {
+    const res = await fetch(`${base()}/storage/v1/object/${VIDEO_BUCKET}/${path}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${config.supabaseServiceKey}` },
+      signal: AbortSignal.timeout(15_000),
+    });
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+async function sign(path: string) {
+  try {
+    return await fetch(`${base()}/storage/v1/object/upload/sign/${VIDEO_BUCKET}/${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.supabaseServiceKey}`, 'Content-Type': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    return new Response(null, { status: 599 });
+  }
+}
+
+async function createVideoBucket(): Promise<boolean> {
+  try {
+    const res = await fetch(`${base()}/storage/v1/bucket`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.supabaseServiceKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: VIDEO_BUCKET,
+        id: VIDEO_BUCKET,
+        public: true,
+        file_size_limit: MAX_VIDEO_BYTES,
+        allowed_mime_types: Object.keys(VIDEO_TYPES),
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return res.ok || res.status === 409;
+  } catch {
+    return false;
+  }
+}

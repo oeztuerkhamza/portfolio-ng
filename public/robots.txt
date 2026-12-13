@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /kunde
+# TV-Menütafeln der Kunden (eigene Bildschirme, keine Seiten für die Suche).
+Disallow: /tv/
 Disallow: /api/
 Disallow: /r/
 Disallow: /*/bestellen
