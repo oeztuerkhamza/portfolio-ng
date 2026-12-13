@@ -646,9 +646,11 @@ describe('Zwei Seiten: am Tisch und die ganze Karte', () => {
     assert.ok(!none.includes('class="legend"'));
   });
   test('Kürzel der Hauskarte stehen wörtlich hinter dem Namen, auch übersetzt', () => {
-    const d = menuData({ name: 'T', categories: [{ title: 'A', items: [{ name: 'X', marks: '2,9, A,L' }, { name: 'Y', marks: '<b>' }] }] })!;
+    const d = menuData({ name: 'T', categories: [{ title: 'A', items: [{ name: 'X', marks: '2,9, A,L' }, { name: 'Y', marks: '<b>' }, { name: 'Z', marks: '3,A,M-T' }, { name: 'Q', marks: 'A--T' }] }] })!;
     assert.equal(d.categories[0]!.items[0]!.marks, '2, 9, A, L');
     assert.equal(d.categories[0]!.items[1]!.marks, undefined);
+    assert.equal(d.categories[0]!.items[2]!.marks, '3, A, M-T');
+    assert.equal(d.categories[0]!.items[3]!.marks, undefined);
     const html = renderMenu({ slug: 'x', lang: 'de', theme: 'schmiede', preview: false, data: { ...d, translations: { en: '# A\nX2\nY2' } } }, 'https://breisgaudigital.de', { view: 'full', lang: 'en' });
     assert.ok(html.includes('X2<sup class="codes" dir="ltr">2, 9, A, L</sup>'));
   });

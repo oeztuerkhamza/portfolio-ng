@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { esc, httpsUrl } from './cards';
-import { type MenuData, type MenuItem, priceText } from './menus';
+import { type MenuCategory, type MenuData, type MenuItem, priceText } from './menus';
+import { TV_BBOX } from './tv-bbox';
 
 /**
  * TV-Menütafeln für Kunden: /tv/<slug>/<n> zeigt Bildschirm n einer Anlage.
@@ -180,6 +181,7 @@ export function screenList(cfg: TvConfig, menuStamp: string, videos: readonly Tv
   return cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, v: screenStamp(cfg, i, menuStamp, videos, build) }));
 }
 
+
 // ── Darstellung ─────────────────────────────────────────────
 
 export interface TvRender {
@@ -209,98 +211,222 @@ function dietMark(it: MenuItem, all: boolean): string {
   return `<span class="dm ${it.diet}">${SEAL_SVG(it.diet === 'vegan')}<b>${it.diet === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>`;
 }
 
-function renderPage(page: TvPage, menu: MenuData | null, rotate: TvRotation, idx: number): string {
+/** Lage des Gerichts auf einem bekannten Foto (Dateiname ohne Endung), sonst nichts. */
+function bboxOf(url: string) {
+  const file = (url.split(/[?#]/)[0] ?? '').split('/').pop() ?? '';
+  return TV_BBOX[file.replace(/\.(jpe?g|png|webp)$/i, '')];
+}
+
+/** „auch vegan möglich" in der Beschreibung wird zum Schild „vegan möglich"; der Rest bleibt Beschreibung. */
+const VEGAN_OK = /\(?\s*auch\s+vegan\s+möglich\s*\)?/i;
+function splitDesc(desc: string | undefined): [string, boolean] {
+  if (!desc || !VEGAN_OK.test(desc)) return [desc ?? '', false];
+  return [desc.replace(VEGAN_OK, '').replace(/[\s,;·–-]+$/, '').trim(), true];
+}
+
+/** Hinweis einer Rubrik: Teile mit „ · " getrennt; ein Teil mit Preis (€) wird zur Pille, wie auf den Freiburger Tafeln. */
+const noteHtml = (note: string): string =>
+  note
+    .split(/\s+·\s+/)
+    .map((t) => (t.includes('€') ? `<span class="pill">${esc(t)}</span>` : esc(t)))
+    .join(' ');
+
+/** Zusatzstoffe und Allergene unten auf der Seite (`footnote` der Karte); „Titel: Text" je Zeile. */
+function legendHtml(text: string | undefined): string {
+  const lines = (text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+  if (!lines.length) return '';
+  const p = lines.map((l) => {
+    const m = /^([^:]{1,24}):\s*(.+)$/.exec(l);
+    return `<p>${m ? `<b>${esc(m[1]!)}</b> ${esc(m[2]!)}` : esc(l)}</p>`;
+  });
+  return `<div class="legend">${p.join('')}</div>`;
+}
+
+/** Wie viele Gerichte eine Seite zeigt; eine Seite ohne Gerichte und ohne Fotos fällt aus der Wiedergabe. */
+function pageSize(page: TvPage, menu: MenuData | null): number {
   const cats = menu?.categories ?? [];
+  return page.cols.reduce((n, col) => n + col.reduce((m, ci) => m + (cats[ci]?.items.length ?? 0), 0), 0) + (page.photos?.length ?? 0);
+}
+
+/** Ein Gericht mit Foto: kommt in den Fotokreis, seine Zeile leuchtet, solange es zu sehen ist. */
+interface Feat {
+  img: string;
+  name: string;
+  cat: string;
+  price: string;
+}
+
+function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: number, logo: string): string {
+  const cats = menu?.categories ?? [];
+  const feats: Feat[] = [];
+  // Eine einzige Spalte mit einer langen Rubrik (Pizza) läuft in zwei Spalten
+  const flow = page.cols.length === 1 && page.cols[0]!.length === 1;
   const cols = page.cols
     .map((col) => {
       const boxes = col
         .map((ci) => cats[ci])
-        .filter((c) => !!c)
+        .filter((c): c is MenuCategory => !!c)
         .map((c) => {
           // Ist die ganze Rubrik vegan oder vegetarisch, steht das Zeichen einmal an der Überschrift
           const first = c.items[0]?.diet;
           const all = !!first && c.items.every((it) => it.diet === first);
-          const head = `<div class="head"><h2>${esc(c.title)}</h2>${all ? `<span class="dm big ${first}">${SEAL_SVG(first === 'vegan')}<b>${first === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>` : ''}</div>`;
-          const note = c.note ? `<div class="note">${esc(c.note)}</div>` : '';
+          const head = `<div class="head a"><h2>${esc(c.title)}</h2>${all ? `<span class="dm big ${first}">${SEAL_SVG(first === 'vegan')}<b>${first === 'vegan' ? 'vegan' : 'vegetarisch'}</b></span>` : ''}</div>`;
+          const note = c.note ? `<div class="note a">${noteHtml(c.note)}</div>` : '';
           const rows = c.items
-            .map(
-              (it) =>
-                `<div class="row"><span class="n">${it.num ? `<i class="num">${esc(it.num)}</i>` : ''}${esc(it.name)}${it.marks ? `<span class="c">${esc(it.marks)}</span>` : ''}${dietMark(it, all)}${it.desc ? `<small>${esc(it.desc)}</small>` : ''}</span><span class="p">${esc(price(it))}</span></div>`,
-            )
+            .map((it) => {
+              const p = price(it);
+              const img = httpsUrl(it.img);
+              const f = img ? feats.push({ img, name: it.name, cat: c.title, price: p }) - 1 : -1;
+              const [desc, vegan] = splitDesc(it.desc);
+              return `<div class="row a"${f >= 0 ? ` data-f="${f}"` : ''}><span class="n">${it.num ? `<i class="num">${esc(it.num)}</i>` : ''}${esc(it.name)}${it.marks ? `<span class="c">${esc(it.marks)}</span>` : ''}${dietMark(it, all)}${vegan ? '<span class="vm">vegan möglich</span>' : ''}${desc ? `<small>${esc(desc)}</small>` : ''}</span><span class="p">${esc(p)}</span></div>`;
+            })
             .join('');
-          return `<div class="cat">${head}${note}${rows}</div>`;
+          return `<div class="cat">${head}${note}${flow && c.items.length > 12 ? `<div class="two">${rows}</div>` : rows}</div>`;
         })
         .join('');
       return `<div class="col"><div class="fit">${boxes}</div></div>`;
     })
     .join('');
-  const photos = (page.photos ?? []).map((u) => `<div class="ph"><img src="${esc(u)}" alt="" decoding="async"></div>`).join('');
-  const tall = rotate === 90 || rotate === 270;
-  return `<section class="slide page ${page.look}${tall ? ' tall' : ''}${photos ? ' with-photos' : ''}" data-i="${idx}">
-<div class="bg"></div>${page.look === 'green' ? '<div class="leaves"></div><div class="panel"></div>' : '<div class="glow"></div>'}
-<div class="list">${cols || '<p class="empty">Diese Seite hat noch keine Rubriken.</p>'}</div>
-${photos ? `<div class="photos">${photos}</div>` : ''}
+  for (const img of page.photos ?? []) feats.push({ img, name: '', cat: '', price: '' });
+
+  // Fotokreis wie auf den Freiburger Tafeln: Foto, gestrichelter Ring, Preisschild; daneben der Name
+  const hero = feats.length
+    ? `<div class="hero"><div class="bob"><div class="ring"></div><div class="frame">${feats
+        .map((f) => {
+          const bb = bboxOf(f.img);
+          return `<img src="${esc(f.img)}" alt="" decoding="async"${bb ? ` data-bb="${bb.slice(0, 4).join(',')},${bb[5]}" data-bg="${esc(bb[4])}"` : ''}>`;
+        })
+        .join('')}</div><div class="badge">${feats
+        .map((f) => `<b>${f.price ? `${esc(f.price.replace(/\s*€\s*$/, ''))}<small>€</small>` : ''}</b>`)
+        .join('')}</div></div></div><div class="hname">${feats.map((f) => `<div class="hi">${f.cat ? `<small>${esc(f.cat)}</small>` : ''}${esc(f.name)}</div>`).join('')}</div>`
+    : '';
+
+  return `<section class="slide page ${page.look}" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div>${page.look === 'green' ? '<div class="leaves"></div><div class="panel"></div>' : '<div class="glow"></div><div class="embers"></div>'}
+<div class="logo">${logo}</div>${hero}<div class="dots"></div>
+<div class="list">${cols || '<p class="empty">Diese Seite hat noch keine Rubriken.</p>'}</div>${legendHtml(menu?.footnote)}
 </section>`;
 }
 
-const CSS = `*{margin:0;padding:0;box-sizing:border-box}
+const NOISE =
+  'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E")';
+
+// Ohne inset, ohne gap bei Flexbox: ältere Android-TV-WebViews kennen beides nicht.
+const CSS = `@font-face{font-family:TVSans;src:url(/tv/assets/inter.woff2) format("woff2");font-weight:100 900;font-style:normal}
+*{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none}
-body{color:#fff;font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#2c2f33}
-.slide{position:absolute;inset:0;opacity:0;pointer-events:none}
-.ready .slide{transition:opacity .7s ease}
-.slide.on{opacity:1}
-.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.bg{position:absolute;inset:0}
-.dark .bg{background:${'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E")'} 0 0/600px 600px,radial-gradient(1500px 1100px at 30% 0,#4b4f54,#3a3e42 55%,#2c2f33)}
-.dark .glow{position:absolute;right:-300px;top:120px;width:1300px;height:1100px;background:radial-gradient(closest-side,rgba(255,165,0,.15),transparent)}
-.green .bg{background:linear-gradient(100deg,rgba(255,255,255,.92),rgba(238,250,233,.78) 55%,rgba(150,214,138,.55)),url(/tv/assets/gruen.jpg) center/cover}
-.green .panel{position:absolute;left:24px;right:24px;border-radius:34px;background:rgba(255,255,255,.82);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 2px #fff}
-.leaves{position:absolute;inset:0;overflow:hidden}
+.slide,.bg,.leaves,.embers{position:absolute;left:0;top:0;width:100%;height:100%}
+.slide{opacity:0;visibility:hidden}
+.ready .slide{transition:opacity .8s ease,visibility 0s linear .8s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.slide video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+.dark .bg{background:${NOISE} 0 0/600px 600px,radial-gradient(1400px 1300px at 30% 0,#4b4f54,#3a3e42 55%,#2c2f33)}
+.glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.17),transparent);animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+.embers{overflow:hidden}
+.ember{position:absolute;bottom:-20px;border-radius:50%;background:#ffb04a;box-shadow:0 0 14px 5px rgba(255,100,20,.6);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate3d(0,0,0)}10%{opacity:.85}50%{transform:translate3d(28px,-1000px,0)}85%{opacity:.55}100%{opacity:0;transform:translate3d(-14px,-2000px,0)}}
+.green .bg{background:linear-gradient(170deg,rgba(255,255,255,.9),rgba(238,250,233,.76) 50%,rgba(150,214,138,.55)),url(/tv/assets/gruen.jpg) center/cover}
+.panel{position:absolute;border-radius:34px;background:rgba(255,255,255,.84);box-shadow:0 24px 60px rgba(16,70,32,.28),inset 0 0 0 2px #fff}
+.leaves{overflow:hidden}
 .leaf{position:absolute;left:0;top:0;background:center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(16,70,32,.3));will-change:transform}
-#logo{position:absolute;z-index:5;filter:drop-shadow(0 6px 16px rgba(0,0,0,.7));transition:opacity .7s}
-.vid #logo{opacity:0}
-img#logo{max-width:360px;object-fit:contain}
-#logo.text{font:900 64px/1 Georgia,"Times New Roman",serif;letter-spacing:.18em;color:#ffc63d;text-transform:uppercase;transition:color .7s}
-.g #logo.text{color:#14532d;filter:none}
-.list{position:absolute;display:flex;gap:34px}
+.logo{position:absolute;z-index:3;line-height:0}
+.logo img{display:block;height:100%;width:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.green .logo{background:#151815;border-radius:28px;padding:14px 18px;box-shadow:0 12px 30px rgba(10,60,25,.35)}
+.green .logo img{filter:none}
+.logo .text{display:block;font:900 64px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.16em;color:#ffc63d;text-transform:uppercase;white-space:nowrap}
+.green .logo .text{color:#7ad36b}
+.hero{position:absolute;z-index:2}
+.bob{position:absolute;left:0;top:0;width:100%;height:100%;animation:bob 5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+.ring{position:absolute;left:-32px;top:-32px;right:-32px;bottom:-32px;border-radius:50%;border:5px dashed rgba(255,198,61,.75);animation:spin 40s linear infinite}
+.green .ring{border-color:rgba(255,255,255,.95)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.frame{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 5px #ffb000,0 30px 70px rgba(0,0,0,.6);background:#e3dbd8}
+.green .frame{box-shadow:0 0 0 5px #2fb344,0 30px 70px rgba(10,60,25,.4)}
+.frame img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;opacity:0;transform:scale(1.18);-webkit-clip-path:circle(0% at 50% 50%);clip-path:circle(0% at 50% 50%)}
+.frame img.prev{opacity:1;z-index:1;transform:scale(1.03);-webkit-clip-path:circle(75% at 50% 50%);clip-path:circle(75% at 50% 50%)}
+.frame img.cur{opacity:1;z-index:2;transform:scale(1.03);-webkit-clip-path:circle(75% at 50% 50%);clip-path:circle(75% at 50% 50%);transition:-webkit-clip-path .9s cubic-bezier(.2,.7,.2,1),clip-path .9s cubic-bezier(.2,.7,.2,1),transform 4s cubic-bezier(.2,.7,.2,1)}
+.badge{position:absolute;right:-18px;bottom:20px;width:168px;height:168px;z-index:3}
+.badge b{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe07a,#ffb800);color:#1b1111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:44px;line-height:1;border:6px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;transform:scale(0) rotate(-40deg)}
+.badge b small{font-size:22px;margin-top:2px}
+.badge b:empty{display:none}
+.badge b.cur{opacity:1;transform:scale(1) rotate(-9deg);transition:transform .6s cubic-bezier(.34,1.56,.64,1) .35s,opacity .2s .35s}
+.hname{position:absolute;z-index:2}
+.hi{position:absolute;left:0;top:0;width:100%;font-size:46px;font-weight:900;line-height:1.08;opacity:0;transform:translateY(24px);text-shadow:0 4px 14px rgba(0,0,0,.6)}
+.hi small{display:block;font-size:22px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffc21a;margin-bottom:8px;text-shadow:none}
+.hi.cur{opacity:1;transform:none;transition:opacity .5s .25s,transform .6s cubic-bezier(.2,.8,.2,1) .25s}
+.green .hi{color:#0d2b17;text-shadow:0 0 18px #fff,0 0 6px #fff}
+.green .hi small{color:#1f7a32}
+.dots{position:absolute;z-index:3;display:flex}
+.dots i{display:block;width:70px;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;margin:0 5px}
+.green .dots i{background:rgba(20,90,40,.18)}
+.dots b{display:block;height:100%;width:0;background:#ffb000}
+.green .dots b{background:#2fb344}
+.list{position:absolute;display:flex;z-index:1}
 .col{flex:1;min-width:0;position:relative}
+.col+.col{margin-left:34px}
 .fit{transform-origin:0 0}
-.cat{margin-bottom:24px}
-.head{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
-h2{display:inline-block;font-size:42px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:12px 46px 16px 30px;margin:0 0 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
+.cat{margin-bottom:26px}
+.head{display:flex;flex-wrap:wrap;align-items:center}
+h2{display:inline-block;font-size:42px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:12px 46px 16px 30px;margin:0 14px 4px -14px;background-repeat:no-repeat;background-size:100% 100%;color:#17110a;white-space:nowrap}
 .green h2{color:#0b1d10}
-.note{font-size:20px;color:#e2d4ce;margin:0 0 6px;line-height:1.3}
+.note{font-size:20px;color:#e2d4ce;margin:0 0 8px;line-height:1.35}
 .green .note{color:#2c6e3c;font-weight:600}
-.row{display:flex;align-items:baseline;gap:14px;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.1);font-size:32px;font-weight:700;line-height:1.18}
+.pill{display:inline-block;margin:4px 6px 2px 0;padding:3px 16px 5px;border-radius:999px;background:#ffc21a;color:#1b1111;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.green .pill{background:#1f8a36;color:#fff}
+.two{-webkit-column-count:2;column-count:2;-webkit-column-gap:34px;column-gap:34px}
+.row{position:relative;z-index:0;display:flex;align-items:baseline;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.1);font-size:32px;font-weight:700;line-height:1.18;-webkit-column-break-inside:avoid;break-inside:avoid;page-break-inside:avoid}
 .green .row{color:#10261a;font-weight:800;border-bottom-color:rgba(20,90,40,.14)}
-.row .n{flex:1;min-width:0;font-size:1.06em}
+.row:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;border-radius:12px;background:linear-gradient(90deg,#ffc21a,#ff9500);box-shadow:0 6px 24px rgba(255,165,0,.45);opacity:0;transition:opacity .45s}
+.green .row:before{background:linear-gradient(90deg,#2fb344,#1b7a30);box-shadow:0 6px 22px rgba(30,140,60,.45)}
+.row.hot:before{opacity:1}
+.row .n{flex:1;min-width:0;font-size:1.06em;margin-right:14px}
 .row small{display:block;font-size:20px;font-weight:500;color:#cdbfb9;margin-top:2px}
 .green .row small{color:#2b8a3e;font-weight:600}
 .row .p{font-weight:900;color:#ffc63d;white-space:nowrap;font-variant-numeric:tabular-nums}
 .green .row .p{color:#d9480f}
+.row .n,.row .p,.row small,.row .c,.row .num{transition:color .45s}
+.row.hot .n,.row.hot .p,.row.hot small,.row.hot .c,.row.hot .num{color:#17110a}
+.green .row.hot .n,.green .row.hot .p,.green .row.hot small,.green .row.hot .c,.green .row.hot .num{color:#fff}
 .num{font-style:normal;display:inline-block;min-width:1.6em;color:#ffc63d;font-weight:900;margin-right:8px}
 .green .num{color:#1f7a32}
-.c{font-size:.42em;font-weight:700;color:#ffd98a;margin-left:6px;vertical-align:.9em}
+.c{font-size:.42em;font-weight:700;color:#ffd98a;margin-left:6px;vertical-align:.9em;letter-spacing:.02em;white-space:nowrap}
 .green .c{color:#2f9e44}
-.dm{display:inline-flex;align-items:center;gap:6px;margin-left:10px;vertical-align:.12em;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#b5f5bc;white-space:nowrap}
+.dm{display:inline-flex;align-items:center;margin-left:10px;vertical-align:.12em;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#b5f5bc;white-space:nowrap}
+.dm b{margin-left:6px}
 .green .dm{color:#16702c}
+.row.hot .dm{color:inherit}
 .dm .seal{width:30px;height:30px}
 .dm.big{font-size:20px;margin:0 0 6px}
 .dm.big .seal{width:52px;height:52px}
-.photos{position:absolute;display:flex;justify-content:space-around;align-items:center}
-.ph{border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 5px #ffb000,0 26px 60px rgba(0,0,0,.6);background:#1d1d20;flex:none}
-.green .ph{box-shadow:0 0 0 5px #2fb344,0 26px 60px rgba(10,60,25,.4)}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.vm{display:inline-block;margin-left:10px;padding:3px 11px 4px;border-radius:999px;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;vertical-align:.28em;white-space:nowrap;line-height:1.1;border:2px solid #4cd45c;color:#b5f5bc;background:rgba(22,120,50,.35)}
+.green .vm{border-color:#2f9e44;color:#16702c;background:#e6f7e9}
+.row.hot .vm{border-color:#17110a;color:#17110a;background:rgba(255,255,255,.35)}
+.a{opacity:0;transform:translateX(-80px)}
+.in .a{opacity:1;transform:none;transition:opacity .55s ease-out,transform .7s cubic-bezier(.2,.8,.2,1)}
+.legend{position:absolute;z-index:1;font-size:15px;line-height:1.35;color:#cfc4bf;padding-top:10px;border-top:3px solid #ffb000}
+.legend p+p{margin-top:2px}
+.legend b{color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.green .legend{color:#2c5a38;border-top-color:#2fb344}
+.green .legend b{color:#10361b}
 .empty{font-size:36px;opacity:.6;padding:40px}
 #off{position:absolute;right:14px;bottom:10px;z-index:9;width:16px;height:16px;border-radius:50%;background:#d9480f;opacity:0;transition:opacity .4s}
 #off.on{opacity:.9}`;
 
 /**
  * Skript der Tafel. Eingaben: `window.TV` (Bühne, Liste, Stempel) aus dem JSON im Dokument.
- * Aufgaben: Bühne einpassen und drehen, Listen so groß wie möglich setzen, Pinselstriche und Blätter
- * zeichnen, die Wiedergabeliste abspielen, Videos über den Service Worker zwischenspeichern und
- * alle 30 s den Stempel abfragen — bei Änderung neu laden.
+ * Aufgaben: Bühne einpassen und drehen; sobald die Schrift da ist, jede Seite anordnen (Logo, Fotokreis,
+ * Liste so groß wie möglich, Legende), Pinselstriche, Glut und Blätter zeichnen; dann die Wiedergabeliste
+ * abspielen, im Fotokreis die Gerichte der Seite wechseln und ihre Zeile hervorheben, Videos über den
+ * Service Worker zwischenspeichern und alle 30 s den Stempel abfragen — bei Änderung neu laden.
+ * Das Skript schreibt keinen Text aus den Daten: Namen und Preise im Fotokreis stehen schon im Dokument.
  */
 const SCRIPT = String.raw`(function(){
 var T=JSON.parse(document.getElementById('tv-data').textContent);
@@ -313,10 +439,10 @@ else if(r===180)t='translate('+(ox+sw)+'px,'+(oy+sh)+'px) rotate(180deg) scale('
 else t='translate('+ox+'px,'+oy+'px) scale('+k+')';
 stage.style.width=W+'px';stage.style.height=H+'px';stage.style.transform=t}
 place();addEventListener('resize',place);
-var tall=H>W,M=40,logo=document.getElementById('logo'),LOGO_H=tall?190:150;
-if(logo){if(logo.tagName==='IMG'){logo.style.height=LOGO_H+'px'}
-if(tall){logo.style.left='50%';logo.style.top='34px';logo.style.transform='translateX(-50%)'}else{logo.style.right='40px';logo.style.top='26px'}}
-var seed=T.n*10+1;
+function all(el,s){return [].slice.call(el.querySelectorAll(s))}
+function box(e,x,y,w,h){if(!e)return;e.style.left=x+'px';e.style.top=y+'px';if(w!=null)e.style.width=w+'px';if(h!=null)e.style.height=h+'px'}
+function mid(e,x,y){if(!e)return;e.style.left=x+'px';e.style.top=y+'px';e.style.transform='translateX(-50%)'}
+var tall=H>W,M=40,seed=T.n*10+1,slides=all(stage,'.slide');
 function brush(color,s){s=s*7919+17;function r(){return(s=(s*9301+49297)%233280)/233280}
 var w=600,h=120,p=[],x,y,i,m='';for(x=26;x<=w-30;x+=18)p.push([x,15+r()*8+Math.sin(x/90+s)*3]);
 for(y=18;y<=h-16;y+=7)p.push([w-30+r()*26-(y%14?12:0),y]);for(x=w-30;x>=26;x-=18)p.push([x,h-13-r()*8+Math.sin(x/70+s)*3]);
@@ -326,43 +452,74 @@ for(i=0;i<16;i++){var yy=16+r()*(h-32),hh=1.5+r()*4,x0=2+r()*70,x1=w-60+r()*58;m
 for(i=0;i<10;i++){var y2=22+r()*(h-44),h2=2+r()*6,x2=40+r()*140,w2=Math.min(180+r()*320,w-70-x2);m+='<rect x="'+x2.toFixed(1)+'" y="'+y2.toFixed(1)+'" width="'+w2.toFixed(1)+'" height="'+h2.toFixed(1)+'" rx="'+(h2/2).toFixed(1)+'" fill="'+(r()<.6?'#fff':'#000')+'" opacity="'+(.06+r()*.12).toFixed(2)+'"/>'}
 var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><filter id="f" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.55" numOctaves="2" seed="'+(s%1000)+'"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter><g filter="url(#f)" fill="'+color+'">'+m+'</g></svg>';
 return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
-var slides=[].slice.call(stage.querySelectorAll('.slide'));
-slides.forEach(function(sl){if(!sl.classList.contains('page'))return;
-var green=sl.classList.contains('green'),ph=sl.querySelector('.photos'),list=sl.querySelector('.list'),panel=sl.querySelector('.panel');
-var top=tall?34+LOGO_H+30:40,bottom=H-40,right=W-M,left=M;
-if(ph){var n=ph.children.length;
-if(tall){var d=Math.min(330,(W-2*M-(n-1)*40)/Math.max(n,1));ph.style.left=M+'px';ph.style.width=(W-2*M)+'px';ph.style.height=(d+40)+'px';ph.style.top=(H-M-d-40)+'px';bottom=H-M-d-70;
-[].forEach.call(ph.children,function(c){c.style.width=c.style.height=d+'px'})}
-else{var dw=Math.min(560,(H-260-(n-1)*30)/Math.max(n,1));ph.style.flexDirection='column';ph.style.right=M+'px';ph.style.width=(dw+40)+'px';ph.style.top='210px';ph.style.height=(H-250)+'px';right=W-M-dw-90;
-[].forEach.call(ph.children,function(c){c.style.width=c.style.height=dw+'px'})}}
-else if(!tall&&logo){right=W-M-400}
-if(green&&panel){panel.style.top=(top-20)+'px';panel.style.height=(bottom-top+40)+'px';if(!tall){panel.style.right=(W-right-20)+'px'}}
-list.style.left=left+'px';list.style.top=top+'px';list.style.width=(right-left)+'px';list.style.height=(bottom-top)+'px';
-[].forEach.call(sl.querySelectorAll('h2'),function(h){h.style.backgroundImage=brush(green?'#3dcc3d':'#ffb300',seed++)});
-var fits=[].slice.call(sl.querySelectorAll('.fit')),heads=[].slice.call(sl.querySelectorAll('h2')),LH=bottom-top;
+// Foto im Kreis: auf das Gericht zoomen (data-bb: Lage als Anteile, Zoom), sonst die kurze Seite füllen
+function crop(im){var F=im.parentNode.clientWidth,iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!F)return;
+var b=(im.getAttribute('data-bb')||'').split(',').map(Number),cx=iw/2,cy=ih/2,side=Math.min(iw,ih);
+if(b.length===5&&!b.some(isNaN)){var bw=(b[2]-b[0])*iw,bh=(b[3]-b[1])*ih;cx=(b[0]+b[2])/2*iw;cy=(b[1]+b[3])/2*ih;side=(Math.max(bw,bh)/Math.min(bw,bh)<1.25?Math.max(bw,bh)*1.04:Math.sqrt(bw*bw+bh*bh)*.92)*b[4]}
+var k=F/side;im.style.width=iw*k+'px';im.style.height=ih*k+'px';im.style.left=(F/2-cx*k)+'px';im.style.top=(F/2-cy*k)+'px'}
+// Grund im Kreis: Farbe der oberen und unteren Fotokante, damit das Foto nahtlos in den Kreis übergeht
+function edge(im){try{var c=document.createElement('canvas'),w=c.width=24,h=c.height=14,x=c.getContext('2d');x.drawImage(im,0,0,w,h);var d=x.getImageData(0,0,w,h).data;
+function avg(row){var r=0,g=0,b=0,i,o;for(i=0;i<w;i++){o=(row*w+i)*4;r+=d[o];g+=d[o+1];b+=d[o+2]}return 'rgb('+Math.round(r/w)+','+Math.round(g/w)+','+Math.round(b/w)+')'}
+im.setAttribute('data-bg','linear-gradient('+avg(0)+','+avg(h-1)+')')}catch(e){}}
+all(stage,'.frame img').forEach(function(im){im.addEventListener('load',function(){edge(im);crop(im);if(im.classList.contains('cur'))im.parentNode.style.background=im.getAttribute('data-bg')||''})});
+function layout(sl){var green=sl.classList.contains('green'),hero=sl.querySelector('.hero'),hn=sl.querySelector('.hname'),logo=sl.querySelector('.logo'),list=sl.querySelector('.list'),panel=sl.querySelector('.panel'),legend=sl.querySelector('.legend'),dots=sl.querySelector('.dots');
+var top,bottom=H-26,left=M,right=W-M,LG,D=0,hy=0,hx=0,nameTop=0,nameBottom=0,C=600;
+if(!tall)right=W-M-C-40;
+if(legend){box(legend,left,0,right-left);bottom=H-22-legend.offsetHeight;legend.style.top=bottom+'px';bottom-=22}
+if(tall){if(hero){D=440;hx=W-M-32-D;hy=66;LG=230;box(logo,M,40,null,LG);logo.style.height=LG+'px';box(hero,hx,hy,D,D);
+nameTop=40+LG+36;nameBottom=hy+D-34;box(hn,M,nameTop,hx-M-64);box(dots,M-5,hy+D-8);top=hy+D+62}
+else{LG=220;mid(logo,W/2,40);logo.style.height=LG+'px';mid(dots,W/2,40+LG+18);top=40+LG+58}}
+else{LG=150;mid(logo,W-M-C/2,26);logo.style.height=LG+'px';mid(dots,W-M-C/2,26+LG+16);top=44;
+if(hero){D=420;hx=W-M-C/2-D/2;hy=26+LG+70;box(hero,hx,hy,D,D);nameTop=hy+D+52;nameBottom=bottom;box(hn,W-M-C,nameTop,C);hn.style.textAlign='center'}}
+if(green&&panel){if(tall)box(panel,22,top-28,W-44,H-18-(top-28));else box(panel,20,20,right+20-20,H-40)}
+box(list,left,top,right-left,bottom-top);
+all(sl,'h2').forEach(function(h){h.style.backgroundImage=brush(green?'#3dcc3d':'#ffb300',seed++)});
+// Liste so groß wie möglich (höchstens 1,8-fach), alle Spalten gleich; zu breite Überschriften werden gemeinsam kleiner
+var fits=all(sl,'.fit'),heads=all(sl,'h2'),names=all(sl,'.row .n'),LH=bottom-top,k;
 function size(k){fits.forEach(function(f){f.style.width=100/k+'%';f.style.transform='scale('+k+')'});heads.forEach(function(h){h.style.fontSize=''});
 var r=1;heads.forEach(function(h){var cs=getComputedStyle(h),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=h.closest('.fit').clientWidth+14-pad,need=h.offsetWidth-pad;if(need>0)r=Math.min(r,avail/need)});
 if(r<1)heads.forEach(function(h){h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*r*.98+'px'})}
 // Ein langes Wort im Namen („Grillgemüse") darf nicht unter den Preis laufen: auch das zählt als zu groß
-var names=[].slice.call(sl.querySelectorAll('.row .n'));
 function over(){return fits.some(function(f){return f.scrollHeight*k>LH||f.scrollWidth>f.clientWidth+1})||names.some(function(n){return n.scrollWidth>n.clientWidth+1})}
-var k=1.8;size(k);while(k>.45&&over()){k-=.02;size(k)}
+k=1.8;size(k);while(k>.45&&over()){k-=.02;size(k)}
 var free=LH-Math.max.apply(null,fits.map(function(f){return f.scrollHeight*k}).concat([0]));if(free>0)list.style.top=(top+Math.round(free*.35))+'px';
-if(green)leaves(sl.querySelector('.leaves'))});
+// Name im Fotokreis: kleiner, bis er in den Platz passt
+if(hn)all(hn,'.hi').forEach(function(e){var fs=tall?46:44;e.style.fontSize=fs+'px';while(e.offsetHeight>nameBottom-nameTop&&fs>24){fs-=2;e.style.fontSize=fs+'px'}});
+all(sl,'.frame img').forEach(function(im){if(im.complete&&im.naturalWidth)edge(im);crop(im)});
+all(sl,'.a').forEach(function(e,j){e.style.transitionDelay=Math.min(j*45,1400)+'ms'});
+if(slides.length>1&&dots)slides.forEach(function(){var i=document.createElement('i');i.appendChild(document.createElement('b'));dots.appendChild(i)});
+if(green)leaves(sl.querySelector('.leaves'));else embers(sl.querySelector('.embers'))}
+function embers(box){if(!box)return;for(var i=0;i<26;i++){var e=document.createElement('div'),s=2+((i*7)%6);e.className='ember';e.style.width=e.style.height=s+'px';e.style.left=((i*397)%W)+'px';
+var d=9+((i*13)%9);e.style.animationDuration=d+'s';e.style.animationDelay=(-((i*1.7)%d)).toFixed(1)+'s';box.appendChild(e)}}
 function leaves(box){var V=['petersilie-1','tomate-1','gurke-1','petersilie-2','tomate-3','gurke-2'],a=[],i;
 for(i=0;i<16;i++){var e=document.createElement('div'),s=60+((i*37)%50);e.className='leaf';e.style.width=e.style.height=s+'px';e.style.backgroundImage='url(/tv/assets/veg/'+V[i%V.length]+'.png)';box.appendChild(e);
 a.push({e:e,x:((i*173)%W),sp:.35+((i*29)%40)/100,ph:(i*0.61)%1,rot:(i*47)%360})}
 function step(t){t/=1000;a.forEach(function(o){var y=((t*o.sp*60/H+o.ph)%1)*(H+200)-100,x=o.x+Math.sin(t*.6+o.ph*6)*40;o.e.style.transform='translate('+x+'px,'+y+'px) rotate('+(o.rot+t*25)+'deg)'});requestAnimationFrame(step)}
 requestAnimationFrame(step)}
+// Fotokreis: Gericht k zeigen — Foto mit kreisförmiger Blende, Name, Preisschild, Zeile hervorheben
+var heroTimer=0;
+function feat(sl,k){var imgs=all(sl,'.frame img'),frame=sl.querySelector('.frame');
+imgs.forEach(function(im,j){im.classList.remove('prev');if(j!==k&&im.classList.contains('cur')){im.classList.remove('cur');im.classList.add('prev')}});
+var im=imgs[k];if(im){im.classList.remove('cur');void im.offsetWidth;im.classList.add('cur');frame.style.background=im.getAttribute('data-bg')||''}
+all(sl,'.hi').forEach(function(e,j){e.classList.toggle('cur',j===k)});
+all(sl,'.badge b').forEach(function(e,j){e.classList.toggle('cur',j===k)});
+all(sl,'.row[data-f]').forEach(function(r){r.classList.toggle('hot',+r.getAttribute('data-f')===k)})}
+function heroRun(sl){clearInterval(heroTimer);var n=all(sl,'.frame img').length;if(!n)return;
+var secs=+sl.getAttribute('data-s')||20,k=0,d=Math.max(2.5,Math.min(6,secs/n));feat(sl,0);
+if(n>1)heroTimer=setInterval(function(){k=(k+1)%n;feat(sl,k)},d*1000)}
 // Videos: einmal ganz laden (der Service Worker hebt sie auf), dann aus dem Speicher abspielen
 function loadVideo(v){var url=v.getAttribute('data-src');if(!url)return Promise.resolve(false);
 if(!window.fetch||!window.URL)return Promise.resolve(v.src=url,true);
 return fetch(url,{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.src=URL.createObjectURL(b);return true}).catch(function(){v.src=url;return true})}
-var cur=-1,timer=0,showing=false,vids=slides.map(function(s){return s.querySelector('video')}),ready=vids.map(function(v){return !v});
-// Seiten laufen sofort; ein Video kommt erst dran, wenn es geladen ist
-vids.forEach(function(v,j){if(v)loadVideo(v).then(function(){ready[j]=true;if(!showing)next()})});
-function show(i){showing=true;stage.classList.toggle('vid',!!vids[i]);stage.classList.toggle('g',slides[i].classList.contains('green'));if(!stage.classList.contains('ready'))setTimeout(function(){stage.classList.add('ready')},50);slides.forEach(function(s,j){s.classList.toggle('on',j===i)});
-vids.forEach(function(v,j){if(v&&j!==i)try{v.pause()}catch(e){}})}
+var cur=-1,timer=0,showing=false,started=false,vids=slides.map(function(s){return s.querySelector('video')}),ready=vids.map(function(v){return !v});
+function show(i){showing=true;var s=slides[i];stage.classList.toggle('vid',!!vids[i]);if(!stage.classList.contains('ready'))setTimeout(function(){stage.classList.add('ready')},50);
+slides.forEach(function(x,j){if(j===i)return;x.classList.remove('on');setTimeout(function(){if(!x.classList.contains('on'))x.classList.remove('in')},900)});
+s.classList.add('on');s.classList.add('in');
+vids.forEach(function(v,j){if(v&&j!==i)try{v.pause()}catch(e){}});
+if(s.classList.contains('page'))heroRun(s);else clearInterval(heroTimer);
+// Seitenpunkte: vergangene voll, die laufende füllt sich in ihrer Zeit
+all(stage,'.dots').forEach(function(d){[].forEach.call(d.children,function(e,j){var b=e.firstChild;b.style.transition='none';b.style.width=(j<i?100:0)+'%';
+if(j===i){void b.offsetWidth;b.style.transition='width '+(+s.getAttribute('data-s')||20)+'s linear';b.style.width='100%'}})})}
 function next(){clearTimeout(timer);if(!slides.length)return;
 for(var t=0;t<slides.length;t++){cur=(cur+1)%slides.length;if(ready[cur])break}
 if(!ready[cur])return;
@@ -370,7 +527,11 @@ var s=slides[cur],v=vids[cur];show(cur);
 if(v){v.loop=slides.length===1;v.muted=true;try{v.currentTime=0}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){timer=setTimeout(next,5000)});
 v.onended=function(){if(slides.length>1)next()};v.onerror=function(){timer=setTimeout(next,2000)}}
 else if(slides.length>1)timer=setTimeout(next,(+s.getAttribute('data-s')||20)*1000)}
-next();
+// Seiten laufen, sobald die Schrift geladen und alles angeordnet ist; ein Video kommt erst dran, wenn es geladen ist
+vids.forEach(function(v,j){if(v)loadVideo(v).then(function(){ready[j]=true;if(started&&!showing)next()})});
+function start(){if(started)return;started=true;slides.forEach(function(sl){if(sl.querySelector('.list'))layout(sl)});next()}
+var fonts=document.fonts;if(fonts&&fonts.load)Promise.all([fonts.load('900 40px TVSans'),fonts.load('500 20px TVSans')]).then(start,start);
+setTimeout(start,3000);
 // Abgleich: neuer Stempel → neu laden; ohne Netz bleibt alles, wie es ist, und ein Punkt unten rechts leuchtet
 var off=document.getElementById('off'),born=Date.now();
 function check(){var x=new XMLHttpRequest();x.open('GET','/api/tv/'+T.slug);x.timeout=15000;
@@ -393,11 +554,14 @@ export function renderTvScreen(r: TvRender): string {
   const [w, h] = stageSize(rotate);
   const pages = new Map(r.cfg.pages.map((p) => [p.id, p]));
   const videos = new Map(r.videos.map((v) => [v.id, v]));
+  const logoUrl = r.cfg.logoUrl ?? r.menu?.logoUrl;
+  const logo = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span class="text">${esc(r.menu?.name ?? r.name)}</span>`;
   const slides = (screen?.items ?? [])
     .map((it, i) => {
       if (it.page) {
         const p = pages.get(it.page);
-        return p ? renderPage(p, r.menu, rotate, i).replace('<section ', `<section data-s="${it.seconds ?? DEFAULT_SECONDS}" `) : '';
+        // Seite ohne Gerichte (z. B. Rubrik noch leer): fällt aus, bis der Inhaber etwas einträgt
+        return p && pageSize(p, r.menu) ? renderPage(p, r.menu, i, it.seconds ?? DEFAULT_SECONDS, logo) : '';
       }
       const v = it.video ? videos.get(it.video) : undefined;
       const url = v && httpsUrl(v.url);
@@ -405,14 +569,12 @@ export function renderTvScreen(r: TvRender): string {
     })
     .filter(Boolean)
     .join('\n');
-  const logoUrl = r.cfg.logoUrl ?? r.menu?.logoUrl;
-  const logo = logoUrl ? `<img id="logo" src="${esc(logoUrl)}" alt="">` : `<div id="logo" class="text">${esc(r.menu?.name ?? r.name)}</div>`;
   const data = JSON.stringify({ slug: r.slug, n: r.n, stamp: r.stamp, rotate, w, h, p: r.preview ? 1 : 0 }).replace(/</g, '\\u003c');
   const empty = slides ? '' : `<section class="slide page dark on"><div class="bg"></div><p class="empty" style="position:absolute;left:60px;top:300px">Für diesen Bildschirm ist noch nichts eingestellt.</p></section>`;
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(r.name)} · ${esc(screen?.name ?? `Bildschirm ${r.n}`)}</title><style>${CSS}</style></head>
-<body><div id="stage">${slides}${empty}${logo}</div><div id="off"></div>
+<body><div id="stage">${slides}${empty}</div><div id="off"></div>
 <script type="application/json" id="tv-data">${data}</script>
 <script>${SCRIPT}</script></body></html>`;
 }

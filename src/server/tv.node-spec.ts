@@ -140,6 +140,28 @@ describe('renderTvScreen', () => {
     assert.doesNotThrow(() => new Function(scripts[0]!));
   });
 
+  test('Gericht mit Foto: Fotokreis, Name maskiert, Preisschild, Zeile verknüpft', () => {
+    const menu: MenuData = {
+      name: 'Palace',
+      footnote: 'Allergene: A Weizen\nFotos sind Beispiele',
+      categories: [
+        { title: 'Pizza', note: 'Ø 31 cm · Extra Käse +1,50 €', items: [{ name: 'Marg<b>', price: '8,50', desc: 'Auch vegan möglich', img: 'https://breisgau-digital.de/menu/freiburger-kebap/fotos/tv-pizza-margherita.jpg?v=1' }] },
+        { title: 'Smash Burger', items: [] },
+      ],
+    };
+    const c = tvConfig({ pages: [{ id: 'pizza', cols: [[0]] }, { id: 'burger', cols: [[1]] }], screens: [{ rotate: 90, items: [{ page: 'burger' }, { page: 'pizza', seconds: 30 }] }] }, { categories: 2 });
+    const out = renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 's', cfg: c, menu, videos: [] });
+    assert.equal((out.match(/<section /g) ?? []).length, 1, 'Seite ohne Gerichte fällt aus');
+    assert.ok(out.includes('data-s="30"'));
+    assert.ok(out.includes('<div class="row a" data-f="0">'));
+    assert.ok(out.includes('data-bb="0.289,0.145,0.682,0.845,1"'));
+    assert.ok(out.includes('<div class="hi"><small>Pizza</small>Marg&lt;b&gt;</div>'));
+    assert.ok(out.includes('<b>8,50<small>€</small></b>'));
+    assert.ok(out.includes('<span class="vm">vegan möglich</span>') && !out.includes('Auch vegan möglich'));
+    assert.ok(out.includes('Ø 31 cm <span class="pill">Extra Käse +1,50 €</span>'));
+    assert.ok(out.includes('<p><b>Allergene</b> A Weizen</p><p>Fotos sind Beispiele</p>'));
+  });
+
   test('leerer Bildschirm sagt, dass nichts eingestellt ist', () => {
     const empty = renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 'x', cfg: tvConfig({ screens: [{}] }), menu: null, videos: [] });
     assert.ok(empty.includes('noch nichts eingestellt'));

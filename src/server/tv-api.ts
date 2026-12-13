@@ -81,7 +81,7 @@ export async function tvPage(req: Request, res: Response) {
   // Videos kommen per fetch() aus dem Supabase-Speicher und spielen als blob:; Fotos von überall per https.
   res.set(
     'Content-Security-Policy',
-    `default-src 'none'; img-src 'self' https: data:; media-src 'self' blob: ${sb}; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' ${sb}; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    `default-src 'none'; font-src 'self'; img-src 'self' https: data:; media-src 'self' blob: ${sb}; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' ${sb}; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   );
   const slug = String(req.params['slug'] ?? '').toLowerCase();
   const n = Number(req.params['n']);
