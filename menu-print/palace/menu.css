@@ -68,3 +68,8 @@ footer em{font-style:normal;font-weight:900;color:#ffc63d}
 .pgrid img{display:block;width:calc(21mm * var(--s));height:calc(21mm * var(--s));border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
 .pgrid figcaption{margin-top:1mm;font-size:calc(5.6pt * var(--s));font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .pz .head{margin-bottom:1.5mm}
+section>.photos,section>.pgrid{margin:1mm 0 1.2mm}
+section>.photos img{width:calc(18mm * var(--s));height:calc(18mm * var(--s))}
+.pz .pgrid img,.pz .pgrid figure{width:21mm}
+.pz .pgrid img{height:21mm}
+.pz .pgrid{gap:2.5mm 3mm;max-width:none;width:100%;margin-left:auto;margin-right:auto}

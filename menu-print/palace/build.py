@@ -82,18 +82,21 @@ def row(it, c):
     return (f'<li><span class="n">{e(it["name"])}{marks}{diet}{VM if vm else ""}'
             f'{f"<small>{e(desc)}</small>" if desc else ""}</span><b>{it["price"]} €</b></li>')
 
-def section(title, label=None):
+def section(title, label=None, pics=()):
+    # Fotos direkt unter der Überschrift
     c = T[title]
     body = ''.join(row(i, c) for i in c['items'])
-    return f'<section>{head(label or title, c)}{note(c)}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
+    pic = photos(*[(title, n) for n in pics]) if pics else ''
+    return f'<section>{head(label or title, c)}{pic}{note(c)}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
 
-def bowl(title):
+def bowl(title, pic=False):
     c = T[title]
     out = ''
     for it in c['items']:
         label = 'Mit Fleisch' if re.search(r'Chicken|Schawarma|Hähnchen|Steak', it['name']) else 'Vegetarisch &amp; vegan'
         out += f'<li><span class="n"><small class="gl">{label}</small>{e(it["name"])}</span><b>{it["price"]} €</b></li>'
-    return f'<section>{head(title)}{note(c)}<ul>{out}</ul></section>'
+    pics = photos((title, c['items'][0]['name'])) if pic else ''
+    return f'<section>{head(title)}{pics}{note(c)}<ul>{out}</ul></section>'
 
 def photos(*picks):
     out = ''
@@ -146,23 +149,20 @@ LEGEND = (f'<footer><p><b>Allergene</b> {em(AL)} &nbsp; <b>Zusatzstoffe</b> {em(
 # --- Seiten ------------------------------------------------------------------
 page1 = ''.join([
     col(BRAND + burger() + beilagen() + sauces()),
-    col(section('Schawarma Gerichte') + photos(('Schawarma Gerichte', 'Schawarma-Hähnchen-Wrap'), ('Fleisch Teller', 'Fajita-Teller')) +
-        section('Fleisch Teller') + section('Spezialitäten') + photos(('Spezialitäten', 'Zinger'), ('Fleisch Teller', 'Crispy-Chicken-Teller'))),
-    col(photos(('Pide', 'Pide Käse'), ('Lahmacun', 'Lahmacun Teller')) + section('Pide') + section('Lahmacun') + section('Box')),
+    col(section('Schawarma Gerichte', pics=('Schawarma-Hähnchen-Wrap', 'Hähnchen-Sandwich')) +
+        section('Fleisch Teller', pics=('Fajita-Teller', 'Crispy-Chicken-Teller')) + section('Spezialitäten', pics=('Zinger', 'Crispy Chicken'))),
+    col(section('Pide', pics=('Pide Käse', 'Pide Spinat')) + section('Lahmacun', pics=('Lahmacun Teller', 'Lahmacun')) + section('Box')),
 ])
 pizza = T['Pizza']
 half = 14
 pcol = lambda its: '<ul>' + ''.join(row(i, pizza) for i in its) + '</ul>'
 page2 = ''.join([
-    col(f'<section class="pizza">{head("Pizza")}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
-        f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>'
-        + pizzafotos(), 'pz'),
-    col(section('Vegetarische Wraps', label='Vegi Wraps') + photos(('Vegetarische Wraps', 'Falloumi'), ('Vegetarische Teller', 'Falafel Teller')) +
-        section('Vegetarische Teller', label='Vegi Teller') + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate')
-        + photos(('Palace Bowl', 'Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß'), ('Vegetarische Teller', 'Veggie Teller')), 'light'),
-    col(section('Vegane Wraps') + photos(('Vegane Wraps', 'Crispy Vegan'), ('Vegane Teller', 'Mix Vegan Teller')) + section('Vegane Teller') +
-        section('Vegane Spezialitäten', label='Vegan Spezial') + section('Veganer Lahmacun', label='Vegan Lahmacun')
-        + photos(('Vegane Spezialitäten', 'Zinger'), ('Veganer Lahmacun', 'Lahmacun')), 'green'),
+    col(f'<section class="pizza">{head("Pizza")}{pizzafotos()}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
+        f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>', 'pz'),
+    col(section('Vegetarische Wraps', label='Vegi Wraps', pics=('Falloumi', 'Palace Vegi')) +
+        section('Vegetarische Teller', label='Vegi Teller', pics=('Falafel Teller', 'Veggie Teller')) + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate'), 'light'),
+    col(section('Vegane Wraps', pics=('Crispy Vegan', 'Falafel Vegan')) + section('Vegane Teller', pics=('Mix Vegan Teller', 'Crispy Vegan Teller')) +
+        section('Vegane Spezialitäten', label='Vegan Spezial', pics=('Zinger',)) + section('Veganer Lahmacun', label='Vegan Lahmacun', pics=('Lahmacun',)), 'green'),
 ])
 
 # Pinselstrich aus menu-screens/board.html, damit die Überschriften wie auf dem Fernseher aussehen
