@@ -6,6 +6,7 @@
  */
 export const TV_BBOX: Readonly<Record<string, readonly [number, number, number, number, string, number]>> = {
   // Palace-Burger (Fotos des Kunden unter /tv/palace/fotos/, 13.12.2026), gleiches Verfahren wie bbox.py
+  'palace-bowl-vegan-doener': [0.273, 0.101, 0.747, 0.919, '#e6dcda', 1],
   'palace-burger': [0.286, 0.228, 0.772, 0.83, '#e1e1dc', 1],
   'palace-cheeseburger': [0.254, 0.219, 0.812, 0.922, '#e2e2dd', 1],
   'palace-crispy-burger': [0.265, 0.218, 0.796, 0.868, '#dcdbd5', 1],
