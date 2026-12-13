@@ -203,4 +203,8 @@ for p in w.pages:
     p.trimbox = RectangleObject([m, m, float(b.width) - m, float(b.height) - m])
     p.bleedbox = RectangleObject(b)
 w.write(out_pdf)
+for n, p in enumerate(w.pages, 1):  # je Seite auch als eigene Datei
+    one = PdfWriter()
+    one.add_page(p)
+    one.write(out_pdf.replace('.pdf', f'-Seite-{n}.pdf'))
 print('ok', len(w.pages), 'Seiten,', round(float(w.pages[0].mediabox.width) * 25.4 / 72, 1), 'x', round(float(w.pages[0].mediabox.height) * 25.4 / 72, 1), 'mm')
