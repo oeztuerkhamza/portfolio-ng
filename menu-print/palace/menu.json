@@ -56,8 +56,8 @@
       {"name": "Double Burger", "price": "13,50", "marks": "A, K, L, W, U, V", "desc": "Doppelte Portion Fleisch, Käse, Salat, Zwiebeln, Tomaten, Essiggurken, Haus-Sauce", "img": "pl/palace-double-burger.jpg"},
       {"name": "BBQ Burger", "price": "11,00", "marks": "A, K, L, W, U, V", "desc": "Fleisch, Käse, Salat, Zwiebeln, Tomaten, Essiggurken, BBQ-Sauce"},
       {"name": "Crispy Burger", "price": "10,00", "marks": "A, K, L, W, U, V", "desc": "Knuspriges Hähnchenfilet, Salat, Zwiebeln, Tomaten, Essiggurken, Haus-Sauce", "img": "pl/palace-crispy-burger.jpg"},
-      {"name": "Vegan Burger", "price": "10,00", "marks": "A, K, L, W, U, V", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, vegane Sauce"},
-      {"name": "Vegan Cheeseburger", "price": "11,00", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, Cheddar-Käse, vegane Sauce", "img": "pl/palace-vegan-cheeseburger.jpg"}]},
+      {"name": "Vegan Burger", "price": "9,50", "marks": "A, K, L, W, U, V", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, vegane Sauce"},
+      {"name": "Vegan Cheeseburger", "price": "10,50", "diet": "vegan", "desc": "Veganes Patty, Salat, Zwiebeln, Tomaten, Essiggurken, Cheddar-Käse, vegane Sauce", "img": "pl/palace-vegan-cheeseburger.jpg"}]},
     {"title": "Beilagen", "items": [
       {"name": "Pommes", "price": "4,50"}, {"name": "Süßkartoffelpommes", "price": "6,00"}, {"name": "Bulgur", "price": "4,00"},
       {"name": "Kartoffelecken", "price": "6,00"}, {"name": "Grillgemüse", "price": "5,00"}, {"name": "Brot", "price": "1,00"},
@@ -105,7 +105,7 @@
       {"name": "Falafel Box", "price": "8,00", "diet": "vegetarian", "desc": "Auch vegan möglich"},
       {"name": "Halloumi Box", "price": "8,00", "diet": "vegetarian"}, {"name": "Falloumi Box", "price": "8,50", "diet": "vegetarian"},
       {"name": "Vegi Box", "price": "8,00", "diet": "vegetarian", "desc": "Mit Grillgemüse, auch vegan möglich"},
-      {"name": "Vegan Drehspieß Box", "price": "8,50", "diet": "vegan"}, {"name": "Vegan Crispy Box", "price": "8,50", "diet": "vegan"}]},
+      {"name": "Vegan Drehspieß Box", "price": "8,50", "diet": "vegan"}, {"name": "Vegan Crispy Box", "price": "9,00", "diet": "vegan"}]},
     {"title": "Lahmacun", "items": [
       {"name": "Lahmacun", "price": "6,50", "marks": "A, H, L, W", "desc": "Nur mit Soße", "img": "fk/tv-lahmacun.jpg"},
       {"name": "Lahmacun", "price": "8,50", "marks": "A, H, L, W", "desc": "Mit Salat und Soße"},
