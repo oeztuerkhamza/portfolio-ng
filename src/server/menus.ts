@@ -196,7 +196,7 @@ export const MENU_LANGS = ['de', 'en', 'fr', 'es', 'it', 'el', 'ru', 'tr', 'ku',
 export type MenuLang = (typeof MENU_LANGS)[number];
 
 /** Die Themes der NFC-Karten plus „orient" (Rubinrot und Gold), das es nur für Speisekarten gibt. */
-export const MENU_THEMES = [...CARD_THEMES, 'orient', 'kebap', 'schmiede'] as const;
+export const MENU_THEMES = [...CARD_THEMES, 'orient', 'kebap', 'schmiede', 'palace'] as const;
 export type MenuTheme = (typeof MENU_THEMES)[number];
 
 export const STEP_KINDS = ['lunch', 'start', 'salad', 'main', 'dessert', 'drinks', 'soft', 'alc', 'beer', 'wine', 'spirits'] as const;
@@ -587,6 +587,7 @@ const THEMES: Record<MenuTheme, Palette> = {
   orient: orientPalette(),
   kebap: kebapPalette(),
   schmiede: schmiedePalette(),
+  palace: palacePalette(),
 };
 
 /**
@@ -1062,6 +1063,153 @@ section.vg .price{color:#d9480f}
 `,
   };
 }
+
+/**
+ * „palace" folgt dem Logo von Palace Food: grüner Tempel auf Anthrazit, weiße Schrift. Beim Öffnen baut sich der
+ * Tempel aus dem Logo selbst auf (Sockel, vier Säulen nacheinander, Giebel, dann der Name), danach tritt man
+ * hinein: das Logo wächst, der Vorhang blendet aus. Beim Scrollen tauchen Rubriken und Gerichte auf, Fotos
+ * werden von unten aufgedeckt, Überschriften stehen zwischen zwei kleinen Säulen, oben wächst eine grüne Linie.
+ * Vegane Rubriken bleiben grün-weiß wie auf den TV-Tafeln. Nur Systemschriften, Inline-SVG und CSS.
+ */
+function palacePalette(): Palette {
+  const green = '#3aaa35';
+  const deep = '#23801f';
+  const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
+  const fluting = svgUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="10"><rect x="6" width="10" height="10" fill="#ffffff" fill-opacity=".035"/><rect x="38" width="10" height="10" fill="#ffffff" fill-opacity=".035"/></svg>`,
+  );
+  const column = (c: string) =>
+    svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="26" viewBox="0 0 14 26"><g fill="${c}"><rect x="0" y="0" width="14" height="3"/><rect x="3.5" y="4" width="7" height="18"/><rect x="0" y="23" width="14" height="3"/></g></svg>`);
+  return {
+    bg: `${STONE_TEXTURE},radial-gradient(1100px 620px at 50% -8%,#45494d 0%,#33363a 55%,#25272a 100%)`,
+    panel: '#fbfcfa',
+    ink: '#1d211d',
+    dim: '#636a63',
+    accent: deep,
+    accent2: green,
+    onAccent: '#ffffff',
+    soft: '#eef5ec',
+    line: 'rgba(29,33,29,.12)',
+    heroA: '#3a3e42',
+    heroB: '#1d1f22',
+    heroInk: '#ffffff',
+    heroDim: '#d6dbd5',
+    extra: `
+body{font-family:${SANS};background-size:600px 600px,auto}
+.menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
+.hero{border-radius:22px 22px 0 0;padding-top:38px;padding-bottom:30px;border-bottom:6px solid ${green};
+  background:${fluting},radial-gradient(380px 260px at 50% 34%,rgba(58,170,53,.22),transparent 70%),linear-gradient(172deg,#3d4145,#1d1f22);
+  background-size:64px 10px,auto,auto;box-shadow:inset 0 -3px 0 #1d1f22,inset 0 -6px 0 ${green}}
+.hero::after{background:linear-gradient(100deg,transparent 0%,rgba(120,230,110,.04) 38%,rgba(150,240,140,.16) 50%,rgba(120,230,110,.04) 62%,transparent 100%)}
+.hero>*{translate:0 calc(var(--p,0) * 60px)}
+.logo{max-width:min(230px,58vw);max-height:none;width:100%;height:auto;margin:0 auto 8px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55));
+  scale:calc(1 - var(--p,0) * .12)}
+.logo+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{font-family:${SANS};font-weight:800}
+.tagline{margin-top:6px;color:#fff;font:600 .8rem/1.4 ${SANS};letter-spacing:.34em;text-transform:uppercase;padding-left:.34em}
+.orn{max-width:220px;color:${green}}
+.orn::before,.orn::after{background:linear-gradient(90deg,transparent,${green})}
+.orn i{color:${green};font-size:.9rem}
+.where{color:#d6dbd5}
+.langs{background:rgba(0,0,0,.25);border:1px solid rgba(58,170,53,.35);border-radius:10px;padding:4px;gap:3px}
+.langs a{border-radius:6px}
+.langs a[aria-current]{background:${green};color:#fff}
+.prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;transform-origin:0 50%;transform:scaleX(var(--s,0));
+  background:linear-gradient(90deg,${deep},${green},#9be58f);box-shadow:0 0 10px rgba(58,170,53,.7);pointer-events:none}
+.nav{border-bottom:3px solid ${green}}
+.nav a{font-weight:600}
+.nav a[aria-current]{background:${green};border-color:${green};color:#fff}
+section{margin-top:44px}
+h2{justify-content:center;text-align:center;gap:12px;font:900 clamp(1.3rem,5.6vw,1.7rem)/1.15 ${SANS};color:#fff;letter-spacing:.06em;text-transform:uppercase;
+  padding:10px 18px 11px;border-radius:4px;background:linear-gradient(180deg,#3a3e42,#202225);
+  box-shadow:inset 0 3px 0 ${green},inset 0 -3px 0 ${green},0 10px 22px -14px rgba(0,0,0,.6)}
+h2::before,h2::after{content:"";flex:0 0 14px;height:26px;background:${column(green)} center/14px 26px no-repeat;
+  transition:transform .8s cubic-bezier(.2,.9,.3,1.2) .2s,opacity .6s ease .2s;transform-origin:50% 100%}
+.note{text-align:center;font-style:normal;color:#4b524b;margin-top:10px}
+.name{font:700 1.04rem/1.3 ${SANS}}
+.price{font-weight:800;color:${deep};font-size:1.04rem}
+.dots{border-bottom-color:rgba(58,170,53,.45)}
+li.has-img{background:#fff;border-radius:16px;border-color:rgba(29,33,29,.10);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 30px -18px rgba(20,60,20,.45);
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+li.has-img:hover{transform:translateY(-3px)}
+.dish{aspect-ratio:4/3}
+.tag{background:#eaf7e8;border-color:#bfe3ba;color:${deep};font-weight:700}
+li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
+.btn{background:linear-gradient(135deg,${deep},${green})}
+.btn.ghost{background:transparent;color:${deep}}
+.foot-note{white-space:pre-line;text-align:center}
+.foot-note::before{content:"";display:block;width:14px;height:26px;margin:0 auto 12px;background:${column(green)} center/14px 26px no-repeat}
+/* Vegane Rubriken: grün-weiß mit fallenden Blättern, wie die TV-Tafeln */
+section.vg{position:relative;isolation:isolate;overflow:hidden;margin:44px -10px 0;padding:6px 10px 14px;border-radius:22px;border:1px solid #cfe8c8;
+  background:radial-gradient(520px 260px at 90% 0%,rgba(120,200,110,.28),transparent 70%),linear-gradient(165deg,#ffffff 0%,#f2faee 42%,#d9f0d2 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.8),0 14px 30px -20px rgba(30,110,50,.55)}
+section.vg>*:not(.fall){position:relative;z-index:1}
+section.vg h2{background:linear-gradient(180deg,#3cb337,#23801f);box-shadow:inset 0 3px 0 #9be58f,inset 0 -3px 0 #9be58f,0 10px 22px -14px rgba(20,100,40,.6)}
+section.vg h2::before,section.vg h2::after{background-image:${column('#ffffff')}}
+section.vg li{border-bottom-color:rgba(30,120,60,.16)}
+.fall{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.fall i{position:absolute;top:-110px;background:center/contain no-repeat;opacity:.92;filter:drop-shadow(0 5px 6px rgba(20,80,30,.28));will-change:top,transform;
+  animation:vfall var(--dur) linear var(--dl) infinite,vsway calc(var(--dur) / 3) ease-in-out var(--dl) infinite alternate}
+@keyframes vfall{from{top:-110px;transform:rotate(var(--r))}to{top:100%;transform:rotate(calc(var(--r) + var(--t)))}}
+@keyframes vsway{from{translate:calc(var(--sw) * -1) 0}to{translate:var(--sw) 0}}
+/* Auftauchen beim Scrollen: nur mit Skript (html.rv), sonst steht alles sofort */
+.rv h2,.rv .note,.rv li,.rv .foot-note,.rv .legend,.rv .actions>*{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv h2::before,.rv h2::after{opacity:0;transform:scaleY(0)}
+.rv .in{opacity:1;transform:none}
+.rv h2.in::before,.rv h2.in::after{opacity:1;transform:none}
+.rv li.has-img{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.rv li.has-img .dish{clip-path:inset(100% 0 0 0);transform:scale(1.12);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1) .12s,transform 2s cubic-bezier(.2,.8,.2,1) .12s}
+.rv li.has-img.in .dish{clip-path:inset(0);transform:none}
+.rv li.has-img.in:hover{transform:translateY(-3px)}
+/* Eingang: der Tempel baut sich aus dem Logo auf, dann tritt man hinein; nicht beim Sprachwechsel (html.seen), Tippen überspringt */
+html{--d:3.3s;--h:2.75s}
+html.seen{--d:0s;--h:0s}
+.intro{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:30;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:${fluting},radial-gradient(60% 45% at 50% 46%,rgba(58,170,53,.2),transparent 70%),#151719;background-size:64px 10px,auto,auto;
+  animation:pOut .7s ease calc(var(--d) - .7s) forwards}
+html.seen .intro,.intro.skip{display:none}
+.pin{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;animation:pEnter .8s cubic-bezier(.6,0,.4,1) calc(var(--d) - .8s) forwards}
+.pl{position:relative;display:block;width:min(300px,70vw);aspect-ratio:453/420}
+.pl::before{content:"";position:absolute;left:50%;top:44%;width:160%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;
+  background:radial-gradient(closest-side,rgba(90,210,80,.42),rgba(58,170,53,.16) 50%,transparent);opacity:0;animation:pGlow 1.4s ease-out 1.45s forwards}
+.pl img{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation-fill-mode:forwards}
+.p-base{clip-path:inset(58.1% 0 31.9% 0);transform:scaleX(0);animation:pBase .6s cubic-bezier(.2,.8,.2,1) .15s forwards}
+.p-col{clip-path:inset(30.9% var(--r) 42.9% var(--l));transform-origin:50% 57%;transform:scaleY(0);animation:pCol .55s cubic-bezier(.2,.9,.3,1.15) var(--dl) forwards}
+.p-ped{clip-path:inset(0 0 70% 0);transform:translateY(-38%);animation:pPed .65s cubic-bezier(.3,1.35,.5,1) 1.05s forwards}
+.p-name{clip-path:inset(69.5% 0 9% 0);animation:pName .8s cubic-bezier(.2,.8,.2,1) 1.6s forwards}
+.p-food{clip-path:inset(92.4% 0 0 0);animation:pFade .6s ease 2.05s forwards}
+.pbar{width:0;height:3px;margin:22px 0 12px;border-radius:3px;background:linear-gradient(90deg,transparent,${green} 20%,#b6f0aa 50%,${green} 80%,transparent);
+  box-shadow:0 0 14px 2px rgba(58,170,53,.7);animation:pBar .7s cubic-bezier(.2,.8,.2,1) 2.1s forwards}
+.ptag{opacity:0;color:#fff;font:600 .8rem/1.4 ${SANS};letter-spacing:.34em;text-transform:uppercase;padding-left:.34em;animation:pFade .6s ease 2.3s forwards}
+@keyframes pBase{to{opacity:1;transform:none}}
+@keyframes pCol{0%{opacity:1;transform:scaleY(0)}100%{opacity:1;transform:none}}
+@keyframes pPed{0%{opacity:0;transform:translateY(-38%)}40%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes pName{from{opacity:0;transform:translateY(8%);letter-spacing:0}to{opacity:1;transform:none}}
+@keyframes pFade{to{opacity:1}}
+@keyframes pGlow{0%{opacity:0;transform:scale(.4)}50%{opacity:1}100%{opacity:.7;transform:scale(1)}}
+@keyframes pBar{to{width:min(240px,60vw)}}
+@keyframes pEnter{to{opacity:0;transform:scale(1.9)}}
+@keyframes pOut{to{opacity:0;visibility:hidden}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero .logo,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:rise 1s cubic-bezier(.2,.8,.2,1) var(--h) both}
+.hero .tagline{animation-delay:calc(var(--h) + .15s)}
+.hero .orn{animation-delay:calc(var(--h) + .25s)}
+.hero .where{animation-delay:calc(var(--h) + .35s)}
+.hero .langs{animation-delay:calc(var(--h) + .45s)}
+.menu{animation:settle 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--h) - .4s) both}
+@keyframes settle{from{opacity:.4;transform:scale(1.03)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro,.prog,.fall{display:none}.menu,.hero .logo,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:none}.hero>*{translate:none}.logo{scale:none}}
+`,
+  };
+}
+
+/** Die vier Säulen des Palace-Logos als Ausschnitte (links/rechts in Prozent der Logobreite) und ihr Einsatz. */
+const PALACE_COLUMNS = [
+  ['8.83%', '80.13%', '.45s'],
+  ['30.24%', '58.5%', '.57s'],
+  ['55.19%', '33.55%', '.69s'],
+  ['76.16%', '12.8%', '.81s'],
+] as const;
 
 const styles = (t: Palette) => `
 *,*::before,*::after{box-sizing:border-box}
@@ -1706,7 +1854,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const inHours = (c: MenuCategory) => (c.hours ? ` data-hrs="${esc(c.hours)}"` : '');
   const isClosed = (c: MenuCategory) => !openAt(c.hours);
   const hrsLabel = (c: MenuCategory) => (c.hours ? `<small class="hrs">${esc(HOURS_LABEL[lang])} ${esc(c.hours.replace('-', '–'))}</small>` : '');
-  const veganOnly = (c: MenuCategory) => menu.theme === 'kebap' && !!site && c.items.length > 0 && c.items.every((x) => x.diet === 'vegan');
+  const veganOnly = (c: MenuCategory) => (menu.theme === 'kebap' || menu.theme === 'palace') && !!site && c.items.length > 0 && c.items.every((x) => x.diet === 'vegan');
   const body = cats
     .map(
       ({ c, orig }, i) => `${
@@ -1824,6 +1972,9 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const grand = menu.theme === 'orient';
   const flame = menu.theme === 'kebap';
   const smith = menu.theme === 'schmiede';
+  const palace = menu.theme === 'palace';
+  // Auftauchen beim Scrollen, Kopf bleibt zurück, Fortschrittslinie: dasselbe Skript für „schmiede" und „palace".
+  const reveal = smith || palace;
   const sealRing = `${d.name} · ${/\d{5}\s+(.+)$/.exec(d.address ?? '')?.[1] ?? ''} · `.toUpperCase();
   // Funken vom Amboss: feste Bahnen, damit jede Auslieferung gleich aussieht.
   const burst = Array.from({ length: 18 }, (_, k) => {
@@ -1852,13 +2003,14 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
 <meta name="referrer" content="no-referrer" />
 <title>${esc(d.name)}${d.tagline ? ` · ${esc(d.tagline)}` : ''}</title>
 <style>:root{--accent:${t.accent};--on:${t.onAccent};--panel:${t.panel};--ink:${t.ink};--dim:${t.dim};--accent2:${t.accent2}}${styles(t)}${ORDER_STYLES}${wizard ? wizStyles(t) : ''}</style>
-${smith ? `<script>if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rv')</script>` : ''}
-${grand || flame || smith ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
+${reveal ? `<script>if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rv')</script>` : ''}
+${grand || flame || smith || palace ? `<script>try{var k='intro:${esc(menu.slug)}';if(sessionStorage.getItem(k)){document.documentElement.classList.add('seen');sessionStorage.removeItem(k)}}catch(e){}</script>` : ''}
 </head><body${ordering ? ' class="ordering"' : ''}>
 ${grand ? `<div class="intro" aria-hidden="true"><div class="door l"><i></i><b></b></div><div class="door r"><i></i><b></b></div><div class="medal"><span class="mstar"></span><span class="mname">${esc(d.name)}</span><span class="mline"></span>${d.tagline ? `<span class="mtag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${flame ? `<div class="intro" aria-hidden="true"><div class="embers">${'<i></i>'.repeat(10)}</div><div class="kin">${logo ? `<span class="kmark"><img class="klogo" src="${esc(logo)}" alt="" /></span>` : `<span class="kname">${esc(d.name)}</span>`}<span class="kbar"></span>${d.tagline ? `<span class="ktag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
 ${smith ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-hidden="true"><div class="glow"></div><div class="burst">${burst}</div><div class="sin">${smithSeal('i', sealRing)}${logo ? `<img class="sname wm" src="${esc(logo)}" alt="" />` : `<span class="sname">${esc(d.name)}</span>`}<span class="sline"></span>${d.tagline ? `<span class="stag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
-${grand || flame || smith ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
+${palace ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-hidden="true"><div class="pin">${logo ? `<span class="pl"><img class="p-base" src="${esc(logo)}" alt="" />${PALACE_COLUMNS.map(([l, r, dl]) => `<img class="p-col" style="--l:${l};--r:${r};--dl:${dl}" src="${esc(logo)}" alt="" />`).join('')}<img class="p-ped" src="${esc(logo)}" alt="" /><img class="p-name" src="${esc(logo)}" alt="" /><img class="p-food" src="${esc(logo)}" alt="" /></span>` : ''}<span class="pbar"></span>${d.tagline ? `<span class="ptag">${esc(d.tagline)}</span>` : ''}</div></div>` : ''}
+${grand || flame || smith || palace ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
@@ -1887,7 +2039,7 @@ ${wizard}
 ${cats.length > 1 ? `<script>${NAV_SCRIPT}</script>` : ''}
 ${cats.some(({ orig }) => orig.hours) ? `<script>${HOURS_SCRIPT}</script>` : ''}
 ${fold ? `<script>${FOLD_SCRIPT}</script>` : ''}
-${smith ? `<script>${SMITH_SCRIPT}</script>` : ''}
+${reveal ? `<script>${SMITH_SCRIPT}</script>` : ''}
 ${filtersUi ? `<script>${FILTER_SCRIPT}</script>` : ''}
 </body></html>`;
 }

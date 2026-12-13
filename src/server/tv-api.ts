@@ -3,7 +3,7 @@ import { requireOwner } from './auth';
 import { config } from './config';
 import { db } from './db';
 import { h, sqlOr503, str, UUID } from './http';
-import { type MenuCategory, type MenuData, menuData } from './menus';
+import { type MenuCategory, type MenuData, menuData, menuText, parseMenuText } from './menus';
 import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
 import { type TvConfig, type TvVideo, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
 
@@ -140,7 +140,45 @@ export function mergeItems(menu: MenuData, input: unknown): MenuData | null {
     const items = (cats[i] as any)?.items;
     return Array.isArray(items) ? { ...c, items } : c;
   });
-  return menuData({ ...menu, categories });
+  const data = menuData({ ...menu, categories });
+  if (!data || !menu.translations) return data;
+  const translations: NonNullable<MenuData['translations']> = {};
+  for (const [lang, text] of Object.entries(menu.translations)) {
+    if (text) translations[lang as keyof typeof translations] = realign(menu.categories, data.categories, text);
+  }
+  return { ...data, translations };
+}
+
+/**
+ * Übersetzungen gehören zu den Gerichten über ihre Stelle in der Rubrik. Fügt der Inhaber ein Gericht ein
+ * oder löscht eines, rutschen sie sonst auf das falsche Gericht. Darum wird jede Übersetzung neu geordnet:
+ * gleicher Name wie vorher → die alte Übersetzung (bei geänderter Beschreibung die deutsche Beschreibung),
+ * neuer oder umbenannter Name → Deutsch, bis jemand übersetzt.
+ */
+function realign(before: MenuCategory[], after: MenuCategory[], text: string): string {
+  const tr = parseMenuText(text);
+  const cats = after.map((c, i) => {
+    const t = tr[i];
+    const old = before[i]?.items ?? [];
+    const pool = new Map<string, { name: string; desc?: string; oldDesc?: string }[]>();
+    old.forEach((it, j) => {
+      const ti = t?.items[j];
+      if (!ti) return;
+      const list = pool.get(it.name) ?? [];
+      list.push({ name: ti.name, desc: ti.desc, oldDesc: it.desc });
+      pool.set(it.name, list);
+    });
+    return {
+      title: t?.title || c.title,
+      note: t ? t.note : c.note,
+      items: c.items.map((it) => {
+        const hit = pool.get(it.name)?.shift();
+        if (!hit) return { name: it.name, desc: it.desc };
+        return { name: hit.name, desc: hit.oldDesc === it.desc ? hit.desc : it.desc };
+      }),
+    };
+  });
+  return menuText(cats);
 }
 
 /** Nur die Wiedergabelisten ändern; Namen und Drehung der Bildschirme bleiben beim Portal. */
