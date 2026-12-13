@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { ALLERGENS, buildOrder, hoursSpec, openAt, priceText, parseSteps, parseTags, tagsText, demoMenu, localize, menuData, menuText, newTableToken, parseMenuText, priceCents, renderMenu, type Menu } from './menus';
+import { ALLERGENS, buildOrder, hoursSpec, openAt, priceText, parseSteps, parseTags, tagsText, demoMenu, localize, menuData, menuText, newTableToken, parseMenuText, priceCents, publicMenu, renderMenu, type Menu } from './menus';
 
 /**
  * Tests der Kunden-Speisekarten (/m/<slug>). Der Inhalt kommt aus der
@@ -713,5 +713,27 @@ describe('Mittagsknopf und Logos', () => {
     const html = renderMenu(m('00:00-23:59'), 'https://breisgaudigital.de');
     assert.ok(html.includes('<svg class="ico" viewBox="0 0 24 24"'));
     assert.ok(html.includes('<i class="gwrap"><svg class="ico g"'));
+  });
+});
+
+describe('publicMenu', () => {
+  test('übernimmt Karte und Hinweis, lässt Assistent, Begrüßung und Links weg', () => {
+    const d = menuData({
+      name: 'Divan',
+      phone: '0761 1',
+      footnote: 'Allergene auf Nachfrage',
+      reviewUrl: 'https://g.page/r/x',
+      steps: 'main:1',
+      welcome: { de: 'Hallo\nWillkommen' },
+      allergenFilter: false,
+      categories: [{ title: 'Grill', hours: '11:30-16:00', items: [{ num: '37', name: 'Adana', price: '16,90', diet: 'vegan', allergens: ['gluten'] }] }],
+    })!;
+    const p = publicMenu(d) as unknown as Record<string, unknown>;
+    assert.equal(p['name'], 'Divan');
+    assert.equal(p['footnote'], 'Allergene auf Nachfrage');
+    assert.equal(p['allergenFilter'], false);
+    for (const k of ['reviewUrl', 'steps', 'welcome', 'translations', 'instagramUrl']) assert.equal(k in p, false, k);
+    assert.deepEqual(publicMenu(d).categories[0]!.items[0], { num: '37', name: 'Adana', price: '16,90', desc: undefined, img: undefined, diet: 'vegan', allergens: ['gluten'] });
+    assert.equal(publicMenu(d).categories[0]!.hours, '11:30-16:00');
   });
 });
