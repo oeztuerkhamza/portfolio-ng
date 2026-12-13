@@ -102,6 +102,12 @@ def photos(*picks):
         out += f'<img src="{circle(it["img"])}">'
     return f'<div class="photos">{out}</div>'
 
+def pizzafotos():
+    # alle Pizzen mit Foto, beschriftet, füllen den Platz unter der Liste
+    its = [i for i in T['Pizza']['items'] if i.get('img')]
+    body = ''.join(f'<figure><img src="{circle(i["img"])}"><figcaption>{e(i["name"])}</figcaption></figure>' for i in its)
+    return f'<div class="pgrid">{body}</div>'
+
 def sauces():
     its = T['Saucen']['items'] + T['Vegane Saucen']['items']
     body = ''.join(f'<figure><img src="{url(os.path.join(PHOTO["fk"], i["img"].split("/", 1)[1]))}"><figcaption>{e(i["name"])}</figcaption></figure>' for i in its)
@@ -150,7 +156,7 @@ pcol = lambda its: '<ul>' + ''.join(row(i, pizza) for i in its) + '</ul>'
 page2 = ''.join([
     col(f'<section class="pizza">{head("Pizza")}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
         f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>'
-        + photos(*[('Pizza', n) for n in ('Margherita', 'Diavolo', 'Sucuk', 'Spinat')]), 'pz'),
+        + pizzafotos(), 'pz'),
     col(section('Vegetarische Wraps', label='Vegi Wraps') + photos(('Vegetarische Wraps', 'Falloumi'), ('Vegetarische Teller', 'Falafel Teller')) +
         section('Vegetarische Teller', label='Vegi Teller') + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate')
         + photos(('Palace Bowl', 'Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß'), ('Vegetarische Teller', 'Veggie Teller')), 'light'),
