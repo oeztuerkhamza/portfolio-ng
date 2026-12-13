@@ -22,8 +22,8 @@ const menu: MenuData = {
 
 const raw = {
   pages: [
-    { id: 'pizza', title: 'Pizza', look: 'dark', cols: [[0]] },
-    { id: 'vegan', title: 'Vegan', look: 'green', cols: [[1, 1, 7, -1, 'x']], photos: ['https://x.de/a.jpg', 'http://x.de/b.jpg'] },
+    { id: 'pizza', title: 'Pizza', look: 'dark', cols: [[0]], legend: true },
+    { id: 'vegan', title: 'Vegan', look: 'green', cols: [[1, 1, 7, -1, 'x']], photos: ['https://x.de/a.jpg', 'http://x.de/b.jpg'], legend: 'ja' },
     { id: 'pizza', title: 'doppelt' },
     { id: 'Böse Id!', cols: [[0]] },
   ],
@@ -41,6 +41,11 @@ describe('tvConfig', () => {
     assert.deepEqual(cfg.pages[1]!.cols, [[1]]);
     assert.equal(cfg.pages[1]!.look, 'green');
     assert.deepEqual(cfg.pages[1]!.photos, ['https://x.de/a.jpg']);
+  });
+
+  test('Legende nur, wo legend genau true ist', () => {
+    assert.equal(cfg.pages[0]!.legend, true);
+    assert.equal('legend' in cfg.pages[1]!, false);
   });
 
   test('Bildschirme: Drehung nur 0/90/180/270, Name als Ersatz, Sekunden begrenzt', () => {
@@ -149,7 +154,7 @@ describe('renderTvScreen', () => {
         { title: 'Smash Burger', items: [] },
       ],
     };
-    const c = tvConfig({ pages: [{ id: 'pizza', cols: [[0]] }, { id: 'burger', cols: [[1]] }], screens: [{ rotate: 90, items: [{ page: 'burger' }, { page: 'pizza', seconds: 30 }] }] }, { categories: 2 });
+    const c = tvConfig({ pages: [{ id: 'pizza', cols: [[0]], legend: true }, { id: 'burger', cols: [[1]] }], screens: [{ rotate: 90, items: [{ page: 'burger' }, { page: 'pizza', seconds: 30 }] }] }, { categories: 2 });
     const out = renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 's', cfg: c, menu, videos: [] });
     assert.equal((out.match(/<section /g) ?? []).length, 1, 'Seite ohne Gerichte fällt aus');
     assert.ok(out.includes('data-s="30"'));
@@ -160,6 +165,14 @@ describe('renderTvScreen', () => {
     assert.ok(out.includes('<span class="vm">vegan möglich</span>') && !out.includes('Auch vegan möglich'));
     assert.ok(out.includes('Ø 31 cm <span class="pill">Extra Käse +1,50 €</span>'));
     assert.ok(out.includes('<p><b>Allergene</b> A Weizen</p><p>Fotos sind Beispiele</p>'));
+  });
+
+  test('Legende nur auf Seiten mit legend', () => {
+    const menu: MenuData = { name: 'Palace', footnote: 'Allergene: A Weizen', categories: [{ title: 'Pide', items: [{ name: 'Käse', price: '9,00' }] }] };
+    const render = (legend: boolean) =>
+      renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 's', cfg: tvConfig({ pages: [{ id: 'pide', cols: [[0]], legend }], screens: [{ items: [{ page: 'pide' }] }] }, { categories: 1 }), menu, videos: [] });
+    assert.ok(render(true).includes('<div class="legend">'));
+    assert.ok(!render(false).includes('<div class="legend">'));
   });
 
   test('leerer Bildschirm sagt, dass nichts eingestellt ist', () => {
