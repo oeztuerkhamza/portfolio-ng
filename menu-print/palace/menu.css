@@ -1,10 +1,10 @@
-/* A4 quer, genau 297 × 210 mm ohne Beschnitt (Bürodrucker); weißes Papier, damit der unbedruckbare Rand des Druckers nicht auffällt. Texte mindestens 5 mm vom Rand (Bürodrucker lassen etwa 4 mm frei). --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
+/* A4 quer, genau 297 × 210 mm ohne Beschnitt (Bürodrucker); Texte mindestens 5 mm vom Rand (Bürodrucker lassen etwa 4 mm frei). --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
    Aufbau und Farben wie die Freiburger-Karte (menu-print/build.py dort). */
 @page{size:297mm 210mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
-body{font-family:"Segoe UI",Arial,sans-serif;color:#1c1a18}
-.sheet{--s:1;width:297mm;height:209.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:#fff}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#303338}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#fff}
+.sheet{--s:1;width:297mm;height:209.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:radial-gradient(220mm 160mm at 25% 0,#474b50,#383c40 55%,#2b2e32)}
 .sheet:last-of-type{break-after:auto}
 .cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 2mm}
 .col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:5mm 3mm 2mm;overflow:hidden}
@@ -13,15 +13,15 @@ body{font-family:"Segoe UI",Arial,sans-serif;color:#1c1a18}
 .head{display:flex;align-items:center;gap:1.5mm}
 h2{display:inline-block;font-size:calc(10.5pt * var(--s));font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#17110a;padding:.6mm 4mm 1.2mm 3mm;margin-left:-1mm;background-size:100% 100%;background-repeat:no-repeat;white-space:nowrap}
 .tag{height:7.5mm}
-.note{font-size:calc(6.2pt * var(--s));color:#5c5550;margin:.5mm 0;line-height:1.2}
+.note{font-size:calc(6.2pt * var(--s));color:#e2d4ce;margin:.5mm 0;line-height:1.2}
 ul{list-style:none}
-li{display:flex;justify-content:space-between;align-items:baseline;gap:1.5mm;padding:.25mm 0;border-bottom:.15mm solid rgba(0,0,0,.14)}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:1.5mm;padding:.25mm 0;border-bottom:.15mm solid rgba(255,255,255,.12)}
 .n{flex:1;min-width:0;font-size:calc(8.8pt * var(--s));font-weight:700;line-height:1.15}
-li b{font-size:calc(8.8pt * var(--s));font-weight:900;color:#c2410c;white-space:nowrap}
-small{display:block;font-size:calc(6.4pt * var(--s));font-weight:400;color:#5c5550;line-height:1.15}
-sup{font-size:.55em;font-weight:600;color:#b45309;margin-left:.5mm;vertical-align:.55em;line-height:0}
+li b{font-size:calc(8.8pt * var(--s));font-weight:900;color:#ffc63d;white-space:nowrap}
+small{display:block;font-size:calc(6.4pt * var(--s));font-weight:400;color:#d8ccc6;line-height:1.15}
+sup{font-size:.55em;font-weight:600;color:#ffd98a;margin-left:.5mm;vertical-align:.55em;line-height:0}
 .seal{width:1.15em;height:1.15em;margin-left:.8mm;vertical-align:-.2em}
-.vm{display:inline-block;font-style:normal;font-size:.62em;font-weight:800;text-transform:uppercase;white-space:nowrap;margin-left:.8mm;padding:0 1.2mm;border-radius:3mm;border:.2mm solid #2f9e44;color:#16702c;vertical-align:.15em}
+.vm{display:inline-block;font-style:normal;font-size:.62em;font-weight:800;text-transform:uppercase;white-space:nowrap;margin-left:.8mm;padding:0 1.2mm;border-radius:3mm;border:.2mm solid #4cd45c;color:#b5f5bc;vertical-align:.15em}
 .pill{display:inline-block;font-size:calc(5.8pt * var(--s));font-weight:800;color:#1b1111;background:#ffc21a;border-radius:4mm;padding:.2mm 2mm .4mm;margin:.8mm 1mm 0 0}
 .photos{display:flex;justify-content:space-evenly;gap:1.5mm}
 .photos img{width:calc(22mm * var(--s));height:calc(22mm * var(--s));min-width:0;border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
@@ -30,32 +30,30 @@ header{display:grid;grid-template-columns:auto 1fr auto;gap:1.5mm 3mm;align-item
 header .logo{width:29mm}
 header p{font-size:8.6pt;line-height:1.3;margin-bottom:1mm;white-space:nowrap}
 header .adr{grid-column:1/-1;font-size:9.5pt;font-weight:700;margin:0;text-align:center}
-header em{display:block;font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:.1em;font-size:.85em;color:#c2410c}
+header em{display:block;font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:.1em;font-size:.85em;color:#ffc63d}
 header .tel{font-size:15pt;font-weight:900;margin:0}
 .qr{text-align:center;font-size:5pt}
 .qr img{width:17mm;height:17mm;display:block;border-radius:1mm}
 /* Burger-Menü */
 .menu{position:relative;text-align:center;margin-top:1mm}
-.menu:before{content:"";position:absolute;left:12%;right:12%;top:6%;bottom:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.18),transparent)}
-.menu img{position:relative;display:block;width:41mm;aspect-ratio:935/670;margin:0 auto;filter:drop-shadow(0 1.5mm 1.5mm rgba(0,0,0,.3))}
+.menu:before{content:"";position:absolute;left:12%;right:12%;top:6%;bottom:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.35),transparent)}
+.menu img{position:relative;display:block;width:41mm;aspect-ratio:935/670;margin:0 auto;filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.55))}
 .menu .pill{position:relative;margin:.6mm 0 0;line-height:1.25}
 ul.two{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm;row-gap:0!important}
 .sauces{display:grid;grid-template-columns:repeat(8,1fr);gap:1mm;margin-top:1mm}
 .sauces figure{text-align:center}
 .sauces img{width:8mm;height:8mm;border-radius:50%}
 .sauces figcaption{font-size:4.2pt;font-weight:800;text-transform:uppercase;line-height:1.1}
-footer{flex:none;margin:0 5mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:#f4f1ec;font-size:5.4pt;line-height:1.4;color:#4a4440}
-footer b{color:#1c1a18;text-transform:uppercase}
-footer em{font-style:normal;font-weight:900;color:#c2410c}
+footer{flex:none;margin:0 5mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:rgba(0,0,0,.4);font-size:5.4pt;line-height:1.4;color:#e2d4ce}
+footer b{color:#fff;text-transform:uppercase}
+footer em{font-style:normal;font-weight:900;color:#ffc63d}
 /* Pizza */
 .p2 .pz{flex:1.25}
 .pz section{display:flex;flex-direction:column}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;align-items:start}
-/* Vegetarisch hell, vegan grün – als Kästen mit Abstand zum Papierrand */
-.light{background:#f2f9ee;color:#10261a}
+/* Vegetarisch hell, vegan grün – wie die Freiburger-Karte */
+.light{background:#f6fbf3;color:#10261a}
 .green{background:#e3f2dd;color:#10261a}
-.p2 .light,.p2 .green{border-radius:3mm;margin:4mm 0 4mm 2mm}
-.p2 .green{margin-right:4mm}
 .light li,.green li{border-bottom-color:rgba(20,90,40,.18)}
 .light li b,.green li b{color:#d9480f}
 .light small,.green small,.light .note,.green .note{color:#2b6f3a}
@@ -64,9 +62,11 @@ footer em{font-style:normal;font-weight:900;color:#c2410c}
 .light .photos img,.green .photos img{outline-color:#2f9e44}
 .light .pill,.green .pill{background:#1f8a36;color:#fff}
 .gl{font-weight:900;text-transform:uppercase;letter-spacing:.05em}
-.p2 .cols{padding:0 0 0 2mm}
+/* helle Spalten laufen in den Beschnitt */
+.p2 .cols{padding:0}
 .p2 .col{padding-bottom:5mm}
-.p2 .light,.p2 .green{padding:2mm 2.5mm}
+.p2 .col:first-child{padding-left:5mm}
+.p2 .col:last-child{padding-right:5mm}
 .pgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.5mm 5mm;padding:0 4mm}
 .pgrid figure{width:calc(21mm * var(--s));text-align:center}
 .pgrid img{display:block;width:calc(21mm * var(--s));height:calc(21mm * var(--s));border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
