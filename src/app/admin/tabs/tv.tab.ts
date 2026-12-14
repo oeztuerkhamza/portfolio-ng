@@ -206,7 +206,7 @@ const parseCols = (s: string) =>
         </div>
 
         <h3 style="margin-top:1.5rem">Videolar</h3>
-        <p class="adm-muted small">MP4 veya WebM, en fazla 50 MB. TV videoyu bir kez indirir ve önbellekte tutar.</p>
+        <p class="adm-muted small">Video (MP4, WebM) veya fotoğraf (JPG, PNG, WebP), en fazla 50 MB. TV dosyayı bir kez indirir ve önbellekte tutar. Müşteri de /kunde'den yükleyebilir.</p>
         <ul class="adm-list">
           @for (v of d.videos; track v.id) {
             <li><a [href]="v.url" target="_blank" rel="noopener">{{ v.name }}</a> <button class="adm-link danger" (click)="deleteVideo(v.id)">Sil</button></li>
@@ -215,7 +215,7 @@ const parseCols = (s: string) =>
           }
         </ul>
         <div class="adm-upload">
-          <input type="file" accept="video/mp4,video/webm" (change)="upload($event)" [disabled]="busy()" />
+          <input type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" (change)="upload($event)" [disabled]="busy()" />
           @if (progress()) { <em>{{ progress() }}</em> }
         </div>
 

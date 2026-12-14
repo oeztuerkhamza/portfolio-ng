@@ -49,7 +49,11 @@ export interface TvPage {
   legend?: boolean;
 }
 
-/** Ein Eintrag der Wiedergabeliste: entweder eine Seite (für `seconds`) oder ein Video (bis zum Ende). */
+/**
+ * Ein Eintrag der Wiedergabeliste: eine Seite (für `seconds`) oder eine hochgeladene Datei (`video`):
+ * ein Foto steht `seconds` lang (sonst DEFAULT_SECONDS), ein Video läuft bis zum Ende oder, mit `seconds`,
+ * genau so lange (kürzere Videos laufen dafür in Schleife).
+ */
 export interface TvItem {
   page?: string;
   video?: string;
@@ -67,6 +71,11 @@ export interface TvConfig {
   logoUrl?: string;
   pages: TvPage[];
   screens: TvScreen[];
+}
+
+/** Hochgeladenes Foto statt Video? (gleiche Liste tv_videos, erkannt an der Endung) */
+export function isImage(url: string): boolean {
+  return /\.(jpe?g|png|webp)(\?|#|$)/i.test(url);
 }
 
 export interface TvVideo {
@@ -152,7 +161,8 @@ export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: Re
       const n = Math.round(Number(o['seconds']));
       out.push({ page, seconds: Number.isFinite(n) && n > 0 ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : DEFAULT_SECONDS });
     } else if (video && UUID.test(video) && (!videos || videos.has(video))) {
-      out.push({ video });
+      const n = Math.round(Number(o['seconds']));
+      out.push(Number.isFinite(n) && n > 0 ? { video, seconds: Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) } : { video });
     }
   }
   return out;
@@ -357,7 +367,7 @@ body{color:#fff;font-family:TVSans,Roboto,"Segoe UI",Arial,sans-serif;-webkit-fo
 .slide{opacity:0;visibility:hidden}
 .ready .slide{transition:opacity .8s ease,visibility 0s linear .8s}
 .slide.on{opacity:1;visibility:visible;transition:opacity .8s ease}
-.slide video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
+.slide video,.slide img.full{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000}
 .dark .bg{background:radial-gradient(900px 700px at 18% 8%,rgba(255,176,64,.13),transparent 70%),radial-gradient(1200px 900px at 85% 100%,rgba(255,140,30,.07),transparent 70%),${NOISE} 0 0/600px 600px,linear-gradient(160deg,#17171a,#0e0e10 45%,#08080a)}
 .dark .bg:after{content:"";position:absolute;left:26px;top:var(--ft,26px);right:26px;bottom:26px;border:3px solid rgba(255,149,0,.85);border-radius:8px;box-shadow:inset 0 0 0 8px rgba(255,149,0,.06)}
 .glow{position:absolute;right:-420px;top:60px;width:1300px;height:1300px;background:radial-gradient(closest-side,rgba(255,165,0,.09),transparent);animation:glow 6s ease-in-out infinite alternate}
@@ -565,8 +575,9 @@ function next(){clearTimeout(timer);if(!slides.length)return;
 for(var t=0;t<slides.length;t++){cur=(cur+1)%slides.length;if(ready[cur])break}
 if(!ready[cur])return;
 var s=slides[cur],v=vids[cur];show(cur);
-if(v){v.loop=slides.length===1;v.muted=true;try{v.currentTime=0}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){timer=setTimeout(next,5000)});
-v.onended=function(){if(slides.length>1)next()};v.onerror=function(){timer=setTimeout(next,2000)}}
+if(v){var lim=+s.getAttribute('data-s')||0;v.loop=slides.length===1||!!lim;v.muted=true;try{v.currentTime=0}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){timer=setTimeout(next,5000)});
+if(lim&&slides.length>1)timer=setTimeout(next,lim*1000);
+v.onended=function(){if(!lim&&slides.length>1)next()};v.onerror=function(){timer=setTimeout(next,2000)}}
 else if(slides.length>1)timer=setTimeout(next,(+s.getAttribute('data-s')||20)*1000)}
 // Seiten laufen, sobald die Schrift geladen und alles angeordnet ist; ein Video kommt erst dran, wenn es geladen ist
 vids.forEach(function(v,j){if(v)loadVideo(v).then(function(){ready[j]=true;if(started&&!showing)next()})});
@@ -606,7 +617,9 @@ export function renderTvScreen(r: TvRender): string {
       }
       const v = it.video ? videos.get(it.video) : undefined;
       const url = v && httpsUrl(v.url);
-      return url ? `<section class="slide video" data-i="${i}"><video muted playsinline preload="auto" data-src="${esc(url)}"></video></section>` : '';
+      if (!url) return '';
+      if (isImage(url)) return `<section class="slide media" data-i="${i}" data-s="${it.seconds ?? DEFAULT_SECONDS}"><img class="full" src="${esc(url)}" alt=""></section>`;
+      return `<section class="slide video" data-i="${i}"${it.seconds ? ` data-s="${it.seconds}"` : ''}><video muted playsinline preload="auto" data-src="${esc(url)}"></video></section>`;
     })
     .filter(Boolean)
     .join('\n');

@@ -80,6 +80,37 @@ describe('playlist', () => {
   test('Video nur als UUID', () => {
     assert.deepEqual(playlist([{ video: '../x' }, { video: VID }], new Set()), [{ video: VID }]);
   });
+  test('Video/Foto mit Sekunden, begrenzt; ohne Sekunden bis zum Ende', () => {
+    assert.deepEqual(playlist([{ video: VID, seconds: 1 }, { video: VID, seconds: 9999 }, { video: VID, seconds: 'x' }], new Set()), [
+      { video: VID, seconds: MIN_SECONDS },
+      { video: VID, seconds: MAX_SECONDS },
+      { video: VID },
+    ]);
+  });
+});
+
+describe('Fotos und Videos mit Zeit auf dem Bildschirm', () => {
+  const PIC = '1f8fad5b-d9cb-469f-a165-70867728950e';
+  const cfg = tvConfig({ screens: [{ items: [{ video: PIC }, { video: VID, seconds: 12 }, { video: PIC, seconds: 7 }] }] }, { videos: new Set([VID, PIC]) });
+  const html = renderTvScreen({
+    slug: 'palace',
+    name: 'Palace',
+    n: 1,
+    stamp: 's',
+    cfg,
+    menu: null,
+    videos: [
+      { id: VID, name: 'v', url: 'https://s.supabase.co/v.mp4' },
+      { id: PIC, name: 'p', url: 'https://s.supabase.co/2026/x.jpg' },
+    ],
+  });
+  test('Foto als Bild mit Standard- oder eigener Dauer', () => {
+    assert.ok(html.includes(`<section class="slide media" data-i="0" data-s="${DEFAULT_SECONDS}"><img class="full" src="https://s.supabase.co/2026/x.jpg"`));
+    assert.ok(html.includes('<section class="slide media" data-i="2" data-s="7">'));
+  });
+  test('Video mit Sekunden trägt data-s', () => {
+    assert.ok(html.includes('<section class="slide video" data-i="1" data-s="12"><video'));
+  });
 });
 
 describe('screenStamp', () => {

@@ -152,11 +152,18 @@ async function createBucket(bucket: string): Promise<boolean> {
  * nur Bilder bis 5 MB annimmt.
  */
 export const VIDEO_BUCKET = 'tv';
-export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' };
+/** Videos und, seit dem Kundenbereich, auch Fotos/Plakate für die Tafeln (gleicher Weg, gleiche Liste). */
+export const VIDEO_TYPES: Record<string, string> = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
 /** Obergrenze von Supabase im Gratis-Tarif je Datei. */
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 /** So sieht ein Pfad aus, den `signVideoUpload` vergeben hat. */
-export const VIDEO_PATH = /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm)$/;
+export const VIDEO_PATH = /^\d{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|webm|jpg|png|webp)$/;
 
 export type VideoSign = { ok: true; path: string; uploadUrl: string; url: string } | UploadFail;
 
