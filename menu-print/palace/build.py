@@ -179,7 +179,7 @@ document.querySelectorAll('.sheet').forEach(sh=>{
   const cols=[...sh.querySelectorAll('.col')];
   const need=c=>[...c.children].reduce((a,x)=>a+x.offsetHeight,0);
   const room=c=>c.clientHeight-parseFloat(getComputedStyle(c).paddingTop)-parseFloat(getComputedStyle(c).paddingBottom);
-  const fits=c=>need(c)<=room(c)-4&&c.scrollWidth<=c.clientWidth+1;
+  const fits=c=>need(c)<=room(c)-20&&c.scrollWidth<=c.clientWidth+1;
   const ok=()=>cols.every(fits);
   const fit=()=>{let s=1.5;for(;s>0.5;s-=0.01){sh.style.setProperty('--s',s.toFixed(2));if(ok())break;}return s;};
   // Schrift soll groß bleiben: reicht der Platz nicht, fällt in der engsten Spalte die unterste Fotoreihe weg

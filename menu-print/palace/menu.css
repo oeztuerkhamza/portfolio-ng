@@ -43,7 +43,7 @@ ul.two{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm;row-gap:0!impor
 .sauces{display:grid;grid-template-columns:repeat(8,1fr);gap:1mm;margin-top:1mm}
 .sauces figure{text-align:center}
 .sauces img{width:8mm;height:8mm;border-radius:50%}
-.sauces figcaption{font-size:4.2pt;font-weight:800;text-transform:uppercase;line-height:1.1}
+.sauces figcaption{font-size:5.6pt;font-weight:800;line-height:1.1;margin-top:.4mm;hyphens:none}
 footer{flex:none;margin:0 5mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:rgba(0,0,0,.4);font-size:5.4pt;line-height:1.4;color:#e2d4ce}
 footer b{color:#fff;text-transform:uppercase}
 footer em{font-style:normal;font-weight:900;color:#ffc63d}
