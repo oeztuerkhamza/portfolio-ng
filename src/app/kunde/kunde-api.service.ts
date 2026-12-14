@@ -44,7 +44,8 @@ export interface Site {
   categories: Category[];
   pages: { id: string; title: string; look: 'dark' | 'green' }[];
   screens: { n: number; name: string; rotate: number; items: PlayItem[] }[];
-  videos: { id: string; name: string; url: string }[];
+  /** Hochgeladene Videos und Fotos (`image`). */
+  videos: { id: string; name: string; url: string; image?: boolean }[];
 }
 
 export interface Me {

@@ -48,9 +48,20 @@ const WORDS = {
     video: 'Video',
     seconds: 'Sekunden',
     addPage: '+ Seite',
-    addVideo: '+ Video',
     playlistEmpty: 'Nichts eingestellt — der Bildschirm bleibt schwarz.',
-    playlistHint: 'Seiten wechseln nach der eingestellten Zeit; ein Video läuft bis zum Ende.',
+    playlistHint: 'Seiten und Fotos wechseln nach der eingestellten Zeit; ein Video läuft bis zum Ende, außer Sie geben Sekunden an.',
+    media: 'Eigene Videos und Fotos',
+    mediaHint: 'Video (MP4, WebM) oder Foto (JPG, PNG, WebP), höchstens 50 MB. Danach unten bei einem Bildschirm mit „+ Video/Foto" einplanen.',
+    mediaEmpty: 'Noch nichts hochgeladen.',
+    upload: 'Datei hochladen',
+    uploading: 'Wird hochgeladen …',
+    uploaded: 'Hochgeladen. Jetzt bei einem Bildschirm einplanen und speichern.',
+    confirmDelete: 'Diese Datei löschen? Sie verschwindet auch von den Bildschirmen.',
+    photo: 'Foto',
+    addMedia: '+ Video/Foto',
+    toEnd: 'bis Ende',
+    tooLarge: 'Die Datei ist größer als 50 MB.',
+    badType: 'Dieses Format geht nicht. Bitte MP4, WebM, JPG, PNG oder WebP.',
     noMenu: 'Für diese Anlage ist noch keine Speisekarte hinterlegt.',
     noOwner: 'Dieses Konto ist für keinen Bildschirm freigeschaltet.',
     badLogin: 'E-Mail oder Passwort stimmt nicht.',
@@ -99,9 +110,20 @@ const WORDS = {
     video: 'Video',
     seconds: 'Saniye',
     addPage: '+ Sayfa',
-    addVideo: '+ Video',
     playlistEmpty: 'Hiçbir şey seçili değil — ekran siyah kalır.',
-    playlistHint: 'Sayfalar ayarlanan sürede değişir; video sonuna kadar oynar.',
+    playlistHint: 'Sayfalar ve fotoğraflar ayarlanan sürede değişir; video, saniye girilmezse sonuna kadar oynar.',
+    media: 'Kendi video ve fotoğraflarınız',
+    mediaHint: 'Video (MP4, WebM) veya fotoğraf (JPG, PNG, WebP), en fazla 50 MB. Sonra aşağıda bir ekranda „+ Video/Foto" ile ekleyin.',
+    mediaEmpty: 'Henüz bir şey yüklenmedi.',
+    upload: 'Dosya yükle',
+    uploading: 'Yükleniyor …',
+    uploaded: 'Yüklendi. Şimdi bir ekrana ekleyip kaydedin.',
+    confirmDelete: 'Bu dosya silinsin mi? Ekranlardan da kalkar.',
+    photo: 'Fotoğraf',
+    addMedia: '+ Video/Foto',
+    toEnd: 'sonuna kadar',
+    tooLarge: 'Dosya 50 MB\'tan büyük.',
+    badType: 'Bu format desteklenmiyor. Lütfen MP4, WebM, JPG, PNG veya WebP.',
     noMenu: 'Bu sistem için henüz menü tanımlı değil.',
     noOwner: 'Bu hesap hiçbir ekran için yetkili değil.',
     badLogin: 'E-posta veya şifre hatalı.',
@@ -118,8 +140,8 @@ const LANG_KEY = 'bd-kunde-lang';
 
 /**
  * Kundenbereich unter /kunde: Inhaber ändern Preise, Namen und Gerichte ihrer
- * TV-Speisekarte und wählen je Bildschirm Seiten und Videos. Rubriken, Seiten-
- * aufbau, Drehung und Video-Uploads bleiben im Portal (/admin → TV).
+ * TV-Speisekarte, laden eigene Videos und Fotos hoch und wählen je Bildschirm, was
+ * wie lange läuft. Rubriken, Seitenaufbau und Drehung bleiben im Portal (/admin → TV).
  */
 @Component({
   selector: 'app-kunde',
@@ -153,6 +175,9 @@ const LANG_KEY = 'bd-kunde-lang';
       .knd-play { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
       .knd-play select { flex: 1 1 12rem; }
       .knd-play input { width: 5.5rem; }
+      .knd-media { display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid #eee; }
+      .knd-media .th { flex: 0 0 4.5rem; height: 3rem; border-radius: 6px; background: #222 center/cover no-repeat; color: #fff; display: grid; place-items: center; font-size: 1.1rem; }
+      .knd-media span { flex: 1; overflow-wrap: anywhere; }
       .knd-seg { display: flex; gap: 0.3rem; margin: 0.5rem 0 1rem; }
       .knd-seg button { flex: 1; border: 1px solid #ddd; background: #fff; border-radius: 10px; padding: 0.6rem; font: inherit; font-weight: 600; cursor: pointer; }
       .knd-seg button.on { background: #222; color: #fff; border-color: #222; }
@@ -253,6 +278,23 @@ const LANG_KEY = 'bd-kunde-lang';
                 </details>
               }
             } @else {
+              <section class="knd-screen">
+                <header><strong>{{ t('media') }}</strong></header>
+                <p class="adm-muted small">{{ t('mediaHint') }}</p>
+                @for (v of site()!.videos; track v.id) {
+                  <div class="knd-media">
+                    <div class="th" [style.background-image]="v.image ? 'url(' + v.url + ')' : null">{{ v.image ? '' : '▶' }}</div>
+                    <span>{{ v.name }} <small class="adm-muted">· {{ v.image ? t('photo') : t('video') }}</small></span>
+                    <button type="button" class="knd-icon danger" (click)="deleteMedia(v.id)" [disabled]="busy()">{{ t('remove') }}</button>
+                  </div>
+                } @empty {
+                  <p class="adm-muted">{{ t('mediaEmpty') }}</p>
+                }
+                <label class="btn btn-secondary btn-small" style="justify-self:start;cursor:pointer">
+                  {{ uploading() ? t('uploading') : t('upload') }}
+                  <input type="file" hidden accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" (change)="upload($event)" [disabled]="busy()" />
+                </label>
+              </section>
               <p class="adm-muted small">{{ t('playlistHint') }}</p>
               @for (s of screens(); track s.n; let si = $index) {
                 <section class="knd-screen">
@@ -267,13 +309,16 @@ const LANG_KEY = 'bd-kunde-lang';
                           @for (pg of site()!.pages; track pg.id) { <option [value]="'p:' + pg.id" [selected]="key(p) === 'p:' + pg.id">{{ pg.title }}</option> }
                         </optgroup>
                         @if (site()!.videos.length) {
-                          <optgroup [label]="t('video')">
-                            @for (v of site()!.videos; track v.id) { <option [value]="'v:' + v.id" [selected]="key(p) === 'v:' + v.id">▶ {{ v.name }}</option> }
+                          <optgroup [label]="t('video') + ' / ' + t('photo')">
+                            @for (v of site()!.videos; track v.id) { <option [value]="'v:' + v.id" [selected]="key(p) === 'v:' + v.id">{{ v.image ? '🖼' : '▶' }} {{ v.name }}</option> }
                           </optgroup>
                         }
                       </select>
-                      @if (p.page) {
+                      @if (p.page || isPhoto(p)) {
                         <input type="number" min="5" max="600" [value]="p.seconds ?? 20" (input)="setSeconds(si, pi, val($event))" [attr.aria-label]="t('seconds')" />
+                        <span class="adm-muted small">s</span>
+                      } @else {
+                        <input type="number" min="5" max="600" [value]="p.seconds ?? ''" [placeholder]="t('toEnd')" (input)="setSeconds(si, pi, val($event), true)" [attr.aria-label]="t('seconds')" />
                         <span class="adm-muted small">s</span>
                       }
                       <button type="button" class="knd-icon" [disabled]="pi === 0" (click)="movePlay(si, pi, -1)" [attr.aria-label]="t('up')">↑</button>
@@ -284,7 +329,7 @@ const LANG_KEY = 'bd-kunde-lang';
                   }
                   <div class="knd-play">
                     @if (site()!.pages.length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'page')">{{ t('addPage') }}</button> }
-                    @if (site()!.videos.length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'video')">{{ t('addVideo') }}</button> }
+                    @if (site()!.videos.length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'video')">{{ t('addMedia') }}</button> }
                   </div>
                 </section>
               }
@@ -319,6 +364,7 @@ export class KundeComponent implements OnInit {
   readonly message = signal('');
   readonly isError = signal(false);
   readonly conflict = signal(false);
+  readonly uploading = signal(false);
 
   readonly me = signal<Me | null>(null);
   readonly site = signal<Site | null>(null);
@@ -396,6 +442,8 @@ export class KundeComponent implements OnInit {
       'Invalid login credentials': 'badLogin',
       invalid_menu: 'invalid',
       invalid_screens: 'invalid',
+      too_large: 'tooLarge',
+      unsupported_type: 'badType',
     };
     this.note(this.t(map[code] ?? (status === 401 ? 'expired' : 'error')), true);
   }
@@ -553,24 +601,91 @@ export class KundeComponent implements OnInit {
     this.note('');
   }
 
+  /** Eintrag zeigt ein hochgeladenes Foto (braucht immer Sekunden). */
+  isPhoto(p: PlayItem) {
+    return !!p.video && !!this.site()?.videos.find((v) => v.id === p.video)?.image;
+  }
+
+  private mediaItem(id: string, seconds?: number): PlayItem {
+    const image = this.site()?.videos.find((v) => v.id === id)?.image;
+    return image ? { video: id, seconds: seconds ?? 10 } : { video: id };
+  }
+
   setPlay(si: number, pi: number, value: string) {
     this.editScreens((s) => {
       const old = s[si]!.items[pi]!;
-      s[si]!.items[pi] = value.startsWith('v:') ? { video: value.slice(2) } : { page: value.slice(2), seconds: old.seconds ?? 20 };
+      s[si]!.items[pi] = value.startsWith('v:') ? this.mediaItem(value.slice(2), old.seconds) : { page: value.slice(2), seconds: old.seconds ?? 20 };
     });
   }
 
-  setSeconds(si: number, pi: number, value: string) {
+  /** Bei Videos heißt ein leeres Feld „bis zum Ende". */
+  setSeconds(si: number, pi: number, value: string, optional = false) {
+    if (optional && !value.trim()) return this.editScreens((s) => delete s[si]!.items[pi]!.seconds);
     const n = Math.round(Number(value));
-    if (!Number.isFinite(n)) return;
+    if (!Number.isFinite(n) || n <= 0) return;
     this.editScreens((s) => (s[si]!.items[pi]!.seconds = Math.min(600, Math.max(5, n))));
   }
 
   addPlay(si: number, kind: 'page' | 'video') {
     const site = this.site()!;
-    this.editScreens((s) =>
-      s[si]!.items.push(kind === 'video' ? { video: site.videos[0]!.id } : { page: site.pages[0]!.id, seconds: 20 }),
-    );
+    this.editScreens((s) => s[si]!.items.push(kind === 'video' ? this.mediaItem(site.videos[0]!.id) : { page: site.pages[0]!.id, seconds: 20 }));
+  }
+
+  // ── Eigene Videos und Fotos ───────────────────────────────
+
+  /** Direkt zu Supabase: der Server gibt eine signierte Adresse, dann Eintrag mit Prüfung. Ungespeichertes bleibt. */
+  async upload(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    const site = this.site();
+    if (!file || !site) return;
+    const slug = encodeURIComponent(site.slug);
+    this.busy.set(true);
+    this.uploading.set(true);
+    this.note('');
+    try {
+      if (file.size > 50 * 1024 * 1024) throw new ApiError(400, 'too_large');
+      const s = await this.api.req<{ path: string; uploadUrl: string }>('POST', `/${slug}/videos/sign`, { type: file.type, bytes: file.size });
+      const res = await fetch(s.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type, 'x-upsert': 'false', apikey: this.api.config()?.supabaseAnonKey ?? '' },
+        body: file,
+      });
+      if (!res.ok) throw new Error(`upload ${res.status}`);
+      const row = await this.api.req<{ id: string; name: string; url: string }>('POST', `/${slug}/videos`, {
+        path: s.path,
+        name: file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 120) || 'Datei',
+        bytes: file.size,
+      });
+      const cur = this.site()!;
+      this.site.set({ ...cur, videos: [...cur.videos, { ...row, image: file.type.startsWith('image/') }] });
+      this.note(this.t('uploaded'));
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy.set(false);
+      this.uploading.set(false);
+      input.value = '';
+    }
+  }
+
+  async deleteMedia(id: string) {
+    const site = this.site();
+    const v = site?.videos.find((x) => x.id === id);
+    if (!site || !v || !confirm(`${this.t('confirmDelete')}\n${v.name}`)) return;
+    this.busy.set(true);
+    try {
+      await this.api.req('DELETE', `/${encodeURIComponent(site.slug)}/videos/${id}`);
+      const cur = this.site()!;
+      this.site.set({ ...cur, videos: cur.videos.filter((x) => x.id !== id) });
+      // Der Server streicht die Einträge selbst; hier nur die Arbeitskopie nachziehen.
+      this.screens.set(this.screens().map((s) => ({ ...s, items: s.items.filter((p) => p.video !== id) })));
+      this.note('');
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   removePlay(si: number, pi: number) {

@@ -5,7 +5,7 @@ import { db } from './db';
 import { h, sqlOr503, str, UUID } from './http';
 import { type MenuCategory, type MenuData, menuData, menuText, parseMenuText } from './menus';
 import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
-import { type TvConfig, type TvVideo, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
+import { type TvConfig, type TvVideo, isImage, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -124,7 +124,7 @@ function siteView(site: Site) {
     categories: (site.menu?.categories ?? []).map((c) => ({ title: c.title, note: c.note, items: c.items })),
     pages: site.cfg.pages.map((p) => ({ id: p.id, title: p.title, look: p.look })),
     screens: site.cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })),
-    videos: site.videos,
+    videos: site.videos.map((v) => ({ ...v, image: isImage(v.url) })),
   };
 }
 
@@ -269,6 +269,37 @@ kunde.put(
   }),
 );
 
+// Eigene Videos und Fotos des Inhabers (gleicher Weg wie im Portal, nur für die eigene Anlage)
+kunde.post(
+  '/:slug/videos/sign',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? signMedia(site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+kunde.post(
+  '/:slug/videos',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? addMedia(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+kunde.delete(
+  '/:slug/videos/:id',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? removeMedia(sql, site, String(req.params['id']), res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
 // ── Portal ──────────────────────────────────────────────────
 export const tvAdmin = express.Router();
 
@@ -407,41 +438,55 @@ tvAdmin.delete(
   }),
 );
 
-/** Schritt 1 des Video-Uploads: signierte Adresse holen; der Browser lädt direkt zu Supabase. */
+/** Schritt 1 des Uploads (Video oder Foto): signierte Adresse holen; der Browser lädt direkt zu Supabase. */
+async function signMedia(site: Site, body: any, res: Response) {
+  const r = await signVideoUpload(body?.type, body?.bytes);
+  if (!r.ok) {
+    console.error('[tv] Upload', site.slug, r.error, r.detail ?? '');
+    return res.status(r.error === 'storage_not_configured' ? 503 : r.error === 'upload_failed' ? 502 : 400).json({ error: r.error });
+  }
+  return res.json({ path: r.path, uploadUrl: r.uploadUrl });
+}
+
+/** Schritt 2: hochgeladene Datei eintragen — nur, wenn sie wirklich im Speicher liegt. */
+async function addMedia(sql: Sql, site: Site, body: any, res: Response) {
+  const path = String(body?.path ?? '');
+  const name = str(body?.name, 120) ?? 'Video';
+  if (!VIDEO_PATH.test(path)) return res.status(400).json({ error: 'invalid_path' });
+  if (!(await videoExists(path))) return res.status(400).json({ error: 'not_uploaded' });
+  const bytes = Number(body?.bytes);
+  const [row] = await sql`
+    insert into tv_videos (site_id, name, path, url, bytes)
+    values (${site.id}, ${name}, ${path}, ${publicUrl(VIDEO_BUCKET, path)}, ${Number.isFinite(bytes) ? Math.round(bytes) : null})
+    returning id, name, url`;
+  return res.status(201).json(row);
+}
+
+/** Datei löschen; Einträge in Wiedergabelisten fallen beim nächsten Laden von selbst weg (tvConfig). */
+async function removeMedia(sql: Sql, site: Site, id: string, res: Response) {
+  if (!UUID.test(id)) return res.status(400).json({ error: 'invalid_id' });
+  const [row] = await sql`delete from tv_videos where id = ${id} and site_id = ${site.id} returning path`;
+  if (row) await deleteVideo(String(row['path']));
+  return res.status(204).end();
+}
+
 tvAdmin.post(
   '/:slug/videos/sign',
   h(async (req, res) => {
     const sql = sqlOr503(res);
     if (!sql) return;
     const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
-    if (!site) return res.status(404).json({ error: 'not_found' });
-    const r = await signVideoUpload(req.body?.type, req.body?.bytes);
-    if (!r.ok) {
-      console.error('[tv] Video-Upload', r.error, r.detail ?? '');
-      return res.status(r.error === 'storage_not_configured' ? 503 : r.error === 'upload_failed' ? 502 : 400).json({ error: r.error });
-    }
-    return res.json({ path: r.path, uploadUrl: r.uploadUrl });
+    return site ? signMedia(site, req.body, res) : res.status(404).json({ error: 'not_found' });
   }),
 );
 
-/** Schritt 2: hochgeladenes Video eintragen — nur, wenn die Datei wirklich im Speicher liegt. */
 tvAdmin.post(
   '/:slug/videos',
   h(async (req, res) => {
     const sql = sqlOr503(res);
     if (!sql) return;
     const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
-    if (!site) return res.status(404).json({ error: 'not_found' });
-    const path = String(req.body?.path ?? '');
-    const name = str(req.body?.name, 120) ?? 'Video';
-    if (!VIDEO_PATH.test(path)) return res.status(400).json({ error: 'invalid_path' });
-    if (!(await videoExists(path))) return res.status(400).json({ error: 'not_uploaded' });
-    const bytes = Number(req.body?.bytes);
-    const [row] = await sql`
-      insert into tv_videos (site_id, name, path, url, bytes)
-      values (${site.id}, ${name}, ${path}, ${publicUrl(VIDEO_BUCKET, path)}, ${Number.isFinite(bytes) ? Math.round(bytes) : null})
-      returning id, name, url`;
-    return res.status(201).json(row);
+    return site ? addMedia(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
   }),
 );
 
@@ -450,12 +495,8 @@ tvAdmin.delete(
   h(async (req, res) => {
     const sql = sqlOr503(res);
     if (!sql) return;
-    if (!UUID.test(req.params['id'])) return res.status(400).json({ error: 'invalid_id' });
     const site = await loadSite(sql, String(req.params['slug']).toLowerCase());
-    if (!site) return res.status(404).json({ error: 'not_found' });
-    const [row] = await sql`delete from tv_videos where id = ${req.params['id']} and site_id = ${site.id} returning path`;
-    if (row) await deleteVideo(String(row['path']));
-    return res.status(204).end();
+    return site ? removeMedia(sql, site, String(req.params['id']), res) : res.status(404).json({ error: 'not_found' });
   }),
 );
 
