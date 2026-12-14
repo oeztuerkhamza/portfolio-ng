@@ -208,6 +208,10 @@
       "destination": "/api"
     },
     {
+      "source": "/m/:slug/karte.json",
+      "destination": "/api"
+    },
+    {
       "source": "/tv/:slug/:n(\\d+)",
       "destination": "/api"
     },

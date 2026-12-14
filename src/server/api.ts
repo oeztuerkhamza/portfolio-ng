@@ -25,7 +25,7 @@ import {
   vcard,
 } from './cards';
 import { h, sqlOr503, str, UUID } from './http';
-import { DEMO_SLUG, MENU_LANGS, MENU_THEMES, type Menu, buildOrder, demoMenu, menuData, menuText, newTableToken, parseMenuText, renderMenu } from './menus';
+import { DEMO_SLUG, MENU_LANGS, MENU_THEMES, type Menu, buildOrder, demoMenu, menuData, menuText, newTableToken, parseMenuText, publicMenu, renderMenu } from './menus';
 import { ALLOWED_TYPES, deleteImage, uploadImage } from './storage';
 import { invoices } from './invoices';
 import { adminInvites, invites } from './invites';
@@ -371,6 +371,33 @@ export async function menuPage(req: Request, res: Response) {
   } catch (err) {
     console.error('[m]', err);
     return res.redirect(302, '/');
+  }
+}
+
+/**
+ * Die Karte als JSON für die eigene Website des Betriebs: /m/<slug>/karte.json.
+ * Nur freigegebene Karten, ohne Vorschau und ohne Zählung. Der Inhalt ist derselbe
+ * wie auf /m/<slug>/karte; die Website baut daraus eine statische Seite.
+ */
+export async function menuJson(req: Request, res: Response) {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Access-Control-Allow-Origin', '*');
+  const slug = String(req.params['slug'] ?? '').toLowerCase();
+  const sql = db();
+  if (!sql) return res.status(503).json({ error: 'unavailable' });
+  if (!/^[a-z0-9-]{3,50}$/.test(slug)) return res.status(404).json({ error: 'not found' });
+  try {
+    const [row] = await sql`select data, updated_at from menus where slug = ${slug} and active`;
+    const data = row ? menuData(row['data']) : null;
+    if (!data) return res.status(404).json({ error: 'not found' });
+    // ?l=en: Rubriken und Gerichte aus der Übersetzung; unbekannte Sprache = Hauptsprache.
+    const l = str(req.query['l'], 5);
+    const lang = (MENU_LANGS as readonly string[]).includes(l ?? '') ? (l as Menu['lang']) : undefined;
+    res.set('Cache-Control', 'public, max-age=300');
+    return res.json({ updatedAt: new Date(row!['updated_at'] as string).toISOString(), lang: lang ?? null, ...publicMenu(data, lang) });
+  } catch (err) {
+    console.error('[m.json]', err);
+    return res.status(500).json({ error: 'failed' });
   }
 }
 

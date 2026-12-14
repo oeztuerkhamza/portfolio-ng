@@ -294,6 +294,39 @@ function perLang(input: unknown, max: number): Partial<Record<MenuLang, string>>
 }
 
 /** Nimmt, was gespeichert oder eingegeben wurde, und gibt genau die bekannten Felder zurück. */
+/**
+ * Was eine eigene Website des Betriebs von der Karte übernehmen darf: /m/<slug>/karte.json.
+ * Nur, was auf /m/<slug>/karte ohnehin öffentlich steht; Assistent, Begrüßung, Bestell- und
+ * Bewertungslinks bleiben weg.
+ */
+export interface PublicMenu {
+  name: string;
+  address?: string;
+  phone?: string;
+  footnote?: string;
+  allergenFilter?: false;
+  categories: MenuCategory[];
+}
+
+/** `lang`: Rubriken und Gerichte aus der Übersetzung, sonst in der Hauptsprache. */
+export function publicMenu(d: MenuData, lang?: MenuLang): PublicMenu {
+  const categories = lang ? localize(d, lang) : d.categories;
+  return {
+    name: d.name,
+    address: d.address,
+    phone: d.phone,
+    footnote: d.footnote,
+    allergenFilter: d.allergenFilter,
+    categories: categories.map((c) => ({
+      title: c.title,
+      note: c.note,
+      img: c.img,
+      hours: c.hours,
+      items: c.items.map((i) => ({ num: i.num, name: i.name, price: i.price, desc: i.desc, img: i.img, diet: i.diet, allergens: i.allergens })),
+    })),
+  };
+}
+
 export function menuData(input: unknown): MenuData | null {
   const d = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
   const name = text(d['name'], 120);
