@@ -118,21 +118,17 @@ describe('screenStamp', () => {
   const videos = [{ id: VID, name: 'Intro', url: 'https://s.supabase.co/v.mp4' }];
 
   test('neue Preise ändern den Stempel eines Bildschirms mit Seiten', () => {
-    assert.notEqual(screenStamp(cfg, 0, 'a', videos, 'b1'), screenStamp(cfg, 0, 'b', videos, 'b1'));
-  });
-
-  test('ein Deploy ändert den Stempel', () => {
-    assert.notEqual(screenStamp(cfg, 0, 'a', videos, 'b1'), screenStamp(cfg, 0, 'a', videos, 'b2'));
+    assert.notEqual(screenStamp(cfg, 0, 'a', videos), screenStamp(cfg, 0, 'b', videos));
   });
 
   test('eine fremde Seite ändert ihn nicht', () => {
     const other = { ...cfg, pages: cfg.pages.map((p) => (p.id === 'vegan' ? { ...p, title: 'neu' } : p)) };
-    assert.equal(screenStamp(cfg, 0, 'a', videos, 'b'), screenStamp(other, 0, 'a', videos, 'b'));
-    assert.notEqual(screenStamp(cfg, 1, 'a', videos, 'b'), screenStamp(other, 1, 'a', videos, 'b'));
+    assert.equal(screenStamp(cfg, 0, 'a', videos), screenStamp(other, 0, 'a', videos));
+    assert.notEqual(screenStamp(cfg, 1, 'a', videos), screenStamp(other, 1, 'a', videos));
   });
 
   test('Liste für die App: Nummern ab 1', () => {
-    assert.deepEqual(screenList(cfg, 'a', videos, 'b').map((s) => [s.n, s.name]), [[1, 'Eins'], [2, 'Bildschirm 2']]);
+    assert.deepEqual(screenList(cfg, 'a', videos).map((s) => [s.n, s.name]), [[1, 'Eins'], [2, 'Bildschirm 2']]);
   });
 });
 
