@@ -1,4 +1,4 @@
-/* A4 quer, genau 297 × 210 mm ohne Beschnitt (Bürodrucker); weißes Papier, damit der unbedruckbare Rand des Druckers nicht auffällt. Texte mindestens 9 mm vom Rand. --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
+/* A4 quer, genau 297 × 210 mm ohne Beschnitt (Bürodrucker); weißes Papier, damit der unbedruckbare Rand des Druckers nicht auffällt. Texte mindestens 5 mm vom Rand (Bürodrucker lassen etwa 4 mm frei). --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
    Aufbau und Farben wie die Freiburger-Karte (menu-print/build.py dort). */
 @page{size:297mm 210mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -6,8 +6,8 @@ html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
 body{font-family:"Segoe UI",Arial,sans-serif;color:#1c1a18}
 .sheet{--s:1;width:297mm;height:209.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:#fff}
 .sheet:last-of-type{break-after:auto}
-.cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 6mm}
-.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:9mm 3mm 3mm;overflow:hidden}
+.cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 2mm}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:5mm 3mm 2mm;overflow:hidden}
 .col>*{flex:none}
 /* Überschrift auf dem Pinselstrich */
 .head{display:flex;align-items:center;gap:1.5mm}
@@ -44,7 +44,7 @@ ul.two{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm;row-gap:0!impor
 .sauces figure{text-align:center}
 .sauces img{width:8mm;height:8mm;border-radius:50%}
 .sauces figcaption{font-size:4.2pt;font-weight:800;text-transform:uppercase;line-height:1.1}
-footer{flex:none;margin:0 9mm 9mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:#f4f1ec;font-size:5.4pt;line-height:1.4;color:#4a4440}
+footer{flex:none;margin:0 5mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:#f4f1ec;font-size:5.4pt;line-height:1.4;color:#4a4440}
 footer b{color:#1c1a18;text-transform:uppercase}
 footer em{font-style:normal;font-weight:900;color:#c2410c}
 /* Pizza */
@@ -54,8 +54,8 @@ footer em{font-style:normal;font-weight:900;color:#c2410c}
 /* Vegetarisch hell, vegan grün – als Kästen mit Abstand zum Papierrand */
 .light{background:#f2f9ee;color:#10261a}
 .green{background:#e3f2dd;color:#10261a}
-.p2 .light,.p2 .green{border-radius:3mm;margin:6mm 0 6mm 3mm}
-.p2 .green{margin-right:6mm}
+.p2 .light,.p2 .green{border-radius:3mm;margin:4mm 0 4mm 2mm}
+.p2 .green{margin-right:4mm}
 .light li,.green li{border-bottom-color:rgba(20,90,40,.18)}
 .light li b,.green li b{color:#d9480f}
 .light small,.green small,.light .note,.green .note{color:#2b6f3a}
@@ -64,9 +64,9 @@ footer em{font-style:normal;font-weight:900;color:#c2410c}
 .light .photos img,.green .photos img{outline-color:#2f9e44}
 .light .pill,.green .pill{background:#1f8a36;color:#fff}
 .gl{font-weight:900;text-transform:uppercase;letter-spacing:.05em}
-.p2 .cols{padding:0 0 0 6mm}
-.p2 .col{padding-bottom:9mm}
-.p2 .light,.p2 .green{padding:3mm 3mm 3mm}
+.p2 .cols{padding:0 0 0 2mm}
+.p2 .col{padding-bottom:5mm}
+.p2 .light,.p2 .green{padding:2mm 2.5mm}
 .pgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.5mm 5mm;padding:0 4mm}
 .pgrid figure{width:calc(21mm * var(--s));text-align:center}
 .pgrid img{display:block;width:calc(21mm * var(--s));height:calc(21mm * var(--s));border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}

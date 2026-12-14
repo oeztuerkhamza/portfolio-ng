@@ -3,7 +3,7 @@
 # Seite 2: Pizza | vegetarisch (hell) | vegan (grün). Je Seite drei Spalten.
 # Daten: menu.json (Stand der Datenbank vom 13.12.2026). Fotos aus public/, Fotokreis wie auf den Bildschirmen.
 #   python menu-print/palace/build.py  -> Palace-Speisekarte.pdf (A4) und je Seite eine eigene PDF
-# Texte halten rundum mindestens 9 mm Abstand zum Rand, weil Drucker den Rand nicht bedrucken.
+# Texte halten rundum mindestens 5 mm Abstand zum Rand, weil Drucker den Rand nicht bedrucken.
 # Braucht Chrome, Pillow, segno und pypdf.
 import html, json, math, os, pathlib, re, subprocess, tempfile
 import segno
@@ -176,7 +176,7 @@ page2 = ''.join([
 # Pinselstrich aus menu-screens/board.html, damit die Überschriften wie auf dem Fernseher aussehen
 board = read(REPO, 'menu-screens', 'board.html')
 brush = board[board.index('const brush = (color, seed) => {'):board.index('const brushColor')]
-FIT = '<script>const MIN=0.92;' + brush + '''
+FIT = '<script>const MIN=1.0;' + brush + '''
 document.querySelectorAll('h2').forEach((h,i)=>h.style.backgroundImage=brush(h.closest('.light,.green')?'#3dcc3d':'#ffb300',30+i));
 const res=[];
 document.querySelectorAll('.sheet').forEach(sh=>{
