@@ -1166,6 +1166,7 @@ li.has-img{background:#fff;border-radius:16px;border-color:rgba(29,33,29,.10);bo
   transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
 li.has-img:hover{transform:translateY(-3px)}
 .dish{aspect-ratio:4/3}
+ul:not(.mini)>li.has-img>.ph{width:75%;margin:12px auto 0;border-radius:12px}
 .tag{background:#eaf7e8;border-color:#bfe3ba;color:${deep};font-weight:700}
 li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
 .btn{background:linear-gradient(135deg,${deep},${green})}
