@@ -133,8 +133,12 @@ def col(body, cls=''): return f'<div class="col {cls}">{body}</div>'
 # --- Kopf links oben: Logo, Öffnungszeiten, Telefon, Adresse, QR-Code (nur hier) -------
 # QR zur Online-Karte wie auf dem Tischaufsteller (palace-qr-seite-anthrazit-85x55.pdf)
 segno.make('https://breisgau-digital.de/m/palace', error='m').save(os.path.join(IMG, 'qr.svg'), scale=10, border=2, dark='#111', light='#fff')
+# Logo fürs weiße Papier: die weiße Schrift „PALACE FOOD“ wird dunkel
+logo = Image.open(os.path.join(REPO, 'public', 'tv', 'palace', 'logo.png')).convert('RGBA')
+logo.putdata([(28, 26, 24, a) if min(r, g, bl) > 200 else (r, g, bl, a) for r, g, bl, a in logo.getdata()])
+logo.save(os.path.join(IMG, 'logo-druck.png'))
 BRAND = f'''<header>
-<img class="logo" src="{url(os.path.join(REPO, 'public', 'tv', 'palace', 'logo.png'))}">
+<img class="logo" src="{url(os.path.join(IMG, 'logo-druck.png'))}">
 <div class="info">
 <p><em>Öffnungszeiten</em>Mo – Sa 11:00 – 22:00 Uhr<br>So 12:00 – 22:00 Uhr</p>
 <p class="tel">0761 48999614</p>
