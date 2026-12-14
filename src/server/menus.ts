@@ -1105,8 +1105,10 @@ section.vg .price{color:#d9480f}
  * Vegane Rubriken bleiben grün-weiß wie auf den TV-Tafeln. Nur Systemschriften, Inline-SVG und CSS.
  */
 function palacePalette(): Palette {
-  const green = '#3aaa35';
-  const deep = '#23801f';
+  const green = '#2fc229';
+  const deep = '#1b9415';
+  const lime = '#b4f55a';
+  const hot = '#ff6a13';
   const SANS = `"Montserrat","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif`;
   const fluting = svgUrl(
     `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="10"><rect x="6" width="10" height="10" fill="#ffffff" fill-opacity=".035"/><rect x="38" width="10" height="10" fill="#ffffff" fill-opacity=".035"/></svg>`,
@@ -1114,7 +1116,7 @@ function palacePalette(): Palette {
   const column = (c: string) =>
     svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="26" viewBox="0 0 14 26"><g fill="${c}"><rect x="0" y="0" width="14" height="3"/><rect x="3.5" y="4" width="7" height="18"/><rect x="0" y="23" width="14" height="3"/></g></svg>`);
   return {
-    bg: `${STONE_TEXTURE},radial-gradient(1100px 620px at 50% -8%,#45494d 0%,#33363a 55%,#25272a 100%)`,
+    bg: `${STONE_TEXTURE},radial-gradient(700px 420px at 50% -6%,rgba(47,194,41,.45),transparent 70%),radial-gradient(900px 500px at 50% 108%,rgba(47,194,41,.3),transparent 70%),linear-gradient(180deg,#1b2a1c,#101611)`,
     panel: '#fbfcfa',
     ink: '#1d211d',
     dim: '#636a63',
@@ -1128,11 +1130,11 @@ function palacePalette(): Palette {
     heroInk: '#ffffff',
     heroDim: '#d6dbd5',
     extra: `
-body{font-family:${SANS};background-size:600px 600px,auto}
-.menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 34px 80px rgba(0,0,0,.6)}
+body{font-family:${SANS};background-size:600px 600px,auto,auto,auto}
+.menu{border-radius:22px;overflow:hidden;box-shadow:0 0 0 2px rgba(47,194,41,.55),0 0 60px rgba(47,194,41,.35),0 34px 80px rgba(0,0,0,.6)}
 .hero{border-radius:22px 22px 0 0;padding-top:38px;padding-bottom:30px;border-bottom:6px solid ${green};
-  background:${fluting},radial-gradient(380px 260px at 50% 34%,rgba(58,170,53,.22),transparent 70%),linear-gradient(172deg,#3d4145,#1d1f22);
-  background-size:64px 10px,auto,auto;box-shadow:inset 0 -3px 0 #1d1f22,inset 0 -6px 0 ${green}}
+  background:${fluting},radial-gradient(420px 280px at 50% 36%,rgba(47,194,41,.5),transparent 70%),linear-gradient(172deg,#24372a,#0f1611);
+  background-size:64px 10px,auto,auto;box-shadow:inset 0 -3px 0 #0f1611,inset 0 -6px 0 ${lime}}
 .hero::after{background:linear-gradient(100deg,transparent 0%,rgba(120,230,110,.04) 38%,rgba(150,240,140,.16) 50%,rgba(120,230,110,.04) 62%,transparent 100%)}
 .hero>*{translate:0 calc(var(--p,0) * 60px)}
 .logo{max-width:min(230px,58vw);max-height:none;width:100%;height:auto;margin:0 auto 8px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55));
@@ -1146,39 +1148,40 @@ h1{font-family:${SANS};font-weight:800}
 .where{color:#d6dbd5}
 .langs{background:rgba(0,0,0,.25);border:1px solid rgba(58,170,53,.35);border-radius:10px;padding:4px;gap:3px}
 .langs a{border-radius:6px}
-.langs a[aria-current]{background:${green};color:#fff}
+.langs a[aria-current]{background:${hot};color:#fff;box-shadow:0 4px 14px -4px ${hot}}
 .prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:20;transform-origin:0 50%;transform:scaleX(var(--s,0));
-  background:linear-gradient(90deg,${deep},${green},#9be58f);box-shadow:0 0 10px rgba(58,170,53,.7);pointer-events:none}
+  background:linear-gradient(90deg,${green},${lime},${hot});box-shadow:0 0 12px rgba(180,245,90,.8);pointer-events:none}
 .nav{border-bottom:3px solid ${green}}
 .nav a{font-weight:600}
-.nav a[aria-current]{background:${green};border-color:${green};color:#fff}
+.nav a[aria-current]{background:${hot};border-color:${hot};color:#fff}
 section{margin-top:44px}
 h2{justify-content:center;text-align:center;gap:12px;font:900 clamp(1.3rem,5.6vw,1.7rem)/1.15 ${SANS};color:#fff;letter-spacing:.06em;text-transform:uppercase;
-  padding:10px 18px 11px;border-radius:4px;background:linear-gradient(180deg,#3a3e42,#202225);
-  box-shadow:inset 0 3px 0 ${green},inset 0 -3px 0 ${green},0 10px 22px -14px rgba(0,0,0,.6)}
-h2::before,h2::after{content:"";flex:0 0 14px;height:26px;background:${column(green)} center/14px 26px no-repeat;
+  padding:10px 18px 11px;border-radius:6px;background:linear-gradient(180deg,#203024,#0f1611);text-shadow:0 0 18px rgba(180,245,90,.55);
+  box-shadow:inset 0 3px 0 ${lime},inset 0 -3px 0 ${green},0 0 0 1px rgba(47,194,41,.4),0 12px 26px -12px rgba(47,194,41,.75)}
+h2::before,h2::after{content:"";flex:0 0 14px;height:26px;background:${column(lime)} center/14px 26px no-repeat;
   transition:transform .8s cubic-bezier(.2,.9,.3,1.2) .2s,opacity .6s ease .2s;transform-origin:50% 100%}
 .note{text-align:center;font-style:normal;color:#4b524b;margin-top:10px}
 .name{font:700 1.04rem/1.3 ${SANS}}
-.price{font-weight:800;color:${deep};font-size:1.04rem}
-.dots{border-bottom-color:rgba(58,170,53,.45)}
-li.has-img{background:#fff;border-radius:16px;border-color:rgba(29,33,29,.10);box-shadow:0 1px 2px rgba(0,0,0,.06),0 16px 30px -18px rgba(20,60,20,.45);
+.price{font-weight:800;color:#fff;font-size:1rem;padding:3px 11px;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(135deg,#ff8a24,${hot});box-shadow:0 6px 14px -6px rgba(255,106,19,.8)}
+.dots{border-bottom-color:rgba(47,194,41,.55)}
+li.has-img{background:#fff;border-radius:16px;border:2px solid rgba(47,194,41,.35);border-top:5px solid ${green};box-shadow:0 1px 2px rgba(0,0,0,.06),0 18px 32px -16px rgba(27,148,21,.55);
   transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
 li.has-img:hover{transform:translateY(-3px)}
 .dish{aspect-ratio:4/3}
 ul:not(.mini)>li.has-img>.ph{width:75%;margin:12px auto 0;border-radius:12px}
-.tag{background:#eaf7e8;border-color:#bfe3ba;color:${deep};font-weight:700}
-li[data-d=vegetarian] .tag{background:#fff6d8;border-color:#f0d58a;color:#8a6200}
-.btn{background:linear-gradient(135deg,${deep},${green})}
+.tag{background:${green};border-color:${green};color:#fff;font-weight:700}
+li[data-d=vegetarian] .tag{background:#ffc21a;border-color:#ffc21a;color:#3d2a00}
+.btn{background:linear-gradient(135deg,${green},${deep});box-shadow:0 8px 20px -8px rgba(47,194,41,.8)}
 .btn.ghost{background:transparent;color:${deep}}
 .foot-note{white-space:pre-line;text-align:center}
 .foot-note::before{content:"";display:block;width:14px;height:26px;margin:0 auto 12px;background:${column(green)} center/14px 26px no-repeat}
 /* Vegane Rubriken: grün-weiß mit fallenden Blättern, wie die TV-Tafeln */
 section.vg{position:relative;isolation:isolate;overflow:hidden;margin:44px -10px 0;padding:6px 10px 14px;border-radius:22px;border:1px solid #cfe8c8;
-  background:radial-gradient(520px 260px at 90% 0%,rgba(120,200,110,.28),transparent 70%),linear-gradient(165deg,#ffffff 0%,#f2faee 42%,#d9f0d2 100%);
+  background:radial-gradient(520px 260px at 90% 0%,rgba(120,230,90,.45),transparent 70%),linear-gradient(165deg,#ffffff 0%,#eefbe6 42%,#c8f0b8 100%);
   box-shadow:inset 0 0 0 3px rgba(255,255,255,.8),0 14px 30px -20px rgba(30,110,50,.55)}
 section.vg>*:not(.fall){position:relative;z-index:1}
-section.vg h2{background:linear-gradient(180deg,#3cb337,#23801f);box-shadow:inset 0 3px 0 #9be58f,inset 0 -3px 0 #9be58f,0 10px 22px -14px rgba(20,100,40,.6)}
+section.vg h2{background:linear-gradient(180deg,#45e03a,#1b9415);text-shadow:0 2px 0 rgba(0,60,0,.35);box-shadow:inset 0 3px 0 #d6ff9a,inset 0 -3px 0 #d6ff9a,0 10px 22px -14px rgba(20,100,40,.6)}
 section.vg h2::before,section.vg h2::after{background-image:${column('#ffffff')}}
 section.vg li{border-bottom-color:rgba(30,120,60,.16)}
 .fall{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
