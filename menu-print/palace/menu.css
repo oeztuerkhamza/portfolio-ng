@@ -1,13 +1,13 @@
-/* A4 quer 297 × 210 mm Endformat + 3 mm Beschnitt. --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
+/* A4 quer, genau 297 × 210 mm ohne Beschnitt (Bürodrucker); Texte mindestens 9 mm vom Rand. --s setzt build.py je Seite so groß, wie die Spalten es zulassen.
    Aufbau und Farben wie die Freiburger-Karte (menu-print/build.py dort). */
-@page{size:303mm 216mm;margin:0}
+@page{size:297mm 210mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#303338}
 body{font-family:"Segoe UI",Arial,sans-serif;color:#fff}
-.sheet{--s:1;width:303mm;height:215.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:radial-gradient(220mm 160mm at 25% 0,#474b50,#383c40 55%,#2b2e32)}
+.sheet{--s:1;width:297mm;height:209.8mm;overflow:hidden;break-after:page;display:flex;flex-direction:column;background:radial-gradient(220mm 160mm at 25% 0,#474b50,#383c40 55%,#2b2e32)}
 .sheet:last-of-type{break-after:auto}
-.cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 3mm}
-.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:5mm 3mm 3mm;overflow:hidden}
+.cols{flex:1;min-height:0;overflow:hidden;display:flex;padding:0 6mm}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:9mm 3mm 3mm;overflow:hidden}
 .col>*{flex:none}
 /* Überschrift auf dem Pinselstrich */
 .head{display:flex;align-items:center;gap:1.5mm}
@@ -26,24 +26,25 @@ sup{font-size:.55em;font-weight:600;color:#ffd98a;margin-left:.5mm;vertical-alig
 .photos{display:flex;justify-content:space-evenly;gap:1.5mm}
 .photos img{width:calc(22mm * var(--s));height:calc(22mm * var(--s));min-width:0;border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
 /* Kopf links oben */
-header{display:grid;grid-template-columns:auto 1fr auto;gap:3.5mm;align-items:center;border-bottom:.6mm solid #ffb000;padding-bottom:2.5mm}
-header .logo{width:26mm}
-header p{font-size:7pt;line-height:1.3;margin-bottom:.8mm}
+header{display:grid;grid-template-columns:auto 1fr auto;gap:1.5mm 3mm;align-items:center;border-bottom:.6mm solid #ffb000;padding-bottom:2.5mm}
+header .logo{width:29mm}
+header p{font-size:8.6pt;line-height:1.3;margin-bottom:1mm;white-space:nowrap}
+header .adr{grid-column:1/-1;font-size:9.5pt;font-weight:700;margin:0;text-align:center}
 header em{display:block;font-style:normal;font-weight:900;text-transform:uppercase;letter-spacing:.1em;font-size:.85em;color:#ffc63d}
-header .tel{font-size:11pt;font-weight:900}
+header .tel{font-size:15pt;font-weight:900;margin:0}
 .qr{text-align:center;font-size:5pt}
-.qr img{width:19mm;height:19mm;display:block;border-radius:1mm}
+.qr img{width:17mm;height:17mm;display:block;border-radius:1mm}
 /* Burger-Menü */
 .menu{position:relative;text-align:center;margin-top:1mm}
 .menu:before{content:"";position:absolute;left:12%;right:12%;top:6%;bottom:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,149,0,.35),transparent)}
-.menu img{position:relative;display:block;width:42mm;aspect-ratio:935/670;margin:0 auto;filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.55))}
+.menu img{position:relative;display:block;width:41mm;aspect-ratio:935/670;margin:0 auto;filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.55))}
 .menu .pill{position:relative;margin:.6mm 0 0;line-height:1.25}
 ul.two{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm;row-gap:0!important}
 .sauces{display:grid;grid-template-columns:repeat(8,1fr);gap:1mm;margin-top:1mm}
 .sauces figure{text-align:center}
-.sauces img{width:9mm;height:9mm;border-radius:50%}
+.sauces img{width:8mm;height:8mm;border-radius:50%}
 .sauces figcaption{font-size:4.2pt;font-weight:800;text-transform:uppercase;line-height:1.1}
-footer{flex:none;margin:0 6mm 5mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:rgba(0,0,0,.4);font-size:5.4pt;line-height:1.4;color:#e2d4ce}
+footer{flex:none;margin:0 9mm 9mm;padding:1.2mm 3mm;border-top:.6mm solid #ffb000;border-radius:2mm;background:rgba(0,0,0,.4);font-size:5.4pt;line-height:1.4;color:#e2d4ce}
 footer b{color:#fff;text-transform:uppercase}
 footer em{font-style:normal;font-weight:900;color:#ffc63d}
 /* Pizza */
@@ -63,19 +64,22 @@ footer em{font-style:normal;font-weight:900;color:#ffc63d}
 .gl{font-weight:900;text-transform:uppercase;letter-spacing:.05em}
 /* helle Spalten laufen in den Beschnitt */
 .p2 .cols{padding:0}
-.p2 .col:first-child{padding-left:6mm}
-.p2 .col:last-child{padding-right:6mm}
+.p2 .col{padding-bottom:9mm}
+.p2 .col:first-child{padding-left:9mm}
+.p2 .col:last-child{padding-right:9mm}
 .pgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:2.5mm 5mm;padding:0 4mm}
 .pgrid figure{width:calc(21mm * var(--s));text-align:center}
 .pgrid img{display:block;width:calc(21mm * var(--s));height:calc(21mm * var(--s));border-radius:50%;border:.6mm solid #fff;outline:.5mm solid #ffb000}
 .pgrid figcaption{margin-top:.6mm;font-size:5.4pt;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .pz .head{margin-bottom:1.5mm}
 section>.photos,section>.pgrid{margin:1mm 0 1.2mm}
-/* Fotos rechts neben der Überschrift, spart eine eigene Fotozeile */
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:2mm;margin-bottom:.8mm}
-.hrow>div:first-child{flex:1;min-width:0}
-.hrow .photos{flex:none;gap:2mm}
-.hrow .photos img{width:17mm;height:17mm}
-.pz .pgrid img,.pz .pgrid figure{width:18mm}
-.pz .pgrid img{height:18mm}
-.pz .pgrid{gap:2.5mm 3mm;max-width:none;width:100%;margin-left:auto;margin-right:auto}
+/* Fotos unter den Gerichten */
+section>.photos img{width:17mm;height:17mm}
+.pz .pgrid img,.pz .pgrid figure{width:26mm}
+.pz .pgrid img{height:26mm}
+.pz .pgrid figcaption{font-size:7pt}
+.pz .pgrid{gap:2.5mm 5mm;max-width:none;width:100%;margin-left:auto;margin-right:auto}
+/* Beilagen bewusst klein, unabhängig von --s */
+.klein h2{font-size:8pt}
+.klein .n,.klein li b{font-size:6.3pt}
+.klein li{padding:0}

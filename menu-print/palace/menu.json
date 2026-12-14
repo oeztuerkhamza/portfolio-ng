@@ -37,7 +37,7 @@
       {"name": "Falafel Teller", "price": "13,50", "desc": "Mit Falafel, Bulgur, Salat und Sauce", "img": "fk/tv-falafel-teller.jpg"},
       {"name": "Halloumi Teller", "price": "14,00", "marks": "H, L", "desc": "Mit Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-halloumi-teller.jpg"},
       {"name": "Falloumi Teller", "price": "14,50", "marks": "H, L", "desc": "Mit Falafel, Halloumi, Bulgur, Salat und Sauce", "img": "fk/tv-falloumi-teller.jpg"},
-      {"name": "Veggie Teller", "price": "15,00", "marks": "H, L", "desc": "Mit Humus, Falafel, Halloumi, Grillgemüse, Weichkäse, Bulgur, Salat und Sauce", "img": "fk/tv-vegi-teller.jpg"}]},
+      {"name": "Veggie Teller", "price": "15,00", "marks": "H, L", "desc": "Mit Falafel, Halloumi, Grillgemüse, Weichkäse, Bulgur, Salat und Sauce", "img": "fk/tv-vegi-teller.jpg"}]},
     {"title": "Palace Bowl", "note": "Mit Bulgur, Grillgemüse und Salat, dazu Topping nach Wahl (auch vegan möglich)", "items": [
       {"name": "Halloumi, Falafel, Falloumi, Crispy Vegan oder veganer Drehspieß", "price": "14,00", "img": "pl/palace-bowl-vegan-doener.jpg"},
       {"name": "Crispy Chicken, Schawarma, Hähnchen oder Steak", "price": "15,00"}]},

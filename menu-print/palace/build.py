@@ -1,14 +1,14 @@
-# Palace – Druck-Speisekarte A4 quer (297 × 210 mm, ein Blatt beidseitig), gleicher Aufbau wie die Freiburger-Karte:
+# Palace – Druck-Speisekarte A4 quer (genau 297 × 210 mm, ohne Beschnitt, für den Bürodrucker; ein Blatt beidseitig), gleicher Aufbau wie die Freiburger-Karte:
 # Seite 1: Logo, Adresse und Öffnungszeiten links oben, daneben Burger, Schawarma/Teller, Pide/Lahmacun/Box.
 # Seite 2: Pizza | vegetarisch (hell) | vegan (grün). Je Seite drei Spalten.
 # Daten: menu.json (Stand der Datenbank vom 13.12.2026). Fotos aus public/, Fotokreis wie auf den Bildschirmen.
-#   python menu-print/palace/build.py  -> Palace-Speisekarte.pdf mit 3 mm Beschnitt, TrimBox gesetzt
+#   python menu-print/palace/build.py  -> Palace-Speisekarte.pdf (A4) und je Seite eine eigene PDF
+# Texte halten rundum mindestens 9 mm Abstand zum Rand, weil Drucker den Rand nicht bedrucken.
 # Braucht Chrome, Pillow, segno und pypdf.
 import html, json, math, os, pathlib, re, subprocess, tempfile
 import segno
 from PIL import Image, ImageColor
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import RectangleObject
 
 here = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(here, '..', '..')
@@ -84,12 +84,11 @@ def row(it, c):
             f'{f"<small>{e(desc)}</small>" if desc else ""}</span><b>{it["price"]} €</b></li>')
 
 def section(title, label=None, pics=()):
-    # Fotos direkt unter der Überschrift
+    # Fotos unter den Gerichten, nicht neben der Überschrift (Wunsch des Inhabers 14.12.2026)
     c = T[title]
     body = ''.join(row(i, c) for i in c['items'])
     pic = photos(*[(title, n) for n in pics]) if pics else ''
-    top = f'<div class="hrow"><div>{head(label or title, c)}{note(c)}</div>{pic}</div>' if pic else head(label or title, c) + note(c)
-    return f'<section>{top}<ul>{body}</ul>{pills(c.get("extra"))}</section>'
+    return f'<section>{head(label or title, c)}{note(c)}<ul>{body}</ul>{pills(c.get("extra"))}{pic}</section>'
 
 def bowl(title, pic=False):
     c = T[title]
@@ -108,8 +107,8 @@ def photos(*picks):
     return f'<div class="photos">{out}</div>'
 
 def pizzafotos():
-    # alle Pizzen mit Foto, beschriftet, füllen den Platz unter der Liste
-    its = [i for i in T['Pizza']['items'] if i.get('img')]
+    # nur drei Pizzafotos, beschriftet (Wunsch des Inhabers 14.12.2026)
+    its = [i for i in T['Pizza']['items'] if i.get('img') and i['name'] in ('Margherita', 'Spinat', 'Salami')]
     body = ''.join(f'<figure><img src="{circle(i["img"])}"><figcaption>{e(i["name"])}</figcaption></figure>' for i in its)
     return f'<div class="pgrid">{body}</div>'
 
@@ -127,7 +126,7 @@ def burger():
 def beilagen():
     c = T['Beilagen']
     body = ''.join(row(i, c) for i in c['items'])
-    return f'<section>{head("Beilagen")}<ul class="two">{body}</ul></section>'
+    return f'<section class="klein">{head("Beilagen")}<ul class="two">{body}</ul></section>'
 
 def col(body, cls=''): return f'<div class="col {cls}">{body}</div>'
 
@@ -139,9 +138,9 @@ BRAND = f'''<header>
 <div class="info">
 <p><em>Öffnungszeiten</em>Mo – Sa 11:00 – 22:00 Uhr<br>So 12:00 – 22:00 Uhr</p>
 <p class="tel">0761 48999614</p>
-<p>Breisacher Str. 145<br>79110 Freiburg im Breisgau</p>
 </div>
 <figure class="qr"><img src="img/qr.svg"><figcaption>Speisekarte online</figcaption></figure>
+<p class="adr">Breisacher Str. 145 · 79110 Freiburg im Breisgau</p>
 </header>'''
 
 AL = 'A Weizen · C Gerste · G Krebstiere · H Eier · I Fisch · J Erdnüsse · K Soja · L Milch/Laktose · M-T Schalenfrüchte · U Sesam · V Sellerie · W Senf · X Sulfite · Y Lupinen · Z Weichtiere'
@@ -164,8 +163,8 @@ pcol = lambda its: '<ul>' + ''.join(row(i, pizza) for i in its) + '</ul>'
 page2 = ''.join([
     col(f'<section class="pizza">{head("Pizza")}{note(pizza)}<div class="two">{pcol(pizza["items"][:half])}{pcol(pizza["items"][half:])}</div>'
         f'<div>{pills(*pizza["extra"].split(" · "))}</div></section>' + pizzafotos(), 'pz'),
-    col(section('Vegetarische Wraps', label='Vegi Wraps', pics=('Falloumi', 'Palace Vegi')) +
-        section('Vegetarische Teller', label='Vegi Teller', pics=('Falafel Teller', 'Veggie Teller')) + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate'), 'light'),
+    col(section('Vegetarische Wraps', pics=('Falloumi', 'Palace Vegi')) +
+        section('Vegetarische Teller', pics=('Falafel Teller', 'Veggie Teller')) + bowl('Palace Bowl') + bowl('Humus Bowl') + section('Salate'), 'light'),
     col(section('Vegane Wraps', pics=('Crispy Vegan', 'Falafel Vegan')) + section('Vegane Teller', pics=('Mix Vegan Teller', 'Crispy Vegan Teller')) +
         section('Vegane Spezialitäten', label='Vegan Spezial', pics=('Zinger',)) + section('Veganer Lahmacun', label='Vegan Lahmacun', pics=('Lahmacun',)), 'green'),
 ])
@@ -173,16 +172,31 @@ page2 = ''.join([
 # Pinselstrich aus menu-screens/board.html, damit die Überschriften wie auf dem Fernseher aussehen
 board = read(REPO, 'menu-screens', 'board.html')
 brush = board[board.index('const brush = (color, seed) => {'):board.index('const brushColor')]
-FIT = '<script>' + brush + '''
+FIT = '<script>const MIN=0.92;' + brush + '''
 document.querySelectorAll('h2').forEach((h,i)=>h.style.backgroundImage=brush(h.closest('.light,.green')?'#3dcc3d':'#ffb300',30+i));
 const res=[];
 document.querySelectorAll('.sheet').forEach(sh=>{
   const cols=[...sh.querySelectorAll('.col')];
   const need=c=>[...c.children].reduce((a,x)=>a+x.offsetHeight,0);
   const room=c=>c.clientHeight-parseFloat(getComputedStyle(c).paddingTop)-parseFloat(getComputedStyle(c).paddingBottom);
-  const ok=()=>cols.every(c=>need(c)<=room(c)-4&&c.scrollWidth<=c.clientWidth+1);
-  let s=1.5;for(;s>0.5;s-=0.01){sh.style.setProperty('--s',s.toFixed(2));if(ok())break;}
-  res.push(s.toFixed(2)+'/'+ok()+'/'+cols.map(c=>Math.round((room(c)-need(c))*25.4/96)).join(','));
+  const fits=c=>need(c)<=room(c)-4&&c.scrollWidth<=c.clientWidth+1;
+  const ok=()=>cols.every(fits);
+  const fit=()=>{let s=1.5;for(;s>0.5;s-=0.01){sh.style.setProperty('--s',s.toFixed(2));if(ok())break;}return s;};
+  // Schrift soll groß bleiben: reicht der Platz nicht, fällt in der engsten Spalte die unterste Fotoreihe weg
+  let s=fit(), gone=0, out=[];
+  while(s<MIN){
+    sh.style.setProperty('--s',MIN);
+    const c=cols.find(c=>!fits(c)&&c.querySelector('section>.photos')), ph=c&&[...c.querySelectorAll('section>.photos')].pop();
+    if(ph)ph.__sec=ph.parentNode;
+    if(!ph){s=fit();break;}
+    out.push(ph);ph.remove();gone++;s=fit();
+  }
+  // weggefallene Fotoreihen wieder einsetzen, wo bei dieser Schriftgröße doch Platz ist
+  sh.style.setProperty('--s',s.toFixed(2));
+  out.reverse().forEach(ph=>{const sec=ph.__sec;sec.appendChild(ph);gone--;if(!ok()){ph.remove();gone++;}});
+  // die Pizzaspalte hat mit drei Fotos Platz übrig: dort die Schrift weiter vergrößern
+  sh.querySelectorAll('.pz').forEach(c=>{let t=s;for(;t<2.2;t+=0.01){c.style.setProperty('--s',(t+0.01).toFixed(2));if(!fits(c)){c.style.setProperty('--s',t.toFixed(2));break;}}res.push('Pizza '+getComputedStyle(c).getPropertyValue('--s'));});
+  res.push(s.toFixed(2)+'/'+ok()+'/ohne '+gone+' Fotoreihen/'+cols.map(c=>Math.round((room(c)-need(c))*25.4/96)).join(','));
 });
 document.body.dataset.res=res.join(' ');
 </script>'''
@@ -202,12 +216,6 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
     subprocess.run(base + ['--no-pdf-header-footer', f'--print-to-pdf={out_pdf}', url(out_html)], capture_output=True, timeout=200)
     if not os.path.exists(out_pdf): raise SystemExit('PDF wurde nicht erzeugt')
 w = PdfWriter(clone_from=PdfReader(out_pdf))
-m = 3 * 72 / 25.4
-for p in w.pages:
-    b = p.mediabox
-    p.trimbox = RectangleObject([m, m, float(b.width) - m, float(b.height) - m])
-    p.bleedbox = RectangleObject(b)
-w.write(out_pdf)
 for n, p in enumerate(w.pages, 1):  # je Seite auch als eigene Datei
     one = PdfWriter()
     one.add_page(p)
