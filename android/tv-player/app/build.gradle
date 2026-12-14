@@ -26,8 +26,8 @@ android {
         minSdk 21
         targetSdk 34
         // Für jedes Update um 1 erhöhen; release.mjs schreibt die Nummer in public/tv/app/<slug>.json
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
 
     buildFeatures {

@@ -11,6 +11,9 @@ aus der Datenbank (Preise: Inhaber unter `/kunde`, Aufbau: Portal `/admin` → T
   einem Dialog, den jemand mit OK bestätigt.
 - **Inhalte** aktualisiert die Seite selbst (prüft alle 30 s), dafür braucht es kein App-Update.
 - Ohne Netz zeigt sie den letzten Stand weiter (Service Worker) und versucht es alle 30 s neu.
+- **Bleibt vorn**: Verschwindet die Tafel (Startbildschirm, Bildschirmschoner, andere App), holt sie
+  sich nach 30 s zurück (ab Version 1.1). In der Einrichtung (Menütaste) nicht — von dort über
+  „Android-Einstellungen" an die Fernseher-Einstellungen.
 - Dreht nicht selbst: Hochkant-Bildschirme stellt man im Portal auf 90° oder 270°.
 
 ## Erste Installation (einmal je Fernseher)
@@ -23,8 +26,11 @@ aus der Datenbank (Preise: Inhaber unter `/kunde`, Aufbau: Portal `/admin` → T
 5. Die App fragt nach zwei Erlaubnissen — beide einschalten:
    - **Unbekannte Apps installieren** (für die Selbst-Updates)
    - **Über anderen Apps anzeigen** (damit sie nach dem Einschalten von selbst startet)
-6. Im Fernseher-Menü Energiesparen / automatisches Ausschalten prüfen; nach Wunsch
-   „Palace" als Startbildschirm (Home-App) wählen, falls das Gerät das anbietet.
+6. Im Fernseher-Menü **Bildschirmschoner / Ambient-Modus aus**, **Bildschirm ausschalten: nie**,
+   automatisches Ausschalten / Eco aus; „Palace" als Startbildschirm (Home-App) wählen, falls das
+   Gerät das anbietet. Per adb, falls das Menü es nicht anbietet:
+   `settings put secure screensaver_enabled 0`, `settings put secure sleep_timeout 0`,
+   `settings put system screen_off_timeout 2147483647`.
 
 Zurück zur Bildschirmwahl: **Menütaste**, oder **dreimal Zurück** innerhalb von drei Sekunden.
 

@@ -48,6 +48,10 @@ import java.util.List;
  *    und wie sie Videos zwischenspeichert, regelt die Seite selbst.
  *
  * Zurück zur Einrichtung: Menütaste, oder dreimal Zurück innerhalb von drei Sekunden.
+ *
+ * Wächter: Verschwindet die Tafel aus dem Vordergrund (Startbildschirm, Bildschirmschoner,
+ * andere App), holt sie sich nach 30 s selbst zurück. In der Einrichtung nicht — von dort
+ * erreicht man die Android-Einstellungen, ohne dass die Tafel dazwischenfährt.
  */
 public class MainActivity extends Activity {
 
@@ -69,6 +73,19 @@ public class MainActivity extends Activity {
             if (web != null && loadFailed) {
                 loadFailed = false;
                 web.loadUrl(screenUrl());
+            }
+        }
+    };
+
+    private final Runnable backToFront = new Runnable() {
+        @Override
+        public void run() {
+            if (web == null || permStep >= 0) return;
+            try {
+                startActivity(new Intent(MainActivity.this, MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+            } catch (Exception ignored) {
+                // Ohne „über anderen Apps anzeigen" lässt Android das ab Version 10 nicht zu
             }
         }
     };
@@ -97,6 +114,19 @@ public class MainActivity extends Activity {
         hideSystemUi();
         // Zurück aus einer Einstellungsseite: nächste Erlaubnis oder die Tafel
         if (permStep >= 0) continuePermissions();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        main.removeCallbacks(backToFront);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Nur die Tafel holt sich zurück, nicht die Einrichtung oder eine Erlaubnis-Seite
+        if (web != null && permStep < 0) main.postDelayed(backToFront, 30 * 1000L);
     }
 
     @Override
