@@ -90,7 +90,7 @@ export async function tvPage(req: Request, res: Response) {
   try {
     const site = await loadSite(sql, slug);
     if (!site || !Number.isInteger(n) || n < 1 || n > site.cfg.screens.length) return res.status(404).type('text').send('Unbekannter Bildschirm.');
-    const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos, BUILD);
+    const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos);
     return res.type('html').send(
       renderTvScreen({ slug, name: site.label, n, stamp, cfg: site.cfg, menu: site.menu, videos: site.videos, preview: req.query['vorschau'] !== undefined }),
     );
@@ -111,7 +111,7 @@ tvPublic.get(
     if (!site) return res.status(404).json({ error: 'not_found' });
     // Alle Fernseher eines Ladens fragen dieselbe Adresse: kurz am Rand zwischenspeichern, im Gerät nicht.
     res.set('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=20');
-    return res.json({ name: site.label, screens: screenList(site.cfg, site.menuStamp, site.videos, BUILD) });
+    return res.json({ name: site.label, screens: screenList(site.cfg, site.menuStamp, site.videos) });
   }),
 );
 

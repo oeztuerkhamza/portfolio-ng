@@ -170,10 +170,11 @@ export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: Re
 
 /**
  * Stempel eines Bildschirms: ändert sich, sobald sich etwas ändert, das er zeigt — seine Liste, eine
- * seiner Seiten, die Karte (nur wenn er Seiten zeigt), ein Video oder der Stand der Website (`build`,
- * damit eine neue Gestaltung nach dem Deploy auf allen Fernsehern ankommt).
+ * seiner Seiten, die Karte (nur wenn er Seiten zeigt) oder ein Video. Ein Deploy allein ändert ihn nicht,
+ * sonst lädt jeder Fernseher nach jedem Deploy neu; eine neue Gestaltung kommt spätestens mit dem
+ * täglichen Neuladen der Seite an.
  */
-export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[], build: string): string {
+export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[]): string {
   const screen = cfg.screens[index];
   if (!screen) return 'none';
   const pageIds = new Set(screen.items.map((i) => i.page).filter(Boolean));
@@ -184,14 +185,13 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     videos: videos.filter((v) => videoIds.has(v.id)).map((v) => v.url),
     menu: pageIds.size ? menuStamp : '',
     logo: cfg.logoUrl ?? '',
-    build,
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
 }
 
 /** Bildschirme für die Auswahl in der App und für den Abgleich: Nummer ab 1, Name, Stempel. */
-export function screenList(cfg: TvConfig, menuStamp: string, videos: readonly TvVideo[], build: string) {
-  return cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, v: screenStamp(cfg, i, menuStamp, videos, build) }));
+export function screenList(cfg: TvConfig, menuStamp: string, videos: readonly TvVideo[]) {
+  return cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, v: screenStamp(cfg, i, menuStamp, videos) }));
 }
 
 
