@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { config } from './config';
 import { CARD_THEMES, esc, httpsUrl, mailAddress, telHref, type CardLang } from './cards';
+import { PHOTO_VARIANTS, PHOTO_WIDTHS } from './photo-variants';
 
 /**
  * Speisekarten für Kunden: /m/<slug>.
@@ -1819,7 +1820,27 @@ function veggieRain(site: string, seed: number): string {
   return `<div class="fall" aria-hidden="true">${bits.join('')}</div>`;
 }
 
+/**
+ * srcset mit den kleinen WebP-Kopien (scripts/menu-photo-variants.mjs) für eigene Fotos;
+ * fremde oder noch nicht verkleinerte Fotos bleiben beim Original.
+ */
+export function photoSrcset(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return '';
+  }
+  const hash = /(^|\.)breisgau-digital\.de$/.test(u.hostname) ? PHOTO_VARIANTS[u.pathname] : undefined;
+  if (!hash) return '';
+  const dir = u.pathname.slice(0, u.pathname.lastIndexOf('/'));
+  const name = u.pathname.slice(dir.length + 1).replace(/\.[^.]+$/, '');
+  const set = PHOTO_WIDTHS.map((w) => `${u.origin}${dir}/klein/${name}-${w}.webp?h=${hash} ${w}w`).join(', ');
+  return ` srcset="${esc(set)}" sizes="(max-width: 640px) 80vw, 420px"`;
+}
+
 export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: RenderOptions = {}): string {
+  let photoN = 0;
   const t = THEMES[menu.theme] ?? THEMES.warm;
   const offered = menuLangs(menu);
   const fallback: MenuLang = MENU_LANGS.includes(menu.lang) ? menu.lang : 'de';
@@ -1911,7 +1932,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
             ? `<button type="button" class="add" data-n="${esc(o.name)}" data-c="${priceCents(o.price) ?? ''}" aria-label="${esc(`${ol.add}: ${it.name}`)}">+</button>`
             : '';
           const img = httpsUrl(it.img);
-          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}" alt="${esc(it.name)}" loading="lazy" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}${o.marks ? `<sup class="codes" dir="ltr">${esc(o.marks)}</sup>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
+          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}"${photoSrcset(img)} alt="${esc(it.name)}" loading="${photoN++ < 2 ? 'eager' : 'lazy'}" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}${o.marks ? `<sup class="codes" dir="ltr">${esc(o.marks)}</sup>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
         })
         .join('')}</ul>${fold ? '</details>' : ''}</section>`,
     )

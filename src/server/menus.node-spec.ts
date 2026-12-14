@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { ALLERGENS, buildOrder, hoursSpec, openAt, priceText, parseSteps, parseTags, tagsText, demoMenu, localize, menuData, menuText, newTableToken, parseMenuText, priceCents, publicMenu, renderMenu, type Menu } from './menus';
+import { ALLERGENS, buildOrder, hoursSpec, openAt, priceText, parseSteps, parseTags, tagsText, demoMenu, localize, menuData, menuText, newTableToken, parseMenuText, photoSrcset, priceCents, publicMenu, renderMenu, type Menu } from './menus';
+import { PHOTO_VARIANTS, PHOTO_WIDTHS } from './photo-variants';
 
 /**
  * Tests der Kunden-Speisekarten (/m/<slug>). Der Inhalt kommt aus der
@@ -744,5 +747,26 @@ describe('publicMenu', () => {
     assert.equal(it.desc, 'minced lamb skewer');
     assert.equal(it.price, '16,90');
     assert.deepEqual(it.allergens, ['milch']);
+  });
+});
+
+describe('kleine Fotos für die QR-Karte', () => {
+  test('Liste passt zu den Dateien (sonst: node scripts/menu-photo-variants.mjs)', () => {
+    for (const [path, hash] of Object.entries(PHOTO_VARIANTS)) {
+      const file = `public${path}`;
+      assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10), hash, `${path} wurde ausgetauscht`);
+      const dir = path.slice(0, path.lastIndexOf('/'));
+      const name = path.slice(dir.length + 1).replace(/\.[^.]+$/, '');
+      for (const w of PHOTO_WIDTHS) assert.ok(existsSync(`public${dir}/klein/${name}-${w}.webp`), `${name}-${w}.webp fehlt`);
+    }
+  });
+
+  test('srcset nur für eigene, verkleinerte Fotos', () => {
+    const [path, hash] = Object.entries(PHOTO_VARIANTS)[0]!;
+    const set = photoSrcset(`https://breisgau-digital.de${path}?v=1`);
+    assert.match(set, new RegExp(`klein/[^ ]+-480\\.webp\\?h=${hash} 480w, `));
+    assert.match(set, / sizes="/);
+    assert.equal(photoSrcset('https://example.com' + path), '');
+    assert.equal(photoSrcset('https://breisgau-digital.de/menu/x/fotos/neu.jpg'), '');
   });
 });
