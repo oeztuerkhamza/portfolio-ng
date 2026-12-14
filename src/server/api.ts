@@ -390,8 +390,11 @@ export async function menuJson(req: Request, res: Response) {
     const [row] = await sql`select data, updated_at from menus where slug = ${slug} and active`;
     const data = row ? menuData(row['data']) : null;
     if (!data) return res.status(404).json({ error: 'not found' });
+    // ?l=en: Rubriken und Gerichte aus der Übersetzung; unbekannte Sprache = Hauptsprache.
+    const l = str(req.query['l'], 5);
+    const lang = (MENU_LANGS as readonly string[]).includes(l ?? '') ? (l as Menu['lang']) : undefined;
     res.set('Cache-Control', 'public, max-age=300');
-    return res.json({ updatedAt: new Date(row!['updated_at'] as string).toISOString(), ...publicMenu(data) });
+    return res.json({ updatedAt: new Date(row!['updated_at'] as string).toISOString(), lang: lang ?? null, ...publicMenu(data, lang) });
   } catch (err) {
     console.error('[m.json]', err);
     return res.status(500).json({ error: 'failed' });

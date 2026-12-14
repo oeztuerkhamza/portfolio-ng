@@ -308,14 +308,16 @@ export interface PublicMenu {
   categories: MenuCategory[];
 }
 
-export function publicMenu(d: MenuData): PublicMenu {
+/** `lang`: Rubriken und Gerichte aus der Übersetzung, sonst in der Hauptsprache. */
+export function publicMenu(d: MenuData, lang?: MenuLang): PublicMenu {
+  const categories = lang ? localize(d, lang) : d.categories;
   return {
     name: d.name,
     address: d.address,
     phone: d.phone,
     footnote: d.footnote,
     allergenFilter: d.allergenFilter,
-    categories: d.categories.map((c) => ({
+    categories: categories.map((c) => ({
       title: c.title,
       note: c.note,
       img: c.img,

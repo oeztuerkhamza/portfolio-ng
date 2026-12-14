@@ -736,4 +736,13 @@ describe('publicMenu', () => {
     assert.deepEqual(publicMenu(d).categories[0]!.items[0], { num: '37', name: 'Adana', price: '16,90', desc: undefined, img: undefined, diet: 'vegan', allergens: ['gluten'] });
     assert.equal(publicMenu(d).categories[0]!.hours, '11:30-16:00');
   });
+
+  test('mit Sprache: Namen aus der Übersetzung, Preise und Allergene vom Original', () => {
+    const d = menuData({ name: 'Divan', translations: { en: '# Grill\nAdana kebab | 16,90 | minced lamb skewer' }, categories: [{ title: 'Grill', items: [{ name: 'Adana', price: '16,90', allergens: ['milch'] }] }] })!;
+    const it = publicMenu(d, 'en').categories[0]!.items[0]!;
+    assert.equal(it.name, 'Adana kebab');
+    assert.equal(it.desc, 'minced lamb skewer');
+    assert.equal(it.price, '16,90');
+    assert.deepEqual(it.allergens, ['milch']);
+  });
 });
