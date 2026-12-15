@@ -123,7 +123,7 @@ export function tagsText(i: { diet?: Diet; allergens?: Allergen[]; additives?: A
 
 export interface MenuItem {
   name: string;
-  /** Nummer auf der gedruckten Karte, z. B. „37" oder „M4" (Mittagsmenü); steht vor dem Namen. */
+  /** Nummer auf der gedruckten Karte, z. B. „37", „M4" (Mittagsmenü) oder „129/130" (zwei Sorten in einem Eintrag); steht vor dem Namen. */
   num?: string;
   /** Freitext, damit „9,50", „ab 12" oder „0,3 l 4,20 / 0,5 l 5,80" möglich sind. */
   price?: string;
@@ -255,7 +255,7 @@ const menuMarks = (v: unknown): string | undefined => {
 
 const menuNum = (v: unknown): string | undefined => {
   const s = typeof v === 'string' ? v.trim() : '';
-  return /^[A-Za-z]{0,3}\d{1,3}$/.test(s) ? s : undefined;
+  return /^[A-Za-z]{0,3}\d{1,3}(?:\/\d{1,3})?$/.test(s) ? s : undefined;
 };
 
 /** „11:30-16:00" (Uhrzeiten 0:00-23:59); alles andere ist keine Zeitangabe. */
@@ -528,8 +528,8 @@ export function parseMenuText(src: unknown): MenuCategory[] {
     // Davor (oder allein am Ende) können Angaben in eckigen Klammern stehen: [vegetarisch; milch, eier].
     const tags = parts.length > 1 && /^\[[^\]]*\]$/.test(parts[parts.length - 1]!) ? parseTags(parts.pop()!) : {};
     const [first, price, ...desc] = parts;
-    // Eine Nummer steht mit Punkt vor dem Namen: „37. Musakka", „M4. Hindi Salatasi".
-    const nm = /^([A-Za-z]{0,3}\d{1,3})\.\s+(.+)$/.exec(first ?? '');
+    // Eine Nummer steht mit Punkt vor dem Namen: „37. Musakka", „M4. Hindi Salatasi", zwei Sorten unter einem Eintrag „206/208. Radler".
+    const nm = /^([A-Za-z]{0,3}\d{1,3}(?:\/\d{1,3})?)\.\s+(.+)$/.exec(first ?? '');
     const name = nm ? nm[2]! : first;
     const num = nm ? nm[1] : undefined;
     if (name) cat.items.push({ name, ...(num ? { num } : {}), price: price || undefined, desc: desc.join(' | ') || undefined, ...(img ? { img } : {}), ...tags });
