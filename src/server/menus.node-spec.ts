@@ -107,8 +107,8 @@ describe('renderMenu', () => {
     assert.equal(data.categories[0]!.items[1]!.num, undefined);
     assert.equal(menuData({ name: 'X', categories: [{ title: 'Bier', items: [{ name: 'Radler', num: '206/208' }] }] })!.categories[0]!.items[0]!.num, '206/208');
     const m: Menu = { slug: 'x', lang: 'de', theme: 'orient', preview: false, data };
-    assert.ok(renderMenu(m, 'https://breisgaudigital.de').includes('<span class="num">M1</span>Salat'));
-    assert.ok(renderMenu({ ...m, lang: 'en' }, 'https://breisgaudigital.de', { lang: 'en' } as never).includes('<span class="num">M1</span>Salad'));
+    assert.ok(renderMenu(m, 'https://breisgaudigital.de').includes('<span class="num">M1</span><span class="nt">Salat'));
+    assert.ok(renderMenu({ ...m, lang: 'en' }, 'https://breisgaudigital.de', { lang: 'en' } as never).includes('<span class="num">M1</span><span class="nt">Salad'));
   });
 
   test('maskiert Inhalt aus der Datenbank', () => {

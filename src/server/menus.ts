@@ -671,6 +671,11 @@ body{background-size:420px 420px,auto;counter-reset:sec}
   background-size:96px 120px,auto,auto;background-position:center top,0 0,0 0;box-shadow:inset 0 -1px 0 ${brass}}
 .hero::after{display:none}
 .hero>*{translate:0 calc(var(--p,0) * 70px)}
+.hero{isolation:isolate}
+.hshow{position:absolute;inset:0;z-index:-1;translate:none;overflow:hidden}
+.hshow i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:hshow 36s linear infinite}
+.hshow::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 42%,rgba(18,12,7,.55),rgba(18,12,7,.25) 70%,transparent),linear-gradient(rgba(18,12,7,.55),rgba(18,12,7,.35) 40%,rgba(18,12,7,.8))}
+@keyframes hshow{0%{opacity:0;transform:scale(1.04)}4%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1.13)}100%{opacity:0;transform:scale(1.13)}}
 .seal{display:block;width:118px;height:118px;margin:0 auto 14px;overflow:visible;rotate:calc(var(--p,0) * 40deg)}
 .seal .ring{fill:none;stroke:${brass};stroke-width:1.1}
 .seal .ring+.ring{stroke-width:.6;stroke-opacity:.7}
@@ -790,7 +795,7 @@ html.seen .intro,.intro.skip{display:none}
 .hero .langs{animation-delay:calc(var(--h) + .44s)}
 .menu{animation:settle 1.2s cubic-bezier(.2,.8,.2,1) calc(var(--h) - .5s) both}
 @keyframes settle{from{opacity:.4;transform:scale(1.025)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.intro,.cinders,.prog{display:none}.brook,.menu,.hero .seal,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:none}.hero>*{translate:none}.seal{rotate:none}}
+@media (prefers-reduced-motion:reduce){.hshow i{animation:none}.hshow i:first-child{opacity:1}.intro,.cinders,.prog{display:none}.brook,.menu,.hero .seal,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs{animation:none}.hero>*{translate:none}.seal{rotate:none}}
 `,
   };
 }
@@ -798,6 +803,11 @@ html.seen .intro,.intro.skip{display:none}
 /** Siegel mit Sichel und Umschrift; `id` trennt die Pfade, wenn das Siegel zweimal auf der Seite steht. */
 /** Foto einer alten Sichel (Udmurtisches Nationalmuseum, 1930er, Wikimedia Commons, CC0), freigestellt und gespiegelt. */
 const SMITH_SICKLE = '/menu/themes/schmiede-sichel.webp';
+
+/** Fotos des Hauses (Sichelschmiede, Dezember 2026) hinter dem Kopf: blenden langsam ineinander, je 6 s. */
+const SMITH_PHOTOS = [1, 2, 3, 4, 5, 6].map((n) => `/menu/sichelschmiede/haus-${n}.webp`);
+const smithShow = () =>
+  `<div class="hshow" aria-hidden="true">${SMITH_PHOTOS.map((src, k) => `<i style="background-image:url(${src});animation-delay:${k * 6 - 1}s"></i>`).join('')}</div>`;
 
 function smithSeal(id: string, ring: string): string {
   return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sr${id}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs><circle class="ring" cx="60" cy="60" r="56"/><circle class="ring" cx="60" cy="60" r="38"/><text><textPath href="#sr${id}" textLength="276" lengthAdjust="spacing">${esc(ring)}</textPath></text><image class="blade photo" href="${SMITH_SICKLE}" x="24" y="31" width="72" height="58" preserveAspectRatio="xMidYMid meet"/></svg>`;
@@ -1322,6 +1332,11 @@ li.has-img{background:${t.soft};border:1px solid ${t.line};border-radius:20px;ov
 .row{display:flex;align-items:baseline;gap:8px}
 .name{font:600 1.05rem/1.3 ${SERIF}}
 .num{display:inline-block;min-width:2.1em;margin-right:.35em;font-size:1.16em;font-weight:800;color:${t.accent};font-variant-numeric:tabular-nums}
+/* Nummer in eigener Spalte: bricht der Name um, steht die zweite Zeile unter dem Namen, nicht unter der Nummer */
+ul:not(.mini) .name:has(>.num){display:flex;align-items:baseline;min-width:0}
+ul:not(.mini) li:has(.name>.num) .desc{padding-inline-start:3rem}
+ul:not(.mini) .name>.num{flex:0 0 auto}
+.nt{min-width:0}
 .dots{flex:1 1 1rem;min-width:.8rem;border-bottom:2px dotted ${t.line};transform:translateY(-.3em)}
 .price{flex:0 0 auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:${t.accent}}
 .ph{position:relative;overflow:hidden;background:${t.line}}
@@ -1932,7 +1947,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
             ? `<button type="button" class="add" data-n="${esc(o.name)}" data-c="${priceCents(o.price) ?? ''}" aria-label="${esc(`${ol.add}: ${it.name}`)}">+</button>`
             : '';
           const img = httpsUrl(it.img);
-          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}"${photoSrcset(img)} alt="${esc(it.name)}" loading="${photoN++ < 2 ? 'eager' : 'lazy'}" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span>` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}${o.marks ? `<sup class="codes" dir="ltr">${esc(o.marks)}</sup>` : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
+          return `<li${img ? ' class="has-img"' : ''}${o.diet ? ` data-d="${o.diet}"` : ''}${o.allergens ? ` data-a="${o.allergens.join(' ')}"` : ''}>${img ? `<div class="ph"><img class="dish" src="${esc(img)}"${photoSrcset(img)} alt="${esc(it.name)}" loading="${photoN++ < 2 ? 'eager' : 'lazy'}" decoding="async" /></div>` : ''}<div class="txt"><div class="row"><span class="name">${o.num ? `<span class="num">${esc(o.num)}</span><span class="nt">` : ''}${esc(it.name)}${o.diet ? `<span class="tag">${esc(o.diet === 'vegan' ? fl.vegan : fl.vegetarian)}</span>` : ''}${codes ? codeHtml(o) : ''}${o.marks ? `<sup class="codes" dir="ltr">${esc(o.marks)}</sup>` : ''}${o.num ? '</span>' : ''}</span>${it.price ? `<span class="dots" aria-hidden="true"></span><span class="price">${esc(priceText(it.price))}</span>` : ''}${add}</div>${origName(it, o)}${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}${codes ? '' : `${o.allergens?.length ? `<p class="contains">${esc(fl.contains)}: ${o.allergens.map((a) => esc(al[a])).join(', ')}</p>` : ''}${o.additives?.length ? `<p class="contains">${esc(adl.title)}: ${o.additives.map((a) => esc(adl.names[a])).join(', ')}</p>` : ''}`}</div></li>`;
         })
         .join('')}</ul>${fold ? '</details>' : ''}</section>`,
     )
@@ -2073,6 +2088,7 @@ ${grand || flame || smith || palace ? `<script>(function(){var i=document.queryS
 <header class="hero">
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
 ${menu.theme === 'kebap' ? `<div class="embers" aria-hidden="true">${'<i></i>'.repeat(10)}</div>` : ''}
+${smith ? smithShow() : ''}
 ${smith ? `<div class="cinders" aria-hidden="true">${[8, 21, 34, 47, 59, 71, 83, 92].map((x, k) => `<i style="left:${x}%;animation-delay:${(k * 1.37) % 9}s;--x:${k % 2 ? -18 : 24}px"></i>`).join('')}</div><div class="brook" aria-hidden="true"></div>` : ''}
 ${smith ? smithSeal('h', sealRing) : logo ? `<img class="logo" src="${esc(logo)}" alt="" />` : ''}
 ${smith && logo ? `<h1 class="wmh"><img class="wm" src="${esc(logo)}" alt="${esc(d.name)}" /></h1>` : `<h1>${esc(d.name)}</h1>`}
