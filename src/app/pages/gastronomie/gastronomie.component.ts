@@ -38,9 +38,12 @@ export class GastronomieComponent implements OnInit {
     { id: 'web', icon: 'globe' },
   ];
 
-  /** Referenzen; `menu` ist die öffentliche Karte unter /m/<slug>/karte. */
-  readonly refs = [
-    { id: 'divan', img: 'speisekarte/divan-3-schritt.webp', w: 540, h: 1168, menu: 'divan' },
+  /**
+   * Referenzen; `menu` ist die öffentliche Karte unter /m/<slug>/karte,
+   * `site` die Homepage, wenn wir sie auch gebaut haben.
+   */
+  readonly refs: { id: string; img: string; w: number; h: number; menu: string; site?: string }[] = [
+    { id: 'divan', img: 'gastro/divan-website.webp', w: 600, h: 800, menu: 'divan', site: 'https://www.divan-freiburg.de/' },
     { id: 'palace', img: 'gastro/palace-tv.webp', w: 540, h: 960, menu: 'palace' },
     { id: 'fk', img: 'gastro/freiburger-kebap-druck.webp', w: 720, h: 1021, menu: 'freiburger-kebap' },
     { id: 'sichel', img: 'gastro/sichelschmiede.webp', w: 540, h: 1168, menu: 'sichelschmiede' },

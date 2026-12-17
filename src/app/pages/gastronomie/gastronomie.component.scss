@@ -269,6 +269,12 @@
   line-height: 1.55;
 }
 
+.ga-ref-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
 .ga-ref-link {
   display: inline-flex;
   align-items: center;

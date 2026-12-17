@@ -129,7 +129,7 @@
     <ul class="ga-refs">
       @for (r of refs; track r.id) {
         <li class="ga-ref">
-          <a [href]="origin + '/m/' + r.menu + '/karte'" target="_blank" rel="noopener" class="ga-ref-shot">
+          <a [href]="r.site ?? origin + '/m/' + r.menu + '/karte'" target="_blank" rel="noopener" class="ga-ref-shot">
             <img
               [src]="'/assets/images/' + r.img"
               [width]="r.w"
@@ -142,9 +142,16 @@
           <p class="ga-ref-tag">{{ i18n.t('ga.ref.' + r.id + '.tag') }}</p>
           <h3 class="ga-ref-name">{{ i18n.t('ga.ref.' + r.id + '.t') }}</h3>
           <p class="ga-ref-text">{{ i18n.t('ga.ref.' + r.id + '.d') }}</p>
-          <a [href]="origin + '/m/' + r.menu + '/karte'" target="_blank" rel="noopener" class="ga-ref-link">
-            {{ i18n.t('ga.ref.open') }} <app-icon name="arrow" />
-          </a>
+          <p class="ga-ref-links">
+            @if (r.site) {
+              <a [href]="r.site" target="_blank" rel="noopener" class="ga-ref-link">
+                {{ i18n.t('ga.ref.site') }} <app-icon name="arrow" />
+              </a>
+            }
+            <a [href]="origin + '/m/' + r.menu + '/karte'" target="_blank" rel="noopener" class="ga-ref-link">
+              {{ i18n.t('ga.ref.open') }} <app-icon name="arrow" />
+            </a>
+          </p>
         </li>
       }
     </ul>
