@@ -809,6 +809,12 @@ const SMITH_PHOTOS = [1, 2, 3, 4, 5, 6].map((n) => `/menu/sichelschmiede/haus-${
 const smithShow = () =>
   `<div class="hshow" aria-hidden="true">${SMITH_PHOTOS.map((src, k) => `<i style="background-image:url(${src});animation-delay:${k * 6 - 1}s"></i>`).join('')}</div>`;
 
+/** Divan (Theme „orient"): drei Fotos des Gastraums (Dezember 2026) blenden hinter dem Kopf ineinander, je 6 s. */
+const DIVAN_SLUG = 'divan';
+const DIVAN_PHOTOS = ['tisch-vorhang', 'tische-theke', 'wandbild-derwische'].map((n) => `/menu/divan/${n}.webp`);
+const divanShow = () =>
+  `<div class="dshow" aria-hidden="true">${DIVAN_PHOTOS.map((src, k) => `<i style="background-image:url(${src});animation-delay:${k * 6 - 1}s"></i>`).join('')}</div>`;
+
 function smithSeal(id: string, ring: string): string {
   return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sr${id}" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs><circle class="ring" cx="60" cy="60" r="56"/><circle class="ring" cx="60" cy="60" r="38"/><text><textPath href="#sr${id}" textLength="276" lengthAdjust="spacing">${esc(ring)}</textPath></text><image class="blade photo" href="${SMITH_SICKLE}" x="24" y="31" width="72" height="58" preserveAspectRatio="xMidYMid meet"/></svg>`;
 }
@@ -975,6 +981,13 @@ html.seen .intro,.intro.skip{display:none}
 .dust i:nth-child(11){left:93%;animation-delay:8.1s;animation-duration:9.5s}
 .dust i:nth-child(12){left:4%;animation-delay:5s;width:3px;height:3px;animation-duration:12.5s}
 @keyframes dust{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:.95}70%{opacity:.7}100%{transform:translate(26px,-460px) scale(1.15);opacity:0}}
+/* Divan: Fotos des Gastraums blenden hinter dem Kopf ineinander */
+.hero:has(.dshow){isolation:isolate}
+.dshow{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.dshow i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:dshow 18s linear infinite}
+.dshow::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 50% at 50% 45%,rgba(44,6,17,.6),rgba(44,6,17,.3) 70%,transparent),linear-gradient(rgba(44,6,17,.62),rgba(44,6,17,.38) 40%,rgba(44,6,17,.88))}
+@keyframes dshow{0%{opacity:0;transform:scale(1.04)}8%{opacity:1}33%{opacity:1}41%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.dshow i{animation:none}.dshow i:first-child{opacity:1}}
 @media (prefers-reduced-motion:reduce){.intro,.dust{display:none}.welcome>*,.hero h1,.hero .tagline,.hero .orn,.hero .where,.hero .langs,.cta>*,.foot,.orn i{animation:none}}
 .cta .btn.lunch.lunch{background:#fffaf0;border:2px solid #d9a93f;color:#7a1226;box-shadow:0 8px 20px -12px rgba(120,80,0,.6),inset 0 0 0 3px #fffaf0,inset 0 0 0 4px rgba(217,169,63,.55)}
 .btn:not(.lunch),#wopen{background:linear-gradient(180deg,#fdeeb4,#e3b44c 55%,#b98322);border:1px solid #f4d98a;color:#4a0b17;font-weight:700;box-shadow:0 8px 22px -10px rgba(120,80,0,.7)}
@@ -2046,6 +2059,7 @@ export function renderMenu(menu: Menu, base = config.siteUrl || '', opts: Render
   const flame = menu.theme === 'kebap';
   const smith = menu.theme === 'schmiede';
   const palace = menu.theme === 'palace';
+  const divanPhotos = grand && menu.slug === DIVAN_SLUG;
   // Auftauchen beim Scrollen, Kopf bleibt zurück, Fortschrittslinie: dasselbe Skript für „schmiede" und „palace".
   const reveal = smith || palace;
   const sealRing = `${d.name} · ${/\d{5}\s+(.+)$/.exec(d.address ?? '')?.[1] ?? ''} · `.toUpperCase();
@@ -2086,6 +2100,7 @@ ${palace ? `<div class="prog" aria-hidden="true"></div><div class="intro" aria-h
 ${grand || flame || smith || palace ? `<script>(function(){var i=document.querySelector('.intro');if(i)i.addEventListener('click',function(){i.classList.add('skip');document.documentElement.classList.add('seen')});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.langs a'))try{sessionStorage.setItem('intro:${esc(menu.slug)}','1')}catch(x){}})})();</script>` : ''}
 <main class="menu">
 <header class="hero">
+${divanPhotos ? divanShow() : ''}
 ${grand ? `<div class="dust" aria-hidden="true">${'<i></i>'.repeat(12)}</div>` : ''}
 ${menu.theme === 'kebap' ? `<div class="embers" aria-hidden="true">${'<i></i>'.repeat(10)}</div>` : ''}
 ${smith ? smithShow() : ''}

@@ -150,6 +150,13 @@ describe('renderMenu', () => {
     assert.ok(!renderMenu(menu()).includes('.hero::before'));
   });
 
+  test('Divan: Fotos des Gastraums hinter dem Kopf, nur bei der Divan-Karte', () => {
+    const divan = renderMenu({ ...menu(), slug: 'divan', theme: 'orient' });
+    assert.ok(divan.includes('<div class="dshow"'));
+    for (const n of ['tisch-vorhang', 'tische-theke', 'wandbild-derwische']) assert.ok(divan.includes(`/menu/divan/${n}.webp`), n);
+    assert.ok(!renderMenu({ ...menu(), theme: 'orient' }).includes('<div class="dshow"'));
+  });
+
   test('Theme „kebap": Glut im Kopf, Logo statt Schriftzug, eigener Eingang ohne die Türen von „orient"', () => {
     const kebap = renderMenu({ ...menu({ logoUrl: 'https://breisgaudigital.de/menu/x/logo.png' }), theme: 'kebap' });
     assert.ok(kebap.includes('<div class="embers" aria-hidden="true">'));
