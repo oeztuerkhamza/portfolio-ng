@@ -2,7 +2,7 @@
 // Das Grundgerüst (page-hero, section, card, check-list, stepper) kommt aus
 // styles.scss — hier steht nur, was diese Seite zusätzlich braucht.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .pd-grid {
   align-items: start;

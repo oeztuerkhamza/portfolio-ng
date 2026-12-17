@@ -1,6 +1,6 @@
 // Bildfeld: Knopf zum Aussuchen, danach Vorschaubild mit zwei Textknöpfen.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .if-field {
   display: grid;

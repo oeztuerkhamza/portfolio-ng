@@ -31,7 +31,7 @@ import { IconComponent } from '../icon/icon.component';
   `,
   styles: [
     `
-      @import '../../../styles/variables';
+      @use '../../../styles/variables' as *;
 
       :host {
         display: block;

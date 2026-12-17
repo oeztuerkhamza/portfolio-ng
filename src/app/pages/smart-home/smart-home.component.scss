@@ -1,5 +1,5 @@
-@import "../../../styles/variables";
-@import "../../../styles/product-page";
+@use "../../../styles/variables" as *;
+@use "../../../styles/product-page" as *;
 
 .abo {
   margin-top: 2rem;

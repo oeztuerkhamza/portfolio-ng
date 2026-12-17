@@ -1,5 +1,5 @@
-@import "../../../styles/variables";
-@import "../../../styles/product-page";
+@use "../../../styles/variables" as *;
+@use "../../../styles/product-page" as *;
 
 // Produktseite Digitale Einladung. Pakete kommen aus _product-page.scss,
 // Seitenkopf, Karten, Ablauf, FAQ und Abschluss-Box aus dem UI-Kit.

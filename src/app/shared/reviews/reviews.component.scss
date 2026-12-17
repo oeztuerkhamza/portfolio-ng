@@ -1,7 +1,7 @@
 // Bewertungsabschnitt. Gedreht wird mit Schnappscrollen, nicht mit einem
 // Zeitgeber: was von allein weiterläuft, verliert jeden, der langsam liest.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .rv-score {
   margin: 1rem 0 0;

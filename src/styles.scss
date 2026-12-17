@@ -1,7 +1,8 @@
 // ============================================
 // GLOBAL STYLES — BREISGAU DIGITAL
 // ============================================
-@import "styles/variables";
+@use "sass:meta";
+@use "styles/variables" as *;
 
 // --- Reset & Base ---
 *,
@@ -417,7 +418,7 @@ button {
 }
 
 // --- Gemeinsame Bausteine aller Seiten ---
-@import "styles/ui";
+@include meta.load-css("styles/ui");
 
 // --- Mobile Aktionsleiste ---
 // Unter 900 px sitzt unten die Leiste „Anrufen · WhatsApp · Anfrage"; der

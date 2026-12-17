@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 // Fallstudie. Seitenkopf, Karten, Listen und Abschluss-Box kommen aus dem
 // UI-Kit (src/styles/_ui.scss).

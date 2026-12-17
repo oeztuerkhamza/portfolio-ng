@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 // Startseite. Karten, Listen, Ablauf, FAQ und Abschluss-Box kommen aus dem
 // UI-Kit (src/styles/_ui.scss); hier steht nur, was es nur hier gibt.

@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 // Seite „Digitale Speisekarte". Kopf, Karten, Ablauf, FAQ und Abschluss-Box
 // kommen aus dem UI-Kit (src/styles/_ui.scss); hier stehen die Handy-Bilder

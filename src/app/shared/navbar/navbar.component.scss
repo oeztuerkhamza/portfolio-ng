@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 // Ab dieser Breite passt die volle Navigation in eine Zeile.
 $bp-nav: 1180px;

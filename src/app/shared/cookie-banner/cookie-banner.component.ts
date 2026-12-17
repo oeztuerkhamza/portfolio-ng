@@ -50,7 +50,7 @@ const TEXT: Record<Lang, { text: string; link: string; accept: string; decline: 
   `,
   styles: [
     `
-      @import '../../../styles/variables';
+      @use '../../../styles/variables' as *;
 
       .cookie-banner {
         position: fixed;

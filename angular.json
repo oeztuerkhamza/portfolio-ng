@@ -79,7 +79,16 @@
               "entry": "src/server.ts"
             },
             "allowedCommonJsDependencies": [
-              "qrcode-generator"
+              "qrcode-generator",
+              "jspdf",
+              "canvg",
+              "core-js",
+              "dompurify",
+              "fflate",
+              "html2canvas",
+              "raf",
+              "rgbcolor",
+              "standardwebhooks"
             ]
           },
           "configurations": {
@@ -118,7 +127,10 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "proxyConfig": "proxy.conf.json"
+            "proxyConfig": "proxy.conf.json",
+            "prebundle": {
+              "exclude": ["zod", "@anthropic-ai/sdk"]
+            }
           }
         },
         "extract-i18n": {

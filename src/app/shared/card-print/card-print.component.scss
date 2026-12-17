@@ -5,7 +5,7 @@
 // Spalte daneben gerade ist. Ein Foto der Karte würde falsch, sobald sich am
 // Aufbau etwas ändert — das hier nicht.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .pr {
   display: grid;

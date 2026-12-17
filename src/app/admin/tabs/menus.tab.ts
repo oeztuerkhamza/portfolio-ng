@@ -305,11 +305,11 @@ export class MenusTab implements OnInit, OnDestroy {
   readonly theme = signal<Theme>('warm');
   readonly lang = signal<Lang>('de');
   readonly customerId = signal('');
-  readonly fields = signal<Record<string, string>>({});
+  readonly fields = signal<Partial<Record<string, string>>>({});
   readonly text = signal('');
-  readonly trans = signal<Record<string, string>>({});
+  readonly trans = signal<Partial<Record<string, string>>>({});
   /** Alt not in den übrigen Sprachen (data.footnotes). */
-  readonly footTrans = signal<Record<string, string>>({});
+  readonly footTrans = signal<Partial<Record<string, string>>>({});
   /** Was das Formular nicht selbst bearbeitet (z. B. fullOnly, allergenFilter, welcome): bleibt beim Speichern erhalten. */
   private readonly extra = signal<Record<string, unknown>>({});
   readonly newTable = signal('');
@@ -447,7 +447,7 @@ export class MenusTab implements OnInit, OnDestroy {
       data: {
         ...this.extra(),
         ...this.fields(),
-        footnotes: Object.fromEntries(Object.entries(this.footTrans()).filter(([l, v]) => l !== this.lang() && v.trim())),
+        footnotes: Object.fromEntries(Object.entries(this.footTrans()).filter(([l, v]) => l !== this.lang() && v?.trim())),
       },
       text: this.text(),
       translations: Object.fromEntries(Object.entries(this.trans()).filter(([l]) => l !== this.lang())),

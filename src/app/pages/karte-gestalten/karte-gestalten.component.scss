@@ -1,7 +1,7 @@
 // Kartengestalter: Bogen links, Vorschau rechts.
 // Das Grundgerüst kommt aus styles.scss; hier steht nur das Eigene.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .cg-intro {
   max-width: 62ch;

@@ -1,7 +1,7 @@
 // Rahmen um die lebende Vorschau einer NFC-Karte.
 // Die Karte darin zeichnet der Server; hier steht nur das Telefon drumherum.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .cp {
   display: grid;

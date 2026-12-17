@@ -1,7 +1,7 @@
 // Seiten der eigenen NFC-Karten: /digitale-visitenkarte, /geschenkkarte.
 // Das Grundgerüst kommt aus styles.scss; hier steht nur das Eigene.
 
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 .kt-grid {
   align-items: center;

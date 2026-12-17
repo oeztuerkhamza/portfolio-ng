@@ -25,7 +25,7 @@ import { LocalizePipe } from '../../core/i18n/localize.pipe';
   `,
   styles: [
     `
-      @import '../../../styles/variables';
+      @use '../../../styles/variables' as *;
       .container { @include container; }
       .nf { min-height: 70vh; display: flex; align-items: center; }
     `,

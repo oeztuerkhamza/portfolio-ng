@@ -1,5 +1,5 @@
-@import "../../../styles/variables";
-@import "../../../styles/product-page";
+@use "../../../styles/variables" as *;
+@use "../../../styles/product-page" as *;
 
 // ── Produktformen ───────────────────────────────
 .form-card {

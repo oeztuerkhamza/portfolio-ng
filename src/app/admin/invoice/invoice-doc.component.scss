@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@use "../../../styles/variables" as *;
 
 // DIN-A4-Rechnung nach DIN 5008 (Form B). Alle Maße in mm, damit Vorschau und
 // Druck übereinstimmen. Läuft ohne Kapselung — alles hängt an .inv-sheet.
