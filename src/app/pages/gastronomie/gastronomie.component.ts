@@ -1,11 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { breadcrumbSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { COMPANY, whatsappUrl } from '../../core/data/company.data';
-import { GASTRO_EXTRAS, GASTRO_PLANS, GASTRO_PRICE_FROM, GastroPlan } from '../../core/data/gastro.data';
+import { GASTRO_EXTRAS, GASTRO_PLANS, GASTRO_PRICE_FROM, GastroId, GastroPlan } from '../../core/data/gastro.data';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { GASTRONOMIE_CONTENT } from './gastronomie.content';
 
@@ -31,6 +31,40 @@ export class GastronomieComponent implements OnInit {
   readonly plans = GASTRO_PLANS;
   readonly extras = GASTRO_EXTRAS;
 
+  /** Nutzen für den Wirt; Bilder unter assets/images/gastro/nutzen-*.webp, 600 × 300 (Ausschnitte aus Divan und Palace). */
+  readonly gains: { id: string; icon: string; img: string; w: number; h: number }[] = [
+    { id: 'find', icon: 'search', img: 'nutzen-finden.webp', w: 600, h: 300 },
+    { id: 'happy', icon: 'chat', img: 'nutzen-sicher.webp', w: 600, h: 300 },
+    { id: 'reviews', icon: 'star', img: 'nutzen-bewertung.webp', w: 600, h: 300 },
+    { id: 'queue', icon: 'clock', img: 'nutzen-theke.webp', w: 600, h: 300 },
+  ];
+
+  /**
+   * Übernachtungen ausländischer Gäste in Freiburg 2023 nach Herkunft, mit den
+   * Kartensprachen, die sie lesen. Quelle: FWTM, Tourismusbilanz 2023
+   * (Pressemitteilung vom 01.03.2024), siehe `tourismSource`.
+   */
+  readonly origins: { id: string; n: number; langs: string }[] = [
+    { id: 'ch', n: 144802, langs: 'DE · FR · IT' },
+    { id: 'fr', n: 51912, langs: 'FR' },
+    { id: 'es', n: 46814, langs: 'ES' },
+    { id: 'asia', n: 46644, langs: '中文 · 한국어 · हिन्दी' },
+    { id: 'nl', n: 44897, langs: 'EN' },
+    { id: 'it', n: 39347, langs: 'IT' },
+    { id: 'us', n: 34368, langs: 'EN' },
+    { id: 'uk', n: 32066, langs: 'EN' },
+    { id: 'gulf', n: 10141, langs: 'العربية' },
+  ];
+  readonly originMax = Math.max(...this.origins.map((o) => o.n));
+  readonly tourismSource = 'https://fwtm.freiburg.de/fileadmin/user_upload/FWTM/PR/2024/0301_PM_Tourismusbilanz_2023.pdf';
+  /** Dasselbe Gericht (Nr. 14 im Divan) in vier Sprachen; Bilder sprache-<id>.webp, 480 × 677. */
+  readonly langShots = [
+    { id: 'en', name: 'English' },
+    { id: 'fr', name: 'Français' },
+    { id: 'zh', name: '中文' },
+    { id: 'ar', name: 'العربية' },
+  ];
+
   readonly services = [
     { id: 'qr', icon: 'nfc' },
     { id: 'tv', icon: 'monitor' },
@@ -48,13 +82,38 @@ export class GastronomieComponent implements OnInit {
     { id: 'fk', img: 'gastro/freiburger-kebap-druck.webp', w: 720, h: 1021, menu: 'freiburger-kebap' },
     { id: 'sichel', img: 'gastro/sichelschmiede.webp', w: 540, h: 1168, menu: 'sichelschmiede' },
   ];
+  /** Druckarbeiten; Bilder unter assets/images/gastro/druck-<img>.webp (1200 × 900). */
+  readonly prints = [
+    { id: 'fk', img: 'freiburger-kebap' },
+    { id: 'palace', img: 'palace' },
+    { id: 'sichel', img: 'sichelschmiede' },
+  ];
   readonly origin = SeoService.ORIGIN;
+
+  /**
+   * Rechner „Ab wann rechnet es sich?": Kosten im ersten Jahr (Einrichtung auf
+   * 12 Monate verteilt plus Monatsbetrag) geteilt durch den Rohertrag einer
+   * Bestellung. Rohertrag = Bon abzüglich 30 % Wareneinsatz (steht im Hinweis).
+   */
+  readonly calcPlan = signal<GastroId>('theke');
+  readonly calcBon = signal(15);
+  readonly calcPerMonth = computed(() => {
+    const plan = this.plans.find((p) => p.id === this.calcPlan())!;
+    const cost = plan.monthly + plan.setup / 12;
+    return Math.ceil(cost / (this.calcBon() * 0.7));
+  });
+  readonly calcPerWeek = computed(() => Math.max(1, Math.ceil(this.calcPerMonth() / 4.33)));
 
   readonly steps = [1, 2, 3, 4];
   readonly faqs = [1, 2, 3, 4, 5];
 
   constructor() {
     this.i18n.register(GASTRONOMIE_CONTENT);
+  }
+
+  /** Zahl im Format der Seitensprache (144.802 / 144,802). */
+  num(n: number): string {
+    return n.toLocaleString(this.i18n.lang() === 'en' ? 'en-GB' : 'de-DE');
   }
 
   pointList(plan: GastroPlan): number[] {

@@ -1,26 +1,202 @@
 <!-- Kopf -->
-<header class="page-hero">
-  <div class="container">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a [routerLink]="'/' | localize">{{ i18n.t('nav.home') }}</a>
-      <span class="sep" aria-hidden="true">/</span>
-      <span aria-current="page">{{ i18n.t('nav.gastro') }}</span>
-    </nav>
-    <div class="sec-head sec-head-center ga-head">
-      <p class="section-label">{{ i18n.t('ga.label') }}</p>
-      <h1 class="section-title" [innerHTML]="i18n.t('ga.title')"></h1>
-      <p class="section-subtitle">{{ i18n.t('ga.intro') }}</p>
+<header class="ga-hero">
+  <img class="ga-hero-bg" src="/assets/images/gastro/hero-bg.webp" width="1600" height="900" alt="" aria-hidden="true" fetchpriority="high" />
+  <div class="container ga-hero-grid">
+    <div class="ga-hero-copy">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a [routerLink]="'/' | localize">{{ i18n.t('nav.home') }}</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{{ i18n.t('nav.gastro') }}</span>
+      </nav>
+      <p class="ga-kicker">{{ i18n.t('ga.label') }}</p>
+      <h1 class="ga-hero-title" [innerHTML]="i18n.t('ga.title')"></h1>
+      <p class="ga-hero-lead">{{ i18n.t('ga.intro') }}</p>
       <div class="ga-actions">
-        <a [routerLink]="[]" fragment="pakete" class="btn btn-primary btn-large">
-          {{ i18n.t('ga.cta.plans') }} <app-icon name="arrow" />
+        <a [routerLink]="'/contact' | localize" [queryParams]="{ thema: 'gastro' }" fragment="anfrage" class="btn btn-light btn-large">
+          {{ i18n.t('ga.cta.talk') }} <app-icon name="arrow" />
         </a>
-        <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn-secondary btn-large">
-          <app-icon name="chat" /> {{ i18n.t('ga.cta.wa') }}
+        <a [routerLink]="[]" fragment="demo" class="btn btn-outline-light btn-large">
+          <app-icon name="nfc" /> {{ i18n.t('ga.cta.demo') }}
         </a>
       </div>
+      <ul class="ga-trust">
+        @for (n of [1, 2, 3, 4]; track n) {
+          <li><app-icon name="check" /> {{ i18n.t('ga.trust' + n) }}</li>
+        }
+      </ul>
+    </div>
+
+    <div class="ga-stage" aria-hidden="true">
+      <figure class="ga-tv">
+        <img src="/assets/images/gastro/hero-tv.webp" width="405" height="720" alt="" fetchpriority="high" />
+      </figure>
+      <figure class="ga-phone">
+        <img src="/assets/images/gastro/hero-handy.webp" width="390" height="780" alt="" fetchpriority="high" />
+      </figure>
+      <img class="ga-dish ga-dish-1" src="/assets/images/gastro/hero-grill.webp" width="480" height="360" alt="" />
+      <img class="ga-dish ga-dish-2" src="/assets/images/gastro/hero-box.webp" width="480" height="360" alt="" />
+      <span class="ga-bubble ga-bubble-1">Français · 中文 · <bdi lang="ar">العربية</bdi> · +12</span>
+      <span class="ga-bubble ga-bubble-2"><app-icon name="star" /> {{ i18n.t('ga.bubble.review') }}</span>
     </div>
   </div>
 </header>
+
+<!-- Im Einsatz -->
+<section class="ga-proof" aria-label="Referenzen">
+  <div class="container ga-proof-inner">
+    <p>{{ i18n.t('ga.proof') }}</p>
+    <ul>
+      <li>Divan Ocakbaşı</li>
+      <li>Palace Food</li>
+      <li>Freiburger Kebap</li>
+      <li>Sichelschmiede</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Probleme -->
+<section class="section section-white">
+  <div class="container">
+    <header class="sec-head sec-head-center">
+      <p class="section-label">{{ i18n.t('ga.pain.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.pain.title')"></h2>
+    </header>
+    <ol class="ga-pains">
+      @for (n of [1, 2, 3]; track n) {
+        <li class="ga-pain">
+          <p class="ga-pain-q">{{ i18n.t('ga.pain' + n + '.q') }}</p>
+          <p class="ga-pain-a"><app-icon name="arrow" /> {{ i18n.t('ga.pain' + n + '.a') }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- Nutzen -->
+<section class="section">
+  <div class="container">
+    <header class="sec-head sec-head-center">
+      <p class="section-label">{{ i18n.t('ga.gain.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.gain.title')"></h2>
+      <p class="section-subtitle">{{ i18n.t('ga.gain.sub') }}</p>
+    </header>
+    <div class="ga-gains">
+      @for (g of gains; track g.id) {
+        <article class="card ga-gain">
+          <img
+            class="ga-gain-img"
+            [src]="'/assets/images/gastro/' + g.img"
+            [width]="g.w"
+            [height]="g.h"
+            loading="lazy"
+            decoding="async"
+            [alt]="i18n.t('ga.gain.' + g.id + '.alt')"
+          />
+          <span class="icon-badge"><app-icon [name]="g.icon" /></span>
+          <h3 class="card-title">{{ i18n.t('ga.gain.' + g.id + '.t') }}</h3>
+          <p class="card-text">{{ i18n.t('ga.gain.' + g.id + '.d') }}</p>
+          <p class="ga-gain-how">{{ i18n.t('ga.gain.' + g.id + '.how') }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Live-Demo -->
+<section class="section section-white" id="demo">
+  <div class="container ga-demo">
+    <div class="ga-demo-copy">
+      <p class="section-label">{{ i18n.t('ga.demo.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.demo.title')"></h2>
+      <p class="section-subtitle">{{ i18n.t('ga.demo.sub') }}</p>
+      <div class="ga-demo-try">
+        <img class="ga-demo-qr" data-scan src="/assets/images/gastro/demo-qr.svg" width="180" height="180" [alt]="i18n.t('ga.demo.qr')" />
+        <div>
+          <p class="ga-demo-step" data-scan>{{ i18n.t('ga.demo.s1') }}</p>
+          <p class="ga-demo-step">{{ i18n.t('ga.demo.s2') }}</p>
+          <p class="ga-demo-step">{{ i18n.t('ga.demo.s3') }}</p>
+          <a [href]="origin + '/m/divan/karte'" target="_blank" rel="noopener" class="btn btn-primary">
+            {{ i18n.t('ga.demo.open') }} <app-icon name="arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+    <figure class="ga-demo-photo">
+      <img src="/assets/images/gastro/im-einsatz-divan.webp" width="600" height="800" loading="lazy" decoding="async" [alt]="i18n.t('ga.demo.photo')" />
+      <figcaption>{{ i18n.t('ga.demo.photo') }}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Sprachen -->
+<section class="section" id="sprachen">
+  <div class="container">
+    <header class="sec-head sec-head-center">
+      <p class="section-label">{{ i18n.t('ga.lang.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.lang.title')"></h2>
+      <p class="section-subtitle">{{ i18n.t('ga.lang.sub') }}</p>
+    </header>
+
+    <dl class="ga-stats">
+      <div>
+        <dt>{{ i18n.t('ga.lang.s1') }}</dt>
+        <dd>{{ i18n.t('ga.lang.s1.n') }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('ga.lang.s2') }}</dt>
+        <dd>{{ num(571068) }}</dd>
+      </div>
+      <div>
+        <dt>{{ i18n.t('ga.lang.s3') }}</dt>
+        <dd>15</dd>
+      </div>
+    </dl>
+
+    <div class="ga-origins">
+      <h3 class="ga-origins-title">{{ i18n.t('ga.lang.chart') }}</h3>
+      <ol class="ga-bars">
+        @for (o of origins; track o.id) {
+          <li>
+            <span class="ga-bar-name">{{ i18n.t('ga.lang.o.' + o.id) }}</span>
+            <span class="ga-bar-track" aria-hidden="true">
+              <span class="ga-bar" [style.width.%]="(o.n / originMax) * 100"></span>
+            </span>
+            <span class="ga-bar-n">{{ num(o.n) }}</span>
+            <span class="ga-bar-langs" [attr.aria-label]="i18n.t('ga.lang.reads')">{{ o.langs }}</span>
+          </li>
+        }
+      </ol>
+      <p class="ga-source">
+        {{ i18n.t('ga.lang.source') }}
+        <a [href]="tourismSource" target="_blank" rel="noopener">FWTM, Tourismusbilanz 2023</a>
+      </p>
+    </div>
+
+    <h3 class="ga-shots-title" [innerHTML]="i18n.t('ga.lang.shots')"></h3>
+    <ul class="ga-shots">
+      @for (s of langShots; track s.id) {
+        <li>
+          <figure>
+            <img
+              [src]="'/assets/images/gastro/sprache-' + s.id + '.webp'"
+              width="480"
+              height="677"
+              loading="lazy"
+              decoding="async"
+              [attr.lang]="s.id"
+              [alt]="i18n.t('ga.lang.shot.alt') + ' ' + s.name"
+            />
+            <figcaption [attr.lang]="s.id">{{ s.name }}</figcaption>
+          </figure>
+        </li>
+      }
+    </ul>
+    <aside class="note ga-lang-note">
+      <p class="note-label">{{ i18n.t('ga.lang.note.t') }}</p>
+      <p class="note-text">{{ i18n.t('ga.lang.note.d') }}</p>
+    </aside>
+  </div>
+</section>
 
 <!-- Leistungen -->
 <section class="section section-white">
@@ -42,6 +218,38 @@
       <p class="note-label"><app-icon name="refresh" /> {{ i18n.t('ga.sync.t') }}</p>
       <p class="note-text">{{ i18n.t('ga.sync.d') }}</p>
     </aside>
+  </div>
+</section>
+
+<!-- Rechner -->
+<section class="section ga-calc-band" id="rechner">
+  <div class="container ga-calc">
+    <div class="ga-calc-copy">
+      <p class="section-label">{{ i18n.t('ga.calc.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.calc.title')"></h2>
+      <p class="section-subtitle">{{ i18n.t('ga.calc.sub') }}</p>
+    </div>
+    <div class="ga-calc-box">
+      <fieldset class="ga-calc-plans">
+        <legend>{{ i18n.t('ga.calc.plan') }}</legend>
+        @for (p of plans; track p.id) {
+          <label [class.on]="calcPlan() === p.id">
+            <input type="radio" name="calc-plan" [value]="p.id" [checked]="calcPlan() === p.id" (change)="calcPlan.set(p.id)" />
+            {{ i18n.t('ga.plan.' + p.id + '.name') }}
+          </label>
+        }
+      </fieldset>
+      <label class="ga-calc-range">
+        <span>{{ i18n.t('ga.calc.bon') }} <b>{{ i18n.tp('ga.price', calcBon()) }}</b></span>
+        <input type="range" min="6" max="60" step="1" [value]="calcBon()" (input)="calcBon.set(+$any($event.target).value)" />
+      </label>
+      <div class="ga-calc-out">
+        <p class="ga-calc-n">{{ calcPerMonth() }}</p>
+        <p class="ga-calc-l">{{ i18n.t('ga.calc.out') }}</p>
+        <p class="ga-calc-day">{{ i18n.tp('ga.calc.week', calcPerWeek()) }}</p>
+      </div>
+      <p class="ga-calc-foot">{{ i18n.t('ga.calc.foot') }}</p>
+    </div>
   </div>
 </section>
 
@@ -152,6 +360,31 @@
               {{ i18n.t('ga.ref.open') }} <app-icon name="arrow" />
             </a>
           </p>
+        </li>
+      }
+    </ul>
+
+    <header class="sec-head sec-head-center ga-print-head">
+      <p class="section-label">{{ i18n.t('ga.print.label') }}</p>
+      <h2 class="section-title" [innerHTML]="i18n.t('ga.print.title')"></h2>
+      <p class="section-subtitle">{{ i18n.t('ga.print.sub') }}</p>
+    </header>
+    <ul class="ga-prints">
+      @for (d of prints; track d.id) {
+        <li class="ga-ref">
+          <figure class="ga-print-shot">
+            <img
+              [src]="'/assets/images/gastro/druck-' + d.img + '.webp'"
+              width="1200"
+              height="900"
+              loading="lazy"
+              decoding="async"
+              [alt]="i18n.t('ga.ref.' + d.id + '.t') + ' – ' + i18n.t('ga.print.' + d.id + '.tag')"
+            />
+          </figure>
+          <p class="ga-ref-tag">{{ i18n.t('ga.print.' + d.id + '.tag') }}</p>
+          <h3 class="ga-ref-name">{{ i18n.t('ga.ref.' + d.id + '.t') }}</h3>
+          <p class="ga-ref-text">{{ i18n.t('ga.print.' + d.id + '.d') }}</p>
         </li>
       }
     </ul>
