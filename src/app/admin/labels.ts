@@ -27,6 +27,7 @@ export const TOPICS: Record<string, string> = {
   web: 'Web sitesi',
   sh: 'Smart Home',
   abo: 'Abonelik',
+  gastro: 'Gastronomi',
   other: 'Diğer',
 };
 

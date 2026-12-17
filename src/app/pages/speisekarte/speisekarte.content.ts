@@ -19,6 +19,7 @@ export const SPEISEKARTE_CONTENT: Record<string, Entry> = {
   },
   'sk.cta.live': { de: 'Live ansehen', en: 'See it live', tr: 'Canlı görün' },
   'sk.cta.request': { de: 'Speisekarte anfragen', en: 'Request your menu', tr: 'Menünüzü talep edin' },
+  'sk.cta.plans': { de: 'Pakete & Preise', en: 'Packages & prices', tr: 'Paketler ve fiyatlar' },
 
   'sk.ref.label': { de: 'Referenz', en: 'Case study', tr: 'Referans' },
   'sk.ref.title': { de: 'Divan Ocakbaşı, Freiburg', en: 'Divan Ocakbaşı, Freiburg', tr: 'Divan Ocakbaşı, Freiburg' },

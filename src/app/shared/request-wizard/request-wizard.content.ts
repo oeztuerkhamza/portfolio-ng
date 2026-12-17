@@ -22,6 +22,8 @@ export const REQUEST_WIZARD_CONTENT: Record<string, Entry> = {
   'rw.s.update.d': { de: 'Neues Design, schneller, gut auf dem Handy — ab {p} €.', en: 'New design, faster, great on mobile — from €{p}.', tr: 'Yeni tasarım, daha hızlı, mobilde iyi — {p} €’dan.' },
   'rw.s.wartung.t': { de: 'Website betreuen lassen', en: 'Have my website looked after', tr: 'Sitemin bakımını yaptırmak' },
   'rw.s.wartung.d': { de: 'Hosting, Updates, Backups, kleine Änderungen — ab {p} € im Monat.', en: 'Hosting, updates, backups, small changes — from €{p} a month.', tr: 'Barındırma, güncelleme, yedek, küçük değişiklikler — aylık {p} €’dan.' },
+  'rw.s.gastro.t': { de: 'Restaurant oder Imbiss', en: 'Restaurant or takeaway', tr: 'Restoran veya Imbiss' },
+  'rw.s.gastro.d': { de: 'QR-Speisekarte, TV-Menüboard, Druckkarte, Website — ab {p} €.', en: 'QR menu, TV menu board, printed menu, website — from €{p}.', tr: 'QR menü, TV menü panosu, basılı menü, web sitesi — {p} €’dan.' },
   'rw.s.other.t': { de: 'Etwas anderes', en: 'Something else', tr: 'Başka bir şey' },
   'rw.s.other.d': { de: 'Online-Shop, Web-App, Buchungssystem oder eine Frage.', en: 'Online shop, web app, booking system or a question.', tr: 'Online mağaza, web uygulaması, randevu sistemi ya da bir soru.' },
 

@@ -90,6 +90,11 @@ const localeChildren: Routes = [
     data: { animation: 'Speisekarte' },
   },
   {
+    path: 'gastronomie',
+    loadComponent: () => import('./pages/gastronomie/gastronomie.component').then((m) => m.GastronomieComponent),
+    data: { animation: 'Gastronomie' },
+  },
+  {
     path: 'digitale-einladung',
     loadComponent: () => import('./pages/einladung/einladung.component').then((m) => m.EinladungComponent),
     data: { animation: 'Einladung' },

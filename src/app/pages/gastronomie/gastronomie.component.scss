@@ -1,0 +1,279 @@
+@import "../../../styles/variables";
+
+// Seite „Gastronomie". Kopf, Karten, Hinweis, Ablauf, FAQ und Abschluss-Box
+// kommen aus dem UI-Kit (src/styles/_ui.scss); hier stehen Pakete, Extras und
+// Referenzen. Die Paketkarten folgen bewusst der Wartungsseite.
+
+:host {
+  display: block;
+}
+
+.container {
+  @include container;
+}
+
+.ga-head {
+  margin-bottom: 0;
+}
+
+.ga-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.75rem;
+}
+
+.ga-sync {
+  margin-top: 2rem;
+
+  .note-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+// ── Pakete (wie /wartung) ─────────────────────────────────
+
+.plan-grid {
+  display: grid;
+  gap: 1.5rem;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+  }
+}
+
+.plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid $rule-soft;
+  border-radius: $radius;
+  background: $surface;
+
+  &.featured {
+    background: $surface-2;
+    border-color: $rule-brand;
+    box-shadow: 0 0 0 1px $rule-brand, $shadow-md;
+
+    @media (min-width: $bp-desktop) {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+.plan-badge {
+  position: absolute;
+  top: -12px;
+  right: 1.25rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: $radius-sm;
+  background: $brand;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.plan-name {
+  font-size: 1.7rem;
+  font-weight: 450;
+}
+
+.plan-for {
+  margin: 0.35rem 0 1.25rem;
+  color: $text-mute;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  min-height: 2.8em;
+}
+
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+
+  .amount {
+    font-family: $font-display;
+    font-size: clamp(2.5rem, 6vw, 3rem);
+    font-weight: 400;
+    line-height: 1;
+    color: $brand;
+  }
+
+  .per {
+    color: $text-dim;
+    font-size: 0.95rem;
+  }
+}
+
+.plan-terms {
+  margin: 0.9rem 0 1.25rem;
+  display: grid;
+  gap: 0.2rem;
+
+  li {
+    font-size: 0.85rem;
+    color: $text-mute;
+  }
+
+  b {
+    color: $text;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+}
+
+.plan-points {
+  flex: 1;
+  align-content: start;
+  margin-bottom: 1.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid $rule-soft;
+}
+
+// ── Extras ────────────────────────────────────────────────
+
+.ga-extras {
+  margin-top: 2.5rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border: 1px solid $rule-soft;
+  border-radius: $radius;
+  background: $surface;
+}
+
+.ga-extras-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.ga-extras-list {
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid $rule-soft;
+
+    &:first-child {
+      border-top: 0;
+    }
+  }
+
+  .x-name {
+    font-weight: 600;
+  }
+
+  .x-text {
+    margin-top: 0.15rem;
+    color: $text-mute;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .x-price {
+    flex: none;
+    text-align: right;
+    font-family: $font-display;
+    font-size: 1.35rem;
+    color: $brand;
+    white-space: nowrap;
+
+    small {
+      display: block;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: $text-dim;
+    }
+  }
+}
+
+.plans-note {
+  margin-top: 2rem;
+}
+
+// ── Referenzen ────────────────────────────────────────────
+
+.ga-refs {
+  display: grid;
+  gap: 2rem 1.5rem;
+  list-style: none;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.ga-ref {
+  display: flex;
+  flex-direction: column;
+}
+
+// Hochformat-Ausschnitt, oben verankert: Handy, Hochkant-Bildschirm und
+// Druckkarte stehen so gleich hoch nebeneinander.
+.ga-ref-shot {
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid $rule-soft;
+  border-radius: $radius;
+  background: $surface-2;
+  box-shadow: $shadow-md;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.4s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.ga-ref-tag {
+  margin-top: 1rem;
+  color: $brand;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ga-ref-name {
+  margin-top: 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.ga-ref-text {
+  flex: 1;
+  margin-top: 0.35rem;
+  color: $text-mute;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.ga-ref-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+}

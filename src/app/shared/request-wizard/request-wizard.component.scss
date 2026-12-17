@@ -77,6 +77,11 @@
 
   @media (min-width: 700px) {
     grid-template-columns: 1fr 1fr;
+
+    // Ungerade Anzahl: die letzte Karte („Etwas anderes") über die ganze Breite.
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 }
 

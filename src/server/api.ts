@@ -52,7 +52,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const LANGS = ['de', 'fr', 'en', 'tr', 'ku'];
-const TOPICS = ['cards', 'web', 'sh', 'abo', 'update', 'wartung', 'other'];
+const TOPICS = ['cards', 'web', 'sh', 'abo', 'update', 'wartung', 'gastro', 'other'];
 const PLANS = ['basis', 'business', 'premium', 'start', 'standard', 'komplett', 'pflege', 'plus'];
 
 /** Nur erlaubte Spalten übernehmen; leere Texte werden zu NULL. */

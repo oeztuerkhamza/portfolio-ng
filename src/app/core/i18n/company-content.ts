@@ -12,6 +12,7 @@ import type { Entry } from './translations';
 export const COMPANY_TRANSLATIONS: Record<string, Entry> = {
   'nav.invite': { de: 'Einladungen', en: 'Invitations', tr: 'Davetiyeler' },
   'nav.speisekarte': { de: 'Digitale Speisekarte', en: 'Digital menu', tr: 'Dijital menü' },
+  'nav.gastro': { de: 'Gastronomie', en: 'Restaurants', tr: 'Gastronomi' },
   'sk.teaser.label': { de: 'Neu · Für Restaurants', en: 'New · For restaurants', tr: 'Yeni · Restoranlar için' },
   'sk.teaser.title': { de: 'Die digitale Speisekarte, die Gäste erleben.', en: 'The digital menu guests experience.', tr: 'Misafirlerin deneyimlediği dijital menü.' },
   'sk.teaser.text': {

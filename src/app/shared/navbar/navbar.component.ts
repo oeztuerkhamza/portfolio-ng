@@ -29,6 +29,7 @@ export class NavbarComponent {
     ...(SMART_HOME_ENABLED ? [{ path: '/smart-home', key: 'nav.smarthome' }] : []),
     { path: '/leistungen', key: 'nav.leistungen' },
     { path: '/projects', key: 'nav.references' },
+    { path: '/gastronomie', key: 'nav.gastro' },
     { path: '/wartung', key: 'nav.wartung' },
     // Die digitale Einladung fehlt hier bewusst: ein Angebot für Privatleute
     // verwässert im Menü einer Agentur für Betriebe das Thema der Website.

@@ -4,13 +4,15 @@ import { COMPANY, formatAmount, whatsappUrl } from '../../core/data/company.data
 import { UPDATE_CONTENT } from '../../core/data/homepage-update.content';
 import { UPDATE_PACKAGES, UPDATE_PRICE_FROM } from '../../core/data/homepage-update.data';
 import { MAINTENANCE_PLANS, MAINTENANCE_PRICE_FROM } from '../../core/data/maintenance.data';
+import { GASTRO_PLANS, GASTRO_PRICE_FROM } from '../../core/data/gastro.data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
+import { GASTRONOMIE_CONTENT } from '../../pages/gastronomie/gastronomie.content';
 import { WARTUNG_CONTENT } from '../../pages/wartung/wartung.content';
 import { IconComponent } from '../icon/icon.component';
 import { REQUEST_WIZARD_CONTENT } from './request-wizard.content';
 
-type Service = 'new' | 'update' | 'wartung' | 'other';
+type Service = 'new' | 'update' | 'wartung' | 'gastro' | 'other';
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
 interface Choice {
@@ -36,10 +38,11 @@ const DE_SERVICE: Record<Service, string> = {
   new: 'Neue Website',
   update: 'Bestehende Website aufbessern (Homepage-Update)',
   wartung: 'Website-Wartung',
+  gastro: 'Gastronomie (QR-Speisekarte, TV-Menüboard, Website)',
   other: 'Etwas anderes',
 };
 const DE_SLOT: Record<string, string> = { any: 'egal', morning: 'vormittags', afternoon: 'nachmittags', evening: 'abends' };
-const TOPIC: Record<Service, string> = { new: 'web', update: 'update', wartung: 'wartung', other: 'other' };
+const TOPIC: Record<Service, string> = { new: 'web', update: 'update', wartung: 'wartung', gastro: 'gastro', other: 'other' };
 
 /**
  * Anfrage-Assistent: drei kurze Schritte statt eines langen Formulars.
@@ -69,6 +72,7 @@ export class RequestWizardComponent implements OnInit {
 
   readonly updateFrom = UPDATE_PRICE_FROM;
   readonly wartungFrom = MAINTENANCE_PRICE_FROM;
+  readonly gastroFrom = GASTRO_PRICE_FROM;
 
   readonly step = signal<1 | 2 | 3>(1);
   readonly service = signal<Service | null>(null);
@@ -86,6 +90,7 @@ export class RequestWizardComponent implements OnInit {
     { id: 'new', icon: 'monitor' },
     { id: 'update', icon: 'refresh' },
     { id: 'wartung', icon: 'shield' },
+    { id: 'gastro', icon: 'cup' },
     { id: 'other', icon: 'grid' },
   ];
   readonly slots = ['any', 'morning', 'afternoon', 'evening'];
@@ -123,6 +128,16 @@ export class RequestWizardComponent implements OnInit {
           })),
           unsure,
         ];
+      case 'gastro':
+        return [
+          ...GASTRO_PLANS.map((p) => ({
+            id: p.id,
+            title: this.i18n.t(`ga.plan.${p.id}.name`),
+            text: this.i18n.t(`ga.plan.${p.id}.for`),
+            meta: `${this.fmt(p.setup)} € + ${this.i18n.tp('rw.pkg.month', p.monthly)}`,
+          })),
+          unsure,
+        ];
       case 'other':
         return ['shop', 'app', 'booking', 'invite', 'question'].map((id) => ({ id, title: this.i18n.t(`rw.other.${id}`) }));
       default:
@@ -137,13 +152,14 @@ export class RequestWizardComponent implements OnInit {
     this.i18n.register(REQUEST_WIZARD_CONTENT);
     this.i18n.register(UPDATE_CONTENT);
     this.i18n.register(WARTUNG_CONTENT);
+    this.i18n.register(GASTRONOMIE_CONTENT);
   }
 
   ngOnInit(): void {
     // Links wie /contact?thema=wartung&paket=pflege überspringen die ersten Schritte.
     const q = this.route.snapshot.queryParamMap;
     const topic = q.get('thema');
-    const map: Record<string, Service> = { web: 'new', new: 'new', update: 'update', wartung: 'wartung', other: 'other' };
+    const map: Record<string, Service> = { web: 'new', new: 'new', update: 'update', wartung: 'wartung', gastro: 'gastro', other: 'other' };
     const service = topic ? map[topic] : undefined;
     if (!service) return;
     this.service.set(service);
@@ -163,6 +179,7 @@ export class RequestWizardComponent implements OnInit {
   serviceText(id: Service): string {
     if (id === 'update') return this.i18n.tp('rw.s.update.d', this.updateFrom);
     if (id === 'wartung') return this.i18n.tp('rw.s.wartung.d', this.wartungFrom);
+    if (id === 'gastro') return this.i18n.tp('rw.s.gastro.d', this.gastroFrom);
     return this.i18n.t(`rw.s.${id}.d`);
   }
 
@@ -223,7 +240,7 @@ export class RequestWizardComponent implements OnInit {
           reach: this.reach().trim(),
           message: this.messageForUs(),
           topics: [TOPIC[service]],
-          plan: detail && ['start', 'standard', 'komplett', 'basis', 'pflege', 'plus'].includes(detail) ? detail : null,
+          plan: (service === 'update' || service === 'wartung') && detail && ['start', 'standard', 'komplett', 'basis', 'pflege', 'plus'].includes(detail) ? detail : null,
           lang: this.i18n.lang(),
           // Honeypot: das Feld heißt für Bots „website". Die echte Adresse
           // steht in der Nachricht, nicht hier.
@@ -264,6 +281,10 @@ export class RequestWizardComponent implements OnInit {
     if (service === 'wartung') {
       const p = MAINTENANCE_PLANS.find((m) => m.id === detail);
       return p ? `Wartung ${detail[0].toUpperCase()}${detail.slice(1)} (${p.monthly} € pro Monat)` : detail;
+    }
+    if (service === 'gastro') {
+      const p = GASTRO_PLANS.find((g) => g.id === detail);
+      return p ? `Gastro-Paket ${GASTRONOMIE_CONTENT[`ga.plan.${p.id}.name`].de} (${p.setup} € einmalig + ${p.monthly} € pro Monat)` : detail;
     }
     return DE[service]?.[detail] ?? detail;
   }

@@ -1,0 +1,108 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SeoService } from '../../core/seo/seo.service';
+import { breadcrumbSchema } from '../../core/seo/structured-data';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { LocalizePipe } from '../../core/i18n/localize.pipe';
+import { COMPANY, whatsappUrl } from '../../core/data/company.data';
+import { GASTRO_EXTRAS, GASTRO_PLANS, GASTRO_PRICE_FROM, GastroPlan } from '../../core/data/gastro.data';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { GASTRONOMIE_CONTENT } from './gastronomie.content';
+
+/**
+ * Seite /gastronomie: QR-Speisekarte, TV-Menüboard, Druckkarte und Website für
+ * Restaurants und Imbisse als drei Pakete mit Preisen, dazu Referenzen aus
+ * Freiburg. Die Bilder liegen unter assets/images/gastro/ (Palace-Bildschirm,
+ * Sichelschmiede, Druckkarte Freiburger Kebap) und assets/images/speisekarte/.
+ */
+@Component({
+  selector: 'app-gastronomie',
+  standalone: true,
+  imports: [RouterLink, LocalizePipe, IconComponent],
+  templateUrl: './gastronomie.component.html',
+  styleUrl: './gastronomie.component.scss',
+})
+export class GastronomieComponent implements OnInit {
+  private readonly seo = inject(SeoService);
+  readonly i18n = inject(I18nService);
+  readonly company = COMPANY;
+  readonly whatsapp = whatsappUrl();
+
+  readonly plans = GASTRO_PLANS;
+  readonly extras = GASTRO_EXTRAS;
+
+  readonly services = [
+    { id: 'qr', icon: 'nfc' },
+    { id: 'tv', icon: 'monitor' },
+    { id: 'print', icon: 'layers' },
+    { id: 'web', icon: 'globe' },
+  ];
+
+  /** Referenzen; `menu` ist die öffentliche Karte unter /m/<slug>/karte. */
+  readonly refs = [
+    { id: 'divan', img: 'speisekarte/divan-3-schritt.webp', w: 540, h: 1168, menu: 'divan' },
+    { id: 'palace', img: 'gastro/palace-tv.webp', w: 540, h: 960, menu: 'palace' },
+    { id: 'fk', img: 'gastro/freiburger-kebap-druck.webp', w: 720, h: 1021, menu: 'freiburger-kebap' },
+    { id: 'sichel', img: 'gastro/sichelschmiede.webp', w: 540, h: 1168, menu: 'sichelschmiede' },
+  ];
+  readonly origin = SeoService.ORIGIN;
+
+  readonly steps = [1, 2, 3, 4];
+  readonly faqs = [1, 2, 3, 4, 5];
+
+  constructor() {
+    this.i18n.register(GASTRONOMIE_CONTENT);
+  }
+
+  pointList(plan: GastroPlan): number[] {
+    return Array.from({ length: plan.points }, (_, i) => i + 1);
+  }
+
+  ngOnInit(): void {
+    this.seo.update({
+      title: this.i18n.t('seo.ga.title'),
+      description: this.i18n.tp('seo.ga.desc', GASTRO_PRICE_FROM),
+      path: '/gastronomie',
+      keywords: [
+        'QR-Code Speisekarte Freiburg',
+        'Digitales Menüboard Imbiss',
+        'TV Speisekarte Restaurant',
+        'Digital Signage Gastronomie Freiburg',
+        'Website für Restaurant Freiburg',
+      ],
+    });
+
+    this.seo.setJsonLd(
+      'breadcrumb',
+      breadcrumbSchema([
+        { name: 'Start', path: '/' },
+        { name: 'Gastronomie', path: '/gastronomie' },
+      ], this.i18n.lang()),
+    );
+
+    this.seo.setJsonLd('product', {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: 'QR-Speisekarte, TV-Menüboard und Website für Gastronomie',
+      description: GASTRONOMIE_CONTENT['seo.ga.desc'].de.replace('{p}', String(GASTRO_PRICE_FROM)),
+      provider: { '@id': `${SeoService.ORIGIN}/#service` },
+      areaServed: { '@type': 'AdministrativeArea', name: 'Baden-Württemberg' },
+      offers: this.plans.map((p) => ({
+        '@type': 'Offer',
+        name: GASTRONOMIE_CONTENT[`ga.plan.${p.id}.name`].de,
+        price: p.setup.toFixed(2),
+        priceCurrency: 'EUR',
+      })),
+    });
+
+    this.seo.setJsonLd('faq', {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: this.faqs.map((n) => ({
+        '@type': 'Question',
+        name: GASTRONOMIE_CONTENT[`ga.faq${n}.q`].de,
+        acceptedAnswer: { '@type': 'Answer', text: GASTRONOMIE_CONTENT[`ga.faq${n}.a`].de },
+      })),
+    });
+  }
+}

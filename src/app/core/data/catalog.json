@@ -30,5 +30,15 @@
   "inv.basis": 79,
   "inv.premium": 149,
   "inv.komplett": 249,
-  "shop.shipping": 0
+  "shop.shipping": 0,
+  "gastro.karte.setup": 490,
+  "gastro.karte.monthly": 19,
+  "gastro.theke.setup": 990,
+  "gastro.theke.monthly": 39,
+  "gastro.komplett.setup": 2490,
+  "gastro.komplett.monthly": 59,
+  "gastro.screen.setup": 149,
+  "gastro.screen.monthly": 9,
+  "gastro.druck": 190,
+  "gastro.google": 149
 }
