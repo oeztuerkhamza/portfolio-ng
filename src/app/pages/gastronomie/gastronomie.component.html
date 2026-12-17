@@ -244,7 +244,7 @@
         <input type="range" min="6" max="60" step="1" [value]="calcBon()" (input)="calcBon.set(+$any($event.target).value)" />
       </label>
       <div class="ga-calc-out">
-        <p class="ga-calc-n">{{ calcPerMonth() }}</p>
+        <p class="ga-calc-n">{{ calcOrders() }}</p>
         <p class="ga-calc-l">{{ i18n.t('ga.calc.out') }}</p>
         <p class="ga-calc-day">{{ i18n.tp('ga.calc.week', calcPerWeek()) }}</p>
       </div>
@@ -276,8 +276,12 @@
             <span class="per">{{ i18n.t('ga.once') }}</span>
           </p>
           <ul class="plan-terms">
-            <li><b>{{ i18n.tp('ga.monthly', p.monthly) }}</b></li>
-            <li>{{ i18n.t('ga.term') }}</li>
+            @if (p.monthly) {
+              <li><b>{{ i18n.tp('ga.monthly', p.monthly) }}</b></li>
+              <li>{{ i18n.t('ga.term') }}</li>
+            } @else {
+              <li><b>{{ i18n.t('ga.nomonthly') }}</b></li>
+            }
           </ul>
 
           <ul class="check-list plan-points">

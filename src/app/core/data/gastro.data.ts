@@ -28,7 +28,7 @@ export const GASTRO_PLANS: GastroPlan[] = [
 ];
 
 export interface GastroExtra {
-  id: 'screen' | 'druck' | 'google';
+  id: 'tv' | 'screen' | 'druck' | 'google';
   /** Einmalig, in Euro. */
   price: number;
   /** Zusätzlich pro Monat, falls es laufende Kosten gibt. */
@@ -36,6 +36,7 @@ export interface GastroExtra {
 }
 
 export const GASTRO_EXTRAS: GastroExtra[] = [
+  { id: 'tv', price: price('gastro.tv') },
   { id: 'screen', price: price('gastro.screen.setup'), monthly: price('gastro.screen.monthly') },
   { id: 'druck', price: price('gastro.druck') },
   { id: 'google', price: price('gastro.google') },

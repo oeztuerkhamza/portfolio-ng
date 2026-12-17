@@ -91,18 +91,19 @@ export class GastronomieComponent implements OnInit {
   readonly origin = SeoService.ORIGIN;
 
   /**
-   * Rechner „Ab wann rechnet es sich?": Kosten im ersten Jahr (Einrichtung auf
-   * 12 Monate verteilt plus Monatsbetrag) geteilt durch den Rohertrag einer
+   * Rechner „Ab wann rechnet es sich?": Kosten im ersten Jahr (Paketpreis plus
+   * zwölf Monatsbeträge, falls es welche gibt) geteilt durch den Rohertrag einer
    * Bestellung. Rohertrag = Bon abzüglich 30 % Wareneinsatz (steht im Hinweis).
+   * Pro Woche: auf 52 Wochen verteilt.
    */
   readonly calcPlan = signal<GastroId>('theke');
   readonly calcBon = signal(15);
-  readonly calcPerMonth = computed(() => {
+  readonly calcOrders = computed(() => {
     const plan = this.plans.find((p) => p.id === this.calcPlan())!;
-    const cost = plan.monthly + plan.setup / 12;
+    const cost = plan.setup + plan.monthly * 12;
     return Math.ceil(cost / (this.calcBon() * 0.7));
   });
-  readonly calcPerWeek = computed(() => Math.max(1, Math.ceil(this.calcPerMonth() / 4.33)));
+  readonly calcPerWeek = computed(() => Math.max(1, Math.ceil(this.calcOrders() / 52)));
 
   readonly steps = [1, 2, 3, 4];
   readonly faqs = [1, 2, 3, 4, 5];
