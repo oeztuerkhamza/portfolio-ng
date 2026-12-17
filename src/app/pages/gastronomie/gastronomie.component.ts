@@ -33,10 +33,10 @@ export class GastronomieComponent implements OnInit {
 
   /** Nutzen für den Wirt; Bilder unter assets/images/gastro/nutzen-*.webp, 600 × 300 (Ausschnitte aus Divan und Palace). */
   readonly gains: { id: string; icon: string; img: string; w: number; h: number }[] = [
-    { id: 'find', icon: 'search', img: 'nutzen-finden.webp', w: 600, h: 300 },
-    { id: 'happy', icon: 'chat', img: 'nutzen-sicher.webp', w: 600, h: 300 },
-    { id: 'reviews', icon: 'star', img: 'nutzen-bewertung.webp', w: 600, h: 300 },
-    { id: 'queue', icon: 'clock', img: 'nutzen-theke.webp', w: 600, h: 300 },
+    { id: 'find', icon: 'search', img: 'nutzen-finden-foto.webp', w: 800, h: 400 },
+    { id: 'happy', icon: 'chat', img: 'nutzen-sicher-foto.webp', w: 800, h: 400 },
+    { id: 'reviews', icon: 'star', img: 'nutzen-bewertung-foto.webp', w: 800, h: 400 },
+    { id: 'queue', icon: 'clock', img: 'nutzen-theke-foto.webp', w: 800, h: 400 },
   ];
 
   /**

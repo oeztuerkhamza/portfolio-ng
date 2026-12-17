@@ -703,13 +703,51 @@
   right: 22%;
 }
 
-@media (max-width: #{$bp-mobile - 1px}) {
-  .ga-bubble {
-    font-size: 0.75rem;
+// Schmale Bildschirme: nur Handy, zwei Gerichte und der Bewertungs-Hinweis –
+// Menüboard und Sprach-Hinweis würden das Handy verdecken.
+@media (max-width: #{$bp-tablet - 1px}) {
+  .ga-stage {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-width: 420px;
   }
 
+  .ga-tv,
   .ga-bubble-1 {
-    left: 18%;
+    display: none;
+  }
+
+  .ga-phone {
+    left: 50%;
+    bottom: 6%;
+    width: 52%;
+    margin-left: -26%;
+    transform: rotate(-2deg);
+  }
+
+  .ga-dish {
+    width: 42%;
+  }
+
+  .ga-dish-1 {
+    top: 2%;
+    left: -2%;
+  }
+
+  .ga-dish-2 {
+    bottom: 16%;
+    right: -2%;
+  }
+
+  .ga-bubble {
+    font-size: 0.8rem;
+  }
+
+  .ga-bubble-2 {
+    bottom: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
   }
 }
 
