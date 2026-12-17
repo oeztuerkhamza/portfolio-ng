@@ -315,8 +315,8 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
   'ga.extra.tv.d': { de: 'Bis zu 4 Bildschirme, mit TV-App. In „Theke“ enthalten.', en: 'Up to 4 screens, with TV app. Included in “Counter”.', tr: '4 ekrana kadar, TV uygulamasıyla. „Tezgâh“ paketinde dahil.' },
   'ga.extra.screen.t': { de: 'Weiterer Bildschirm', en: 'Additional screen', tr: 'Ek ekran' },
   'ga.extra.screen.d': { de: 'Ab dem fünften Bildschirm, je Bildschirm.', en: 'From the fifth screen on, per screen.', tr: 'Beşinci ekrandan itibaren, ekran başına.' },
-  'ga.extra.druck.t': { de: 'Gedruckte Speisekarte', en: 'Printed menu', tr: 'Basılı menü' },
-  'ga.extra.druck.d': { de: 'Ihre Speisekarte neu gestaltet, als druckfertiges PDF.', en: 'Your menu redesigned, as a print-ready PDF.', tr: 'Menünüz yeniden tasarlanır, baskıya hazır PDF olarak.' },
+  'ga.extra.druck.t': { de: 'Speisekarte gestalten', en: 'Menu design', tr: 'Menü tasarımı' },
+  'ga.extra.druck.d': { de: 'Im Stil Ihres Hauses, als druckfertiges A4-PDF – geliefert innerhalb von 2 Wochen. Druckkosten je nach Auflage und Qualität, auf Anfrage.', en: 'In your house style, as a print-ready A4 PDF – delivered within 2 weeks. Printing costs depend on quantity and quality, on request.', tr: 'Mekânınızın tarzında, baskıya hazır A4 PDF olarak – 2 hafta içinde teslim. Baskı ücreti adet ve kaliteye göre, talep üzerine hesaplanır.' },
   'ga.extra.google.t': { de: 'Google-Unternehmensprofil', en: 'Google Business Profile', tr: 'Google İşletme Profili' },
   'ga.extra.google.d': { de: 'Einrichten oder aufräumen: Fotos, Öffnungszeiten, Speisekarte.', en: 'Set up or tidy up: photos, opening hours, menu.', tr: 'Kurulum veya düzenleme: fotoğraflar, çalışma saatleri, menü.' },
   'ga.extra.per': { de: '+ {p} € im Monat', en: '+ €{p} a month', tr: '+ aylık {p} €' },
@@ -368,9 +368,9 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
     tr: 'Kâğıtta da,<br /><em>QR menüyle uyumlu</em>.',
   },
   'ga.print.sub': {
-    de: 'Speisekarten und QR-Karten für den Tisch im Stil des Hauses – mit denselben Gerichten, Nummern und Preisen wie die digitale Karte. Sie erhalten druckfertige PDFs.',
-    en: 'Menus and QR table cards in the house style – with the same dishes, numbers and prices as the digital menu. You receive print-ready PDFs.',
-    tr: 'Mekânın tarzında menüler ve masa için QR kartları – dijital menüyle aynı yemekler, numaralar ve fiyatlar. Baskıya hazır PDF olarak teslim edilir.',
+    de: 'Speisekarten und QR-Karten für den Tisch im Stil des Hauses – mit denselben Gerichten, Nummern und Preisen wie die digitale Karte. Sie erhalten druckfertige A4-PDFs innerhalb von 2 Wochen; den Druck berechnen wir nach Auflage und Qualität.',
+    en: 'Menus and QR table cards in the house style – with the same dishes, numbers and prices as the digital menu. You receive print-ready A4 PDFs within 2 weeks; printing is priced by quantity and quality.',
+    tr: 'Mekânın tarzında menüler ve masa için QR kartları – dijital menüyle aynı yemekler, numaralar ve fiyatlar. 2 hafta içinde baskıya hazır A4 PDF olarak teslim edilir; baskı ücreti adet ve kaliteye göre hesaplanır.',
   },
   'ga.print.fk.tag': { de: 'Speisekarte · QR-Karte', en: 'Menu · QR card', tr: 'Menü · QR kartı' },
   'ga.print.fk.d': {
