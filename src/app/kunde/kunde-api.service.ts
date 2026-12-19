@@ -4,7 +4,7 @@ import { AdminApi } from '../admin/admin-api.service';
 /**
  * Anmeldung und API für den Kundenbereich /kunde: dieselbe Supabase-Anmeldung wie
  * das Portal, aber gegen /api/kunde. Dort darf jedes Konto nur die TV-Anlagen
- * bearbeiten, für die es in tv_owners eingetragen ist.
+ * (tv_owners) und Speisekarten (menu_owners) bearbeiten, für die es eingetragen ist.
  */
 @Injectable({ providedIn: 'root' })
 export class KundeApi extends AdminApi {
@@ -50,5 +50,11 @@ export interface Site {
 
 export interface Me {
   email: string;
+  /** TV-Anlagen: Speisekarte und Bildschirme. */
   sites: { slug: string; label: string | null }[];
+  /** Speisekarten ohne Bildschirme (/m/<slug>): nur die Gerichte. */
+  menus: { slug: string; label: string | null }[];
 }
+
+/** Was im Kundenbereich gerade offen ist. */
+export type Kind = 'tv' | 'karte';

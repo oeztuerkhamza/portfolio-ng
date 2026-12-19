@@ -29,7 +29,7 @@ import { DEMO_SLUG, MENU_LANGS, MENU_THEMES, type Menu, buildOrder, demoMenu, me
 import { ALLOWED_TYPES, deleteImage, uploadImage } from './storage';
 import { invoices } from './invoices';
 import { adminInvites, invites } from './invites';
-import { kunde, tvAdmin, tvPublic } from './tv-api';
+import { createAuthUser, kunde, tvAdmin, tvPublic } from './tv-api';
 import {
   PLACE_ID_SETTING,
   REVIEWS_SETTING,
@@ -1593,6 +1593,7 @@ admin.get(
         coalesce((select json_agg(json_build_object('id', t.id, 'label', t.label, 'token', t.token) order by t.label)
                   from menu_tables t where t.menu_id = m.id), '[]'::json) as tables,
         (select count(*)::int from menu_orders o where o.menu_id = m.id and o.status = 'new') as open_orders,
+        coalesce((select json_agg(w.email order by w.email) from menu_owners w where w.menu_id = m.id), '[]'::json) as owners,
         count(s.id)::int as scans_total,
         (count(s.id) filter (where s.scanned_at > now() - interval '30 days'))::int as scans_30d,
         max(s.scanned_at) as last_scan
@@ -1672,6 +1673,42 @@ admin.delete(
     if (!sql) return;
     if (!UUID.test(req.params['id'])) return res.status(400).json({ error: 'invalid_id' });
     await sql`delete from menus where id = ${req.params['id']}`;
+    return res.status(204).end();
+  }),
+);
+
+/**
+ * Inhaber einer Speisekarte: ändern die Gerichte selbst unter /kunde. Mit Passwort legt der Server
+ * das Konto in Supabase Auth an (bestätigt, ohne E-Mail); gibt es das Konto schon, bleibt sein Passwort.
+ */
+admin.post(
+  '/menus/:id/owners',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    if (!UUID.test(req.params['id'])) return res.status(400).json({ error: 'invalid_id' });
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return res.status(400).json({ error: 'invalid_email' });
+    const [menu] = await sql`select id from menus where id = ${req.params['id']}`;
+    if (!menu) return res.status(404).json({ error: 'not_found' });
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    let account: 'created' | 'exists' | 'skipped' = 'skipped';
+    if (password) {
+      if (password.length < 10) return res.status(400).json({ error: 'weak_password' });
+      account = await createAuthUser(email, password);
+    }
+    await sql`insert into menu_owners (menu_id, email) values (${req.params['id']}, ${email}) on conflict do nothing`;
+    return res.status(201).json({ email, account });
+  }),
+);
+
+admin.delete(
+  '/menus/:id/owners/:email',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    if (!UUID.test(req.params['id'])) return res.status(400).json({ error: 'invalid_id' });
+    await sql`delete from menu_owners where menu_id = ${req.params['id']} and email = ${String(req.params['email']).toLowerCase()}`;
     return res.status(204).end();
   }),
 );
