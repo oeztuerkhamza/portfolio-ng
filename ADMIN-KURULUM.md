@@ -22,6 +22,7 @@ paneli bir kez çalışır hale getirmek için gereken adımları sırayla anlat
 ### Menüde dil ve masadan sipariş
 
 - **Dil:** Menü formunda her dil için bir çeviri kutusu var. Çeviri ana menüyle aynı sırada olmalı; fiyat ve fotoğraf hep ana menüden gelir. Ziyaretçi sayfanın üstündeki dil düğmeleriyle seçer; çevirisi olmayan dil görünmez.
+- **İşletme sahibi girişi:** Menü kartındaki “İşletme sahibi girişi”nden e-posta (ve ilk şifre) ekleyin. Sahip `/kunde` adresinden girer ve yemekleri kendisi değiştirir: ad, fiyat, açıklama, sıra, yeni yemek, silme. Rubrikler, tasarım ve çeviri metinleri panelde kalır; yeni ya da adı değişen yemek, çevrilene kadar diğer dillerde Almanca görünür. Gerekli tablo: `supabase/migrations/20261219120000_menu_owners.sql`.
 - **Masadan sipariş:** Menüde “Masadan sipariş”i açın, **Masalar**a masa ekleyin ve her masanın kendi QR/NFC linkini (`/m/<ad>?t=<gizli kod>`) o masaya koyun. Sipariş yalnızca bu gizli kodla kabul edilir; evden açılan menü sadece okunur. Sunucu fiyatları kendi kartından alır, misafirden gelen fiyata bakmaz. Masa başına 30 sn’de bir sipariş ve en fazla 5 açık sipariş sınırı var. Gelen siparişler **Siparişler**de (15 sn’de bir yenilenir): Kabul et → Teslim edildi / İptal. Kod bir yerde paylaşılırsa **Yenile** eskisini geçersiz kılar. Siparişler 30 gün sonra silinir. Ödeme sistemi yok: ödeme servis masasında.
 
 ## 1. Supabase projesi (≈ 10 dk)

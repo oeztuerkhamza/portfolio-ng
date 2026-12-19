@@ -80,6 +80,8 @@ interface Menu {
   ordering: boolean;
   tables: Table[];
   open_orders: number;
+  /** Wer die Gerichte unter /kunde selbst ändern darf (menu_owners). */
+  owners: string[];
   /** Rubriken im Textformat (Server: menuText). */
   text: string;
   active: boolean;
@@ -240,8 +242,31 @@ interface Menu {
           <a class="adm-link" [href]="previewUrl(m)" target="_blank" rel="noopener">Önizleme</a>
           <button class="adm-link" (click)="toggleOrders(m)">Siparişler@if (m.open_orders) { ({{ m.open_orders }} yeni) }</button>
           <button class="adm-link" (click)="openEdit(m)">Düzenle</button>
+          <button class="adm-link" (click)="ownersFor.set(ownersFor() === m.id ? '' : m.id)">İşletme sahibi girişi ({{ m.owners.length }})</button>
           <button class="adm-link danger" (click)="remove(m)">Sil</button>
         </div>
+        @if (ownersFor() === m.id) {
+          <div class="adm-sub">
+            <p class="adm-muted small">
+              Bu kişiler <code>{{ origin }}/kunde</code> adresinden giriş yapıp yemekleri kendileri değiştirir: ad, fiyat,
+              açıklama, sıra, yeni yemek, silme. Rubrikler, tasarım ve çeviri metinleri burada kalır; yeni ya da adı
+              değişen yemek, siz çevirene kadar diğer dillerde Almanca görünür.
+            </p>
+            <ul class="adm-list">
+              @for (o of m.owners; track o) {
+                <li>{{ o }} <button class="adm-link danger" (click)="removeOwner(m, o)">Kaldır</button></li>
+              } @empty {
+                <li class="adm-muted">Henüz kimse yok.</li>
+              }
+            </ul>
+            <form class="adm-grid2" (submit)="addOwner($event, m)">
+              <label class="adm-field">E-posta<input name="email" type="email" required /></label>
+              <label class="adm-field">İlk şifre (en az 10, boş = hesap zaten var)<input name="password" type="text" minlength="10" autocomplete="off" /></label>
+              <div class="adm-actions"><button class="btn btn-secondary btn-small">Sahip ekle</button></div>
+            </form>
+            @if (ownerNote()) { <p class="adm-msg">{{ ownerNote() }}</p> }
+          </div>
+        }
         @if (m.ordering || m.tables.length) {
           <div class="adm-sub">
             <p class="adm-muted small">
@@ -317,6 +342,9 @@ export class MenusTab implements OnInit, OnDestroy {
   readonly orders = signal<Order[]>([]);
   private poll: ReturnType<typeof setInterval> | undefined;
   readonly copied = signal('');
+  /** Menü, dessen Inhaber-Bereich offen ist. */
+  readonly ownersFor = signal('');
+  readonly ownerNote = signal('');
   readonly themes = THEMES;
   readonly langs = LANGS;
   readonly example = EXAMPLE;
@@ -477,6 +505,43 @@ export class MenusTab implements OnInit, OnDestroy {
   async setOrdering(m: Menu, ordering: boolean) {
     try {
       await this.api.req('PATCH', `/menus/${m.id}`, { ordering });
+      this.error.set('');
+    } catch (err) {
+      this.error.set(errorText(err));
+    }
+    await this.load();
+  }
+
+  async addOwner(e: Event, m: Menu) {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const f = new FormData(form);
+    this.ownerNote.set('');
+    try {
+      const r = await this.api.req<{ email: string; account: string }>('POST', `/menus/${m.id}/owners`, {
+        email: f.get('email'),
+        password: f.get('password') || undefined,
+      });
+      form.reset();
+      this.error.set('');
+      this.ownerNote.set(
+        r.account === 'created'
+          ? `${r.email} eklendi ve hesap açıldı. Şifreyi işletme sahibine güvenli bir yoldan iletin.`
+          : r.account === 'exists'
+            ? `${r.email} eklendi; hesap zaten vardı, şifresi değişmedi (gerekirse /kunde → “Passwort vergessen”).`
+            : `${r.email} eklendi. Hesap yoksa /kunde → “Passwort vergessen” ile şifre belirleyemez; ilk şifreyle tekrar ekleyin.`,
+      );
+    } catch (err) {
+      this.error.set(errorText(err));
+    }
+    await this.load();
+  }
+
+  async removeOwner(m: Menu, email: string) {
+    if (!confirm(`${email} artık bu menüyü düzenleyemesin mi?`)) return;
+    try {
+      await this.api.req('DELETE', `/menus/${m.id}/owners/${encodeURIComponent(email)}`);
+      this.ownerNote.set('');
       this.error.set('');
     } catch (err) {
       this.error.set(errorText(err));

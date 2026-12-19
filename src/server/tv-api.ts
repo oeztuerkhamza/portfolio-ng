@@ -191,12 +191,17 @@ export function mergePlaylists(cfg: TvConfig, input: unknown, videoIds: Readonly
 
 async function saveMenu(sql: Sql, site: Site, body: any, res: Response) {
   if (!site.menu || !site.menuId) return res.status(400).json({ error: 'no_menu' });
-  const data = mergeItems(site.menu, body);
+  return saveItems(sql, site.menuId, site.menu, body, res);
+}
+
+/** Gerichte des Inhabers in die Karte schreiben (TV-Anlage oder eigene Speisekarte). */
+async function saveItems(sql: Sql, menuId: string, menu: MenuData, body: any, res: Response) {
+  const data = mergeItems(menu, body);
   if (!data) return res.status(400).json({ error: 'invalid_menu' });
   // Nur speichern, wenn seit dem Laden niemand sonst gespeichert hat.
   const [row] = await sql`
     update menus set data = ${sql.json(data as any)}
-    where id = ${site.menuId} and updated_at::text = ${String(body?.since ?? '')}
+    where id = ${menuId} and updated_at::text = ${String(body?.since ?? '')}
     returning updated_at::text as stamp`;
   if (!row) return res.status(409).json({ error: 'conflict' });
   return res.json({ ok: true, menuStamp: row['stamp'] });
@@ -225,6 +230,19 @@ async function ownedSite(sql: Sql, req: Request, res: Response): Promise<Site | 
   return ok ? loadSite(sql, slug) : null;
 }
 
+/** Eine Speisekarte ohne TV-Anlage, wenn das angemeldete Konto in menu_owners steht. */
+async function ownedMenu(sql: Sql, req: Request, res: Response) {
+  const slug = String(req.params['slug'] ?? '').toLowerCase();
+  if (!SLUG.test(slug)) return null;
+  const [row] = await sql`
+    select m.id, m.slug, m.label, m.data, m.updated_at::text as stamp
+    from menu_owners o join menus m on m.id = o.menu_id
+    where m.slug = ${slug} and o.email = ${String(res.locals['ownerEmail'])}`;
+  const menu = row ? menuData(row['data']) : null;
+  if (!row || !menu) return null;
+  return { id: String(row['id']), slug: String(row['slug']), label: String(row['label'] ?? menu.name ?? row['slug']), menu, stamp: String(row['stamp']) };
+}
+
 kunde.get(
   '/me',
   h(async (_req, res) => {
@@ -234,8 +252,42 @@ kunde.get(
     const sites = await sql`
       select s.slug, s.label from tv_owners o join tv_sites s on s.id = o.site_id
       where o.email = ${email} order by s.label`;
-    if (!sites.length) return res.status(403).json({ error: 'not_owner', email });
-    return res.json({ email, sites });
+    const menus = await sql`
+      select m.slug, coalesce(m.label, m.data->>'name', m.slug) as label
+      from menu_owners o join menus m on m.id = o.menu_id
+      where o.email = ${email} order by 2`;
+    if (!sites.length && !menus.length) return res.status(403).json({ error: 'not_owner', email });
+    return res.json({ email, sites, menus });
+  }),
+);
+
+// Eigene Speisekarte (/m/<slug>) ohne Bildschirme: gleiche Bearbeitung wie bei einer TV-Anlage.
+kunde.get(
+  '/karte/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const m = await ownedMenu(sql, req, res);
+    if (!m) return res.status(404).json({ error: 'not_found' });
+    return res.json({
+      slug: m.slug,
+      label: m.label,
+      menuStamp: m.stamp,
+      categories: m.menu.categories.map((c) => ({ title: c.title, note: c.note, items: c.items })),
+      pages: [],
+      screens: [],
+      videos: [],
+    });
+  }),
+);
+
+kunde.put(
+  '/karte/:slug',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const m = await ownedMenu(sql, req, res);
+    return m ? saveItems(sql, m.id, m.menu, req.body, res) : res.status(404).json({ error: 'not_found' });
   }),
 );
 
@@ -501,7 +553,7 @@ tvAdmin.delete(
 );
 
 /** Konto in Supabase Auth anlegen (Admin-API, Dienstschlüssel); „exists", wenn es die Adresse schon gibt. */
-async function createAuthUser(email: string, password: string): Promise<'created' | 'exists'> {
+export async function createAuthUser(email: string, password: string): Promise<'created' | 'exists'> {
   if (!config.supabaseUrl || !config.supabaseServiceKey) throw Object.assign(new Error('auth_not_configured'), { code: 'auth_not_configured' });
   const res = await fetch(`${config.supabaseUrl}/auth/v1/admin/users`, {
     method: 'POST',

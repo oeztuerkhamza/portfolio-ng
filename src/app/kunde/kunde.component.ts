@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit, PLATFORM_ID, ViewEncapsulation, inject
 import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ApiError } from '../admin/admin-api.service';
-import { Category, Diet, Dish, KundeApi, Me, PlayItem, Site } from './kunde-api.service';
+import { Category, Diet, Dish, Kind, KundeApi, Me, PlayItem, Site } from './kunde-api.service';
 
 type Lang = 'de' | 'tr';
 type View = 'menu' | 'screens';
@@ -39,6 +39,7 @@ const WORDS = {
     confirmRemove: 'Dieses Gericht entfernen?',
     empty: 'Noch keine Gerichte.',
     saved: 'Gespeichert. Die Bildschirme zeigen es innerhalb einer Minute.',
+    savedMenu: 'Gespeichert. Die Online-Speisekarte zeigt es in wenigen Minuten.',
     unsaved: 'Ungespeicherte Änderungen',
     discard: 'Verwerfen',
     conflict: 'Inzwischen hat jemand anderes gespeichert. Bitte neu laden und die Änderung noch einmal machen.',
@@ -63,7 +64,8 @@ const WORDS = {
     tooLarge: 'Die Datei ist größer als 50 MB.',
     badType: 'Dieses Format geht nicht. Bitte MP4, WebM, JPG, PNG oder WebP.',
     noMenu: 'Für diese Anlage ist noch keine Speisekarte hinterlegt.',
-    noOwner: 'Dieses Konto ist für keinen Bildschirm freigeschaltet.',
+    noOwner: 'Dieses Konto ist für keine Speisekarte und keinen Bildschirm freigeschaltet.',
+    openMenu: 'Speisekarte ansehen',
     badLogin: 'E-Mail oder Passwort stimmt nicht.',
     expired: 'Sitzung abgelaufen, bitte neu anmelden.',
     invalid: 'Eine Eingabe ist ungültig.',
@@ -101,6 +103,7 @@ const WORDS = {
     confirmRemove: 'Bu yemek silinsin mi?',
     empty: 'Henüz yemek yok.',
     saved: 'Kaydedildi. Ekranlar bir dakika içinde gösterir.',
+    savedMenu: 'Kaydedildi. Online menü birkaç dakika içinde gösterir.',
     unsaved: 'Kaydedilmemiş değişiklikler',
     discard: 'Vazgeç',
     conflict: 'Bu arada başka biri kaydetti. Lütfen yenileyip değişikliği tekrar yapın.',
@@ -125,7 +128,8 @@ const WORDS = {
     tooLarge: 'Dosya 50 MB\'tan büyük.',
     badType: 'Bu format desteklenmiyor. Lütfen MP4, WebM, JPG, PNG veya WebP.',
     noMenu: 'Bu sistem için henüz menü tanımlı değil.',
-    noOwner: 'Bu hesap hiçbir ekran için yetkili değil.',
+    noOwner: 'Bu hesap hiçbir menü veya ekran için yetkili değil.',
+    openMenu: 'Menüyü görüntüle',
     badLogin: 'E-posta veya şifre hatalı.',
     expired: 'Oturum sona erdi, lütfen tekrar giriş yapın.',
     invalid: 'Girilen değerlerden biri geçersiz.',
@@ -142,6 +146,7 @@ const LANG_KEY = 'bd-kunde-lang';
  * Kundenbereich unter /kunde: Inhaber ändern Preise, Namen und Gerichte ihrer
  * TV-Speisekarte, laden eigene Videos und Fotos hoch und wählen je Bildschirm, was
  * wie lange läuft. Rubriken, Seitenaufbau und Drehung bleiben im Portal (/admin → TV).
+ * Inhaber einer Speisekarte ohne Bildschirme (/m/<slug>, menu_owners) sehen nur die Gerichte.
  */
 @Component({
   selector: 'app-kunde',
@@ -232,22 +237,26 @@ const LANG_KEY = 'bd-kunde-lang';
           </div>
         </header>
         <main class="knd-wrap">
-          @if (me() && me()!.sites.length > 1) {
+          @if (entries().length > 1) {
             <label class="adm-field">{{ t('choose') }}
-              <select (change)="open(val($event))">
-                @for (s of me()!.sites; track s.slug) { <option [value]="s.slug" [selected]="s.slug === site()?.slug">{{ s.label || s.slug }}</option> }
+              <select (change)="pick(val($event))">
+                @for (e of entries(); track e.key) { <option [value]="e.key" [selected]="e.key === current()">{{ e.label }}</option> }
               </select>
             </label>
           }
           @if (!site()) {
             @if (message()) { <p class="adm-msg" [class.err]="isError()">{{ message() }}</p> } @else { <p class="adm-muted">{{ t('loading') }}</p> }
           } @else {
-            <div class="knd-seg">
-              <button [class.on]="view() === 'menu'" (click)="view.set('menu')">{{ t('menu') }}</button>
-              <button [class.on]="view() === 'screens'" (click)="view.set('screens')">{{ t('screens') }}</button>
-            </div>
+            @if (kind() === 'tv') {
+              <div class="knd-seg">
+                <button [class.on]="view() === 'menu'" (click)="view.set('menu')">{{ t('menu') }}</button>
+                <button [class.on]="view() === 'screens'" (click)="view.set('screens')">{{ t('screens') }}</button>
+              </div>
+            } @else {
+              <p><a class="btn btn-secondary btn-small" [href]="'/m/' + site()!.slug" target="_blank" rel="noopener">{{ t('openMenu') }}</a></p>
+            }
 
-            @if (view() === 'menu') {
+            @if (kind() === 'karte' || view() === 'menu') {
               @if (!cats().length) { <p class="adm-muted">{{ t('noMenu') }}</p> }
               @for (c of cats(); track $index; let ci = $index) {
                 <details class="knd-cat" [open]="openCats().has(ci)" (toggle)="toggleCat(ci, $event)">
@@ -367,7 +376,9 @@ export class KundeComponent implements OnInit {
   readonly uploading = signal(false);
 
   readonly me = signal<Me | null>(null);
+  /** Offene TV-Anlage oder Speisekarte; bei einer Speisekarte bleiben Seiten, Bildschirme und Videos leer. */
   readonly site = signal<Site | null>(null);
+  readonly kind = signal<Kind>('tv');
   readonly view = signal<View>('menu');
   /** Arbeitskopien; gespeichert wird erst mit „Speichern". */
   readonly cats = signal<Category[]>([]);
@@ -499,17 +510,42 @@ export class KundeComponent implements OnInit {
   private async loadMe() {
     try {
       const me = await this.api.req<Me>('GET', '/me');
-      this.me.set(me);
-      await this.open(me.sites[0]!.slug);
+      const menus = me.menus ?? [];
+      this.me.set({ ...me, menus });
+      if (me.sites.length) await this.open(me.sites[0]!.slug, 'tv');
+      else await this.open(menus[0]!.slug, 'karte');
     } catch (err) {
       this.fail(err);
     }
   }
 
-  async open(slug: string) {
+  /** Auswahlliste: TV-Anlagen und Speisekarten; den Zusatz gibt es nur, wenn beides vorkommt. */
+  entries() {
+    const me = this.me();
+    if (!me) return [];
+    const both = me.sites.length > 0 && me.menus.length > 0;
+    return [
+      ...me.sites.map((s) => ({ key: `tv:${s.slug}`, label: (s.label || s.slug) + (both ? ` · ${this.t('screens')}` : '') })),
+      ...me.menus.map((m) => ({ key: `karte:${m.slug}`, label: (m.label || m.slug) + (both ? ` · ${this.t('menu')}` : '') })),
+    ];
+  }
+
+  current() {
+    const s = this.site();
+    return s ? `${this.kind()}:${s.slug}` : '';
+  }
+
+  pick(key: string) {
+    const [kind, slug] = key.split(':') as [Kind, string];
+    void this.open(slug, kind);
+  }
+
+  async open(slug: string, kind: Kind) {
     if (this.dirty() && !confirm(this.t('leave'))) return;
     try {
-      const site = await this.api.req<Site>('GET', `/${encodeURIComponent(slug)}`);
+      const path = kind === 'karte' ? `/karte/${encodeURIComponent(slug)}` : `/${encodeURIComponent(slug)}`;
+      const site = await this.api.req<Site>('GET', path);
+      this.kind.set(kind);
       this.site.set(site);
       this.cats.set(structuredClone(site.categories));
       this.screens.set(structuredClone(site.screens));
@@ -526,7 +562,7 @@ export class KundeComponent implements OnInit {
     const slug = this.site()?.slug;
     this.menuDirty.set(false);
     this.screensDirty.set(false);
-    if (slug) await this.open(slug);
+    if (slug) await this.open(slug, this.kind());
   }
 
   // ── Speisekarte ───────────────────────────────────────────
@@ -710,7 +746,7 @@ export class KundeComponent implements OnInit {
     try {
       const slug = encodeURIComponent(site.slug);
       if (this.menuDirty()) {
-        const r = await this.api.req<{ menuStamp: string }>('PUT', `/${slug}/menu`, {
+        const r = await this.api.req<{ menuStamp: string }>('PUT', this.kind() === 'karte' ? `/karte/${slug}` : `/${slug}/menu`, {
           since: site.menuStamp,
           categories: this.cats().map((c) => ({ items: c.items.filter((d) => d.name.trim()).map((d) => this.clean(d)) })),
         });
@@ -722,7 +758,7 @@ export class KundeComponent implements OnInit {
         await this.api.req('PUT', `/${slug}/screens`, { screens: this.screens().map((s) => ({ items: s.items })) });
         this.screensDirty.set(false);
       }
-      this.note(this.t('saved'));
+      this.note(this.t(this.kind() === 'karte' ? 'savedMenu' : 'saved'));
     } catch (err) {
       this.fail(err);
     } finally {
