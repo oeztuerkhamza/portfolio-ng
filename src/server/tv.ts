@@ -734,9 +734,9 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gold .bg:before{content:"";position:absolute;left:-380px;bottom:-460px;width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(168,22,32,.34),transparent);animation:glow 7s ease-in-out infinite alternate}
 .gold .bg:after{content:"";position:absolute;left:34px;top:34px;right:34px;bottom:34px;border:2px solid rgba(214,178,94,.72)}
 .gline{position:absolute;left:48px;top:48px;right:48px;bottom:48px;border:1px solid rgba(214,178,94,.26);pointer-events:none}
-.gold .logo{left:50%;top:60px;height:78px;transform:translateX(-50%)}
-.gold .logo img{filter:none}
-.gold .logo .text{font:400 58px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.42em;padding-left:.42em;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.gold .logo{left:50%;top:56px;height:100px;transform:translateX(-50%);display:flex;align-items:center;white-space:nowrap}
+.gold .logo img{filter:none;margin-right:28px}
+.gold .logo .text{font:400 48px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 840px;column-gap:64px}
 .gmain.nopic{grid-template-columns:minmax(0,1fr)}
 .gleft{min-width:0;min-height:0;overflow:hidden;margin-left:-1.2em;padding-left:1.2em;font-size:33px;color:#f3ead8}
@@ -991,12 +991,14 @@ export function renderTvScreen(r: TvRender): string {
   const offers = new Map(activeOffers(r.cfg.offers, r.today ?? berlinDay()).map((o) => [o.id, o]));
   const logoUrl = r.cfg.logoUrl ?? r.menu?.logoUrl;
   const logo = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span class="text">${esc(r.menu?.name ?? r.name)}</span>`;
+  // Goldene Seiten: Zeichen und voller Name des Lokals nebeneinander („Divan Ocakbaşı", wie auf der Website)
+  const goldLogo = `${logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : ''}<span class="text">${esc(r.name)}</span>`;
   const slides = (screen?.items ?? [])
     .map((it, i) => {
       if (it.page) {
         const p = pages.get(it.page);
         // Seite ohne Gerichte (z. B. Rubrik noch leer): fällt aus, bis der Inhaber etwas einträgt
-        return p && pageSize(p, r.menu) ? renderPage(p, r.menu, i, it.seconds ?? DEFAULT_SECONDS, logo) : '';
+        return p && pageSize(p, r.menu) ? renderPage(p, r.menu, i, it.seconds ?? DEFAULT_SECONDS, p.look === 'gold' ? goldLogo : logo) : '';
       }
       // Folien ohne Daten (abgelaufenes Angebot, keine Bewertungen, keine Place-ID) fallen aus, wie leere Seiten
       const secs = it.seconds ?? DEFAULT_SECONDS;
