@@ -72,7 +72,30 @@ export interface TvItem {
   reviews?: true;
   /** QR-Code zur Google-Bewertung (braucht `TvConfig.google`). */
   qr?: true;
+  /** Foto-Reihe (`TvConfig.sets`): die Bilder wechseln innerhalb der goldenen Folie, jedes mit Bildunterschrift. */
+  set?: string;
+  /** Mit `reviews`: goldene Folie mit 2 oder 3 Bewertungen nebeneinander (ohne: eine Folie je Bewertung). */
+  per?: 2 | 3;
+  /** Mit `qr`: goldene Folie mit zwei Codes, Instagram (`TvConfig.instagram`) und Google-Bewertung. */
+  insta?: true;
   seconds?: number;
+}
+
+export const MAX_SETS = 12;
+export const MAX_SET_PHOTOS = 30;
+
+/** Ein Bild einer Foto-Reihe: https-Adresse (auch fremde Server), Bildunterschrift und eine Zeile darunter (z. B. Jahr). */
+export interface TvSetPhoto {
+  url: string;
+  caption?: string;
+  sub?: string;
+}
+
+/** Foto-Reihe für Bildschirme, die nur Stimmung zeigen (Innenraum): `title` steht klein über der Unterschrift. */
+export interface TvSet {
+  id: string;
+  title?: string;
+  photos: TvSetPhoto[];
 }
 
 export const MAX_OFFERS = 20;
@@ -119,6 +142,9 @@ export interface TvConfig {
   offers?: TvOffer[];
   google?: TvGoogle;
   music?: TvMusic;
+  sets?: TvSet[];
+  /** Instagram-Name des Ladens ohne @; daraus entsteht der QR-Code (`qr` mit `insta`). */
+  instagram?: string;
 }
 
 /** Hochgeladenes Foto statt Video? (gleiche Liste tv_videos, erkannt an der Endung) */
@@ -194,6 +220,8 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
 
   const offers = parseOffers(d['offers']);
   const offerIds = new Set(offers.map((o) => o.id));
+  const sets = parseSets(d['sets']);
+  const setIds = new Set(sets.map((s) => s.id));
 
   const screens: TvScreen[] = [];
   for (const s of arr(d['screens']).slice(0, MAX_SCREENS)) {
@@ -202,7 +230,7 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
     screens.push({
       name: text(o['name'], 60) ?? `Bildschirm ${screens.length + 1}`,
       rotate,
-      items: playlist(o['items'], ids, known.videos, offerIds),
+      items: playlist(o['items'], ids, known.videos, offerIds, setIds),
     });
   }
 
@@ -210,7 +238,50 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
   const placeId = obj(d['google'])['placeId'];
   const google = typeof placeId === 'string' && PLACE_ID.test(placeId.trim()) ? { placeId: placeId.trim() } : undefined;
   const music = parseMusic(d['music'], known.videos);
-  return { ...(logoUrl ? { logoUrl } : {}), pages, screens, ...(offers.length ? { offers } : {}), ...(google ? { google } : {}), ...(music ? { music } : {}) };
+  const instagram = parseInstagram(d['instagram']);
+  return {
+    ...(logoUrl ? { logoUrl } : {}),
+    pages,
+    screens,
+    ...(offers.length ? { offers } : {}),
+    ...(google ? { google } : {}),
+    ...(music ? { music } : {}),
+    ...(sets.length ? { sets } : {}),
+    ...(instagram ? { instagram } : {}),
+  };
+}
+
+/** Foto-Reihen prüfen: Kurzname wie bei Seiten, nur https-Bilder, Unterschriften gekürzt, ohne Bilder fällt die Reihe weg. */
+function parseSets(input: unknown): TvSet[] {
+  const out: TvSet[] = [];
+  const ids = new Set<string>();
+  for (const s of arr(input).slice(0, MAX_SETS)) {
+    const o = obj(s);
+    const id = String(o['id'] ?? '').trim().toLowerCase();
+    if (!PAGE_ID.test(id) || ids.has(id)) continue;
+    const photos: TvSetPhoto[] = [];
+    for (const p of arr(o['photos']).slice(0, MAX_SET_PHOTOS)) {
+      const q = obj(p);
+      const url = httpsUrl(q['url']);
+      if (!url) continue;
+      const caption = text(q['caption'], 90);
+      const sub = text(q['sub'], 120);
+      photos.push({ url, ...(caption ? { caption } : {}), ...(sub ? { sub } : {}) });
+    }
+    if (!photos.length) continue;
+    ids.add(id);
+    const title = text(o['title'], 60);
+    out.push({ id, ...(title ? { title } : {}), photos });
+  }
+  return out;
+}
+
+/** Instagram-Name: auch „@name" oder die Profiladresse werden angenommen; nur Buchstaben, Ziffern, Punkt, Unterstrich. */
+function parseInstagram(input: unknown): string | undefined {
+  const raw = text(input, 200);
+  if (!raw) return undefined;
+  const name = raw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  return /^[A-Za-z0-9._]{1,30}$/.test(name) ? name : undefined;
 }
 
 /** Titel nur aus bekannten Uploads (wenn die Liste bekannt ist), ohne Doppelte; ohne Titel gibt es keine Musik. */
@@ -279,23 +350,26 @@ export function parseReviews(input: unknown): TvReviews | null {
 }
 
 /** Wiedergabeliste prüfen: Seiten müssen es geben, Videos (wenn bekannt) ebenso; Sekunden in Grenzen. */
-export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: ReadonlySet<string>, offers: ReadonlySet<string> = new Set()): TvItem[] {
+export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: ReadonlySet<string>, offers: ReadonlySet<string> = new Set(), sets: ReadonlySet<string> = new Set()): TvItem[] {
   const out: TvItem[] = [];
   for (const i of arr(input).slice(0, MAX_PLAYLIST)) {
     const o = obj(i);
     const page = String(o['page'] ?? '').trim().toLowerCase();
     const video = String(o['video'] ?? '').trim().toLowerCase();
     const offer = String(o['offer'] ?? '').trim().toLowerCase();
+    const set = String(o['set'] ?? '').trim().toLowerCase();
     const n = Math.round(Number(o['seconds']));
     const seconds = Number.isFinite(n) && n > 0 ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : DEFAULT_SECONDS;
     if (page && pages.has(page)) {
       out.push({ page, seconds });
     } else if (offer && offers.has(offer)) {
       out.push({ offer, seconds });
+    } else if (set && sets.has(set)) {
+      out.push({ set, seconds });
     } else if (o['reviews'] === true) {
-      out.push({ reviews: true, seconds });
+      out.push(o['per'] === 2 || o['per'] === 3 ? { reviews: true, per: o['per'], seconds } : { reviews: true, seconds });
     } else if (o['qr'] === true) {
-      out.push({ qr: true, seconds });
+      out.push(o['insta'] === true ? { qr: true, insta: true, seconds } : { qr: true, seconds });
     } else if (video && UUID.test(video) && (!videos || videos.has(video))) {
       out.push(Number.isFinite(n) && n > 0 ? { video, seconds } : { video });
     }
@@ -319,7 +393,10 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
   const offers = activeOffers(cfg.offers, extra.today ?? berlinDay()).filter((o) => offerIds.has(o.id));
   const qr = screen.items.some((i) => i.qr) ? cfg.google?.placeId : undefined;
   const reviews = screen.items.some((i) => i.reviews) ? extra.reviews : undefined;
-  const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold');
+  const setIds = new Set(screen.items.map((i) => i.set).filter(Boolean));
+  const sets = (cfg.sets ?? []).filter((s) => setIds.has(s.id));
+  const insta = screen.items.some((i) => i.qr && i.insta) ? cfg.instagram : undefined;
+  const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold') || sets.length > 0 || screen.items.some((i) => i.per || i.insta);
   const music = musicOf(cfg, videos);
   // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
   const basis = {
@@ -331,6 +408,8 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     ...(offers.length ? { offers } : {}),
     ...(qr ? { qr } : {}),
     ...(reviews ? { reviews } : {}),
+    ...(sets.length ? { sets } : {}),
+    ...(insta ? { insta } : {}),
     ...(gold ? { rev: goldRev() } : {}),
     ...(music ? { music } : {}),
   };
@@ -343,7 +422,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
  */
 let goldRevCache = '';
 function goldRev(): string {
-  goldRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).update(renderGoldPage.toString()).update(goldName.toString()).digest('hex').slice(0, 8);
+  goldRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).update(renderGoldPage.toString()).update(renderSet.toString()).update(renderReviewsGold.toString()).update(renderQrGold.toString()).update(goldName.toString()).digest('hex').slice(0, 8);
   return goldRevCache;
 }
 
@@ -667,6 +746,76 @@ function renderQr(placeId: string, idx: number, seconds: number, logo: string): 
 </section>`;
 }
 
+/**
+ * Foto-Reihe als goldene Folie: links das große Bild im Rahmen (die Bilder der Reihe wechseln darin, mit
+ * langsamem Zoom), rechts die Unterschrift des gerade gezeigten Bildes. Bilder, die nicht https sind, fallen weg.
+ * Der Titel wird türkisch großgeschrieben (i → İ), damit „İstanbul" und „Nostalji" stimmen; so heißt die Reihe im Divan.
+ */
+function renderSet(set: TvSet, idx: number, seconds: number, logo: string): string {
+  const photos = set.photos.flatMap((p) => {
+    const url = httpsUrl(p.url);
+    return url ? [{ ...p, url }] : [];
+  });
+  if (!photos.length) return '';
+  const imgs = photos.map((p, k) => `<img class="gi${k ? '' : ' on'}" src="${esc(p.url)}" alt="${esc(p.caption ?? '')}" decoding="async">`).join('');
+  const caps = photos
+    .map((p, k) => `<span class="gc${k ? '' : ' on'}">${set.title ? `<small lang="tr">${esc(set.title)}</small>` : ''}<b>${esc(p.caption ?? '')}</b>${p.sub ? `<i>${esc(p.sub)}</i>` : ''}</span>`)
+    .join('');
+  return `<section class="slide gold gal" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="gline"></div><div class="logo">${logo}</div>
+<div class="gmain gal"><figure class="gpic" style="--d:200ms"><div class="gimg"><div class="gph">${imgs}</div></div></figure><div class="gtxt">${caps}</div></div>
+</section>`;
+}
+
+/**
+ * Bewertungen in Gold, `per` (2 oder 3) nebeneinander auf einer Folie; Texte bleiben ungekürzt (Google verlangt
+ * unveränderte Texte), darum richtet sich die Schriftgröße nach dem längsten Text der Folie. Die passenden
+ * Bewertungen verteilen sich gleichmäßig auf die Folien (4 bei `per` 3 ergeben 2 + 2).
+ */
+function renderReviewsGold(r: TvReviews, idx: number, seconds: number, logo: string, per: number): string {
+  const eligible = r.items.filter((x) => x.rating >= 4 && x.text.trim() && x.text.length <= REVIEW_SLIDE_MAX_CHARS);
+  const head =
+    r.rating !== null
+      ? `<div class="gxh gxit">${stars(Math.round(r.rating))}<b>${esc(decimal(r.rating))}</b><span>${r.total ? `${esc(r.total)} Bewertungen auf Google` : 'auf Google'}</span></div>`
+      : '';
+  const slide = (body: string, fs = 34): string => `<section class="slide gold gx" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="gline"></div><div class="logo">${logo}</div>
+<div class="gxwrap">${head}<div class="gxcards" style="--fs:${fs}px">${body}</div></div>
+</section>`;
+  if (!eligible.length) return head ? slide('') : '';
+  const slides = Math.ceil(eligible.length / per);
+  const size = Math.ceil(eligible.length / slides);
+  // Schriftgröße (px) nach Anzahl und längstem Text: nichts wird gekürzt, nur kleiner gesetzt
+  const fontSize = (n: number, longest: number): number => {
+    const steps = n === 1 ? [[160, 62], [360, 48], [700, 38]] : n === 2 ? [[180, 40], [300, 34], [450, 30], [700, 27]] : [[120, 34], [200, 30], [300, 26], [700, 23]];
+    return steps.find(([max]) => longest <= max!)?.[1] ?? 23;
+  };
+  const out: string[] = [];
+  for (let i = 0; i < eligible.length; i += size) {
+    const group = eligible.slice(i, i + size);
+    const cards = group
+      .map((x, k) => `<div class="gxc gxit" style="--d:${300 + k * 150}ms">${stars(x.rating)}<p>${esc(x.text)}</p><small>${esc(x.author)}</small></div>`)
+      .join('');
+    out.push(slide(cards, fontSize(group.length, Math.max(...group.map((x) => x.text.length)))));
+  }
+  return out.join('\n');
+}
+
+/** Zwei QR-Codes in Gold: Instagram des Ladens und Google-Bewertung. Fehlt eine Angabe, steht nur der andere Code; fehlen beide, fällt die Folie aus. */
+function renderQrGold(placeId: string | undefined, instagram: string | undefined, idx: number, seconds: number, logo: string): string {
+  const cards: string[] = [];
+  const card = (url: string, title: string, sub: string): void => {
+    cards.push(`<div class="gq gxit" style="--d:${300 + cards.length * 200}ms"><div class="qrbox">${qrSvg(url)}</div><b>${esc(title)}</b><span>${esc(sub)}</span></div>`);
+  };
+  if (instagram) card(`https://www.instagram.com/${instagram}/`, 'Folgen Sie uns', `@${instagram}`);
+  if (placeId) card(reviewWriteUrl(placeId), 'Bewerten Sie uns', 'auf Google');
+  if (!cards.length) return '';
+  return `<section class="slide gold gx" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="gline"></div><div class="logo">${logo}</div>
+<div class="gxwrap"><div class="gqrow">${cards.join('')}</div><p class="gqn gxit" style="--d:900ms">Kamera auf den Code richten</p></div>
+</section>`;
+}
+
 const NOISE =
   'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E")';
 
@@ -820,9 +969,39 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gc.on{opacity:1}
 .gpic figcaption small{display:block;margin-bottom:12px;font:500 20px/1 TVSans,Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#b8944a}
 .gpic figcaption b{display:block;font:italic 400 48px/1.15 Georgia,"Times New Roman",serif;letter-spacing:.01em;color:#f6ecd6}
-.gold .gh,.gold .gr,.gold .gpic{opacity:0;transform:translateY(16px)}
-.gold.in .gh,.gold.in .gr,.gold.in .gpic{opacity:1;transform:none;transition:opacity .8s ease-out var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.gold .gh,.gold .gr,.gold .gpic,.gold .gtxt,.gold .gxit{opacity:0;transform:translateY(16px)}
+.gold.in .gh,.gold.in .gr,.gold.in .gpic,.gold.in .gtxt,.gold.in .gxit{opacity:1;transform:none;transition:opacity .8s ease-out var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
 .tall .gold .logo{top:54px}
+.gmain.gal{grid-template-columns:1040px minmax(0,1fr);column-gap:80px;align-items:center}
+.tall .gmain.gal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;row-gap:56px;align-content:center}
+.gtxt{display:grid;min-width:0}
+.gtxt .gc:before{content:"";display:block;width:140px;height:1px;margin-bottom:38px;background:linear-gradient(90deg,#d6b25e,transparent)}
+.gtxt small{display:block;margin-bottom:22px;font:500 20px/1 TVSans,Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#b8944a}
+.gtxt b{display:block;font:italic 400 58px/1.18 Georgia,"Times New Roman",serif;letter-spacing:.01em;color:#f6ecd6}
+.gtxt i{display:block;margin-top:26px;font:400 26px/1.4 Georgia,"Times New Roman",serif;font-style:normal;letter-spacing:.06em;color:#a8946a}
+.gxwrap{position:absolute;left:100px;right:100px;top:184px;bottom:92px;z-index:2;display:flex;flex-direction:column;justify-content:center}
+.gold .st{fill:#d6b25e}
+.gold .st.off{fill:rgba(214,178,94,.2)}
+.gxh{display:flex;align-items:center;justify-content:center;margin-bottom:56px}
+.gxh .st{width:46px;height:46px;margin-right:5px}
+.gxh b{margin:0 28px 0 22px;font:400 92px/1 Georgia,"Times New Roman",serif;color:#f6ecd6}
+.gxh span{font:500 24px/1.2 TVSans,Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#b8944a}
+.gxcards{display:flex;align-items:stretch}
+.gxc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;margin-right:40px;padding:44px 50px;border:1px solid rgba(214,178,94,.5);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 7px rgba(0,0,0,.28)}
+.gxc:last-child{margin-right:0}
+.gxc .st{width:36px;height:36px;margin-right:4px}
+.gxc p{flex:1 1 auto;margin:26px 0 30px;font:italic 400 var(--fs,34px)/1.4 Georgia,"Times New Roman",serif;color:#f3ead8;word-wrap:break-word}
+.gxc small{display:block;font:500 22px/1.2 TVSans,Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#d9b866}
+.gqrow{display:flex;justify-content:center;align-items:flex-start}
+.gq{margin:0 100px;text-align:center}
+.gq .qrbox{flex:none;width:460px;height:460px;padding:26px;margin:0 auto 38px;border-radius:0;border:6px solid #d6b25e;box-shadow:0 36px 90px rgba(0,0,0,.8),0 0 150px rgba(150,20,28,.3)}
+.gq b{display:block;font:italic 400 50px/1.15 Georgia,"Times New Roman",serif;color:#f6ecd6}
+.gq span{display:block;margin-top:16px;font:500 24px/1.2 TVSans,Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d9b866}
+.gqn{margin-top:54px;text-align:center;font:400 28px/1.3 Georgia,"Times New Roman",serif;letter-spacing:.1em;color:#a8946a}
+.tall .gxcards{flex-direction:column}
+.tall .gxc{margin:0 0 30px}
+.tall .gqrow{flex-direction:column;align-items:center}
+.tall .gq{margin:0 0 60px}
 .tall .gmain{left:76px;right:76px;top:190px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:56px}
 .tall .gmain.nopic{grid-template-rows:minmax(0,1fr)}
 .tall .gright{order:-1}
@@ -970,7 +1149,7 @@ all(sl,'.row[data-f]').forEach(function(r){r.classList.toggle('hot',+r.getAttrib
 function gfeat(sl,k){['.gi','.gc'].forEach(function(q){all(sl,q).forEach(function(e,j){e.classList.toggle('on',j===k)})});
 all(sl,'.gr[data-p]').forEach(function(r){r.classList.toggle('hot',+r.getAttribute('data-p')===k)})}
 function goldRun(sl){clearInterval(heroTimer);var n=all(sl,'.gi').length;if(!n)return;gfeat(sl,0);if(n<2)return;
-var k=0,d=Math.max(3,Math.min(6,(+sl.getAttribute('data-s')||20)/n));heroTimer=setInterval(function(){k=(k+1)%n;gfeat(sl,k)},d*1000)}
+var k=0,d=Math.max(3,Math.min(sl.classList.contains('gal')?9:6,(+sl.getAttribute('data-s')||20)/n));heroTimer=setInterval(function(){k=(k+1)%n;gfeat(sl,k)},d*1000)}
 function heroRun(sl){clearInterval(heroTimer);var n=all(sl,'.frame img').length;if(!n)return;
 var secs=+sl.getAttribute('data-s')||20,k=0,d=Math.max(2.5,Math.min(6,secs/n));feat(sl,0);
 if(n>1)heroTimer=setInterval(function(){k=(k+1)%n;feat(sl,k)},d*1000)}
@@ -1039,6 +1218,7 @@ export function renderTvScreen(r: TvRender): string {
   const pages = new Map(r.cfg.pages.map((p) => [p.id, p]));
   const videos = new Map(r.videos.map((v) => [v.id, v]));
   const offers = new Map(activeOffers(r.cfg.offers, r.today ?? berlinDay()).map((o) => [o.id, o]));
+  const sets = new Map((r.cfg.sets ?? []).map((s) => [s.id, s]));
   const logoUrl = r.cfg.logoUrl ?? r.menu?.logoUrl;
   const logo = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span class="text">${esc(r.menu?.name ?? r.name)}</span>`;
   // Goldene Seiten: Zeichen und voller Name des Lokals nebeneinander („Divan Ocakbaşı", wie auf der Website)
@@ -1056,8 +1236,15 @@ export function renderTvScreen(r: TvRender): string {
         const o = offers.get(it.offer);
         return o ? renderOffer(o, i, secs, logo) : '';
       }
-      if (it.reviews) return r.reviews ? renderReviews(r.reviews, i, secs, logo) : '';
-      if (it.qr) return r.cfg.google ? renderQr(r.cfg.google.placeId, i, secs, logo) : '';
+      if (it.set) {
+        const s = sets.get(it.set);
+        return s ? renderSet(s, i, secs, goldLogo) : '';
+      }
+      if (it.reviews) return r.reviews ? (it.per ? renderReviewsGold(r.reviews, i, secs, goldLogo, it.per) : renderReviews(r.reviews, i, secs, logo)) : '';
+      if (it.qr) {
+        if (it.insta) return renderQrGold(r.cfg.google?.placeId, r.cfg.instagram, i, secs, goldLogo);
+        return r.cfg.google ? renderQr(r.cfg.google.placeId, i, secs, logo) : '';
+      }
       const v = it.video ? videos.get(it.video) : undefined;
       const url = v && httpsUrl(v.url);
       if (!url) return '';

@@ -246,7 +246,8 @@ export function mergePlaylists(cfg: TvConfig, input: unknown, videoIds: Readonly
   if (!screens || screens.length !== cfg.screens.length) return null;
   const pages = new Set(cfg.pages.map((p) => p.id));
   const offers = new Set((cfg.offers ?? []).map((o) => o.id));
-  return { ...cfg, screens: cfg.screens.map((s, i) => ({ ...s, items: playlist((screens[i] as any)?.items, pages, videoIds, offers) })) };
+  const sets = new Set((cfg.sets ?? []).map((s) => s.id));
+  return { ...cfg, screens: cfg.screens.map((s, i) => ({ ...s, items: playlist((screens[i] as any)?.items, pages, videoIds, offers, sets) })) };
 }
 
 /**

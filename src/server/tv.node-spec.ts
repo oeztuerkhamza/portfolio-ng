@@ -729,3 +729,136 @@ describe('Musik im Hintergrund', () => {
     assert.equal(ohne, screenStamp(tvConfig(base, known()), 0, 'm', videos));
   });
 });
+
+// ── Innenraum-Bildschirm: Foto-Reihen, Bewertungen nebeneinander, QR mit Instagram ─────────────
+
+describe('Foto-Reihen, Bewertungen nebeneinander, QR mit Instagram (Divan, Innenraum)', () => {
+  const IMG = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bild.jpg/1280px-Bild.jpg';
+  const sets = [
+    { id: 'istanbul', title: 'İstanbul · Nostalji', photos: [{ url: IMG, caption: 'Ayasofya', sub: 'Photochrom · um 1897' }, { url: 'https://x.de/zwei.jpg', caption: '<b>Zwei</b>' }] },
+  ];
+  const place = 'ChIJTZYB72EbkUcRHkw_vobgWvc';
+  const mk = (items: unknown[], extra: Record<string, unknown> = {}) =>
+    tvConfig({ pages: [], sets, instagram: 'divanfreiburg', google: { placeId: place }, screens: [{ name: 'Innen', items }], ...extra }, { categories: 0 });
+  const render = (cfg: ReturnType<typeof mk>, reviews?: Parameters<typeof renderTvScreen>[0]['reviews']) =>
+    renderTvScreen({ slug: 'divan', name: 'Divan Ocakbaşı', n: 1, stamp: 's', cfg, menu: null, videos: [], reviews, preview: true });
+  const review = (author: string, rating: number, text: string) => ({ author, rating, text });
+
+  test('Eingabe: nur gültige Reihen, https-Bilder, gekürzte Unterschriften, Instagram-Name in jeder Schreibweise', () => {
+    const cfg = tvConfig(
+      {
+        pages: [],
+        instagram: ' @divan.freiburg ',
+        sets: [
+          { id: 'ok', photos: [{ url: 'http://x.de/a.jpg' }, { url: IMG, caption: 'x'.repeat(200), sub: 'y'.repeat(300) }, { url: 123 }] },
+          { id: 'ok', photos: [{ url: IMG }] },
+          { id: 'ohne-bilder', photos: [{ url: 'ftp://x.de/a.jpg' }] },
+          { id: 'Böse Id!', photos: [{ url: IMG }] },
+        ],
+        screens: [],
+      },
+      { categories: 0 },
+    );
+    assert.equal(cfg.sets?.length, 1, 'doppelte Id, leere Reihe und ungültige Id fallen weg');
+    assert.deepEqual(cfg.sets![0]!.photos.map((p) => p.url), [IMG]);
+    assert.equal(cfg.sets![0]!.photos[0]!.caption!.length, 90);
+    assert.equal(cfg.sets![0]!.photos[0]!.sub!.length, 120);
+    assert.equal(cfg.instagram, 'divan.freiburg');
+    for (const [input, want] of [['https://www.instagram.com/divanfreiburg/', 'divanfreiburg'], ['divanfreiburg', 'divanfreiburg'], ['zwei wörter', undefined], ['a'.repeat(31), undefined], ['', undefined]] as const) {
+      assert.equal(tvConfig({ pages: [], instagram: input, screens: [] }, { categories: 0 }).instagram, want, String(input));
+    }
+    const ohne = tvConfig({ pages: [], screens: [] }, { categories: 0 });
+    assert.ok(!('sets' in ohne) && !('instagram' in ohne), 'ohne Angabe keine neuen Schlüssel');
+  });
+
+  test('Wiedergabeliste: Reihe nur, wenn es sie gibt; per nur 2 oder 3; insta nur beim QR', () => {
+    const cfg = mk([{ set: 'istanbul', seconds: 40 }, { set: 'gibt-es-nicht' }, { reviews: true, per: 3 }, { reviews: true, per: 7 }, { qr: true, insta: true }, { qr: true }, { page: 'x', insta: true }]);
+    assert.deepEqual(cfg.screens[0]!.items, [
+      { set: 'istanbul', seconds: 40 },
+      { reviews: true, per: 3, seconds: DEFAULT_SECONDS },
+      { reviews: true, seconds: DEFAULT_SECONDS },
+      { qr: true, insta: true, seconds: DEFAULT_SECONDS },
+      { qr: true, seconds: DEFAULT_SECONDS },
+    ]);
+    assert.deepEqual(playlist([{ set: 'istanbul' }], new Set()), [], 'ohne bekannte Reihen fällt der Eintrag weg');
+  });
+
+  test('Folie der Reihe: goldene Gestaltung, alle Bilder mit Unterschrift, Texte maskiert', () => {
+    const html = render(mk([{ set: 'istanbul', seconds: 30 }]));
+    assert.equal((html.match(/<section class="slide gold gal"/g) ?? []).length, 1);
+    assert.equal((html.match(/<img class="gi/g) ?? []).length, 2);
+    assert.ok(html.includes(IMG) && html.includes('<small lang="tr">İstanbul · Nostalji</small>'));
+    assert.ok(html.includes('<b>Ayasofya</b>') && html.includes('<i>Photochrom · um 1897</i>'));
+    assert.ok(html.includes('&lt;b&gt;Zwei&lt;/b&gt;') && !html.includes('<b>Zwei</b>'), 'Unterschrift wird maskiert');
+    assert.ok(html.includes('<div class="logo"><span class="text">Divan Ocakbaşı</span></div>'), 'goldener Kopf mit dem Namen des Lokals');
+  });
+
+  test('Bewertungen mit per: passende nebeneinander, gleichmäßig verteilt, Text unverändert', () => {
+    const lang = 'x'.repeat(REVIEW_SLIDE_MAX_CHARS);
+    const items = [
+      review('Anna <b>', 5, 'Sehr gut & günstig'),
+      review('Ben', 4, 'Nett'),
+      review('Cem', 5, lang),
+      review('Dora', 5, 'Immer wieder'),
+      review('Egon', 3, 'Mittelmäßig'),
+      review('Fritz', 5, 'x'.repeat(REVIEW_SLIDE_MAX_CHARS + 1)),
+    ];
+    const reviews = { rating: 4.6, total: 1468, items };
+    const drei = render(mk([{ reviews: true, per: 3 }]), reviews);
+    assert.equal((drei.match(/<section class="slide gold gx"/g) ?? []).length, 2, '4 passende bei per 3 → 2 + 2');
+    assert.equal((drei.match(/class="gxc /g) ?? []).length, 4);
+    assert.ok(drei.includes('Sehr gut &amp; günstig') && drei.includes('Anna &lt;b&gt;'), 'maskiert, sonst unverändert');
+    assert.ok(!drei.includes('Egon') && !drei.includes('Fritz'), 'unter 4 Sternen und zu lang bleiben draußen');
+    assert.ok(drei.includes('4,6') && drei.includes('1468 Bewertungen auf Google'));
+    const zwei = render(mk([{ reviews: true, per: 2 }]), { ...reviews, items: items.slice(0, 2) });
+    assert.equal((zwei.match(/class="gxc /g) ?? []).length, 2);
+    assert.equal((zwei.match(/<section class="slide gold gx"/g) ?? []).length, 1);
+    // Lange Texte werden kleiner gesetzt, nicht gekürzt
+    assert.ok(/--fs:2[0-9]px/.test(render(mk([{ reviews: true, per: 3 }]), { rating: null, total: null, items: [review('A', 5, lang), review('B', 5, 'kurz'), review('C', 5, 'kurz')] })));
+    assert.ok(/--fs:\d\dpx/.test(zwei) && !/--fs:2[0-9]px/.test(zwei));
+  });
+
+  test('Bewertungen ohne per: wie bisher, eine Folie je Bewertung im dunklen Look', () => {
+    const html = render(mk([{ reviews: true }]), { rating: 4.6, total: 10, items: [review('Anna', 5, 'Gut'), review('Ben', 5, 'Auch gut')] });
+    assert.equal((html.match(/<section class="slide reviews dark"/g) ?? []).length, 2);
+    assert.ok(!html.includes('class="gxc '));
+  });
+
+  test('QR mit insta: zwei Codes; fehlt eine Angabe, nur der andere; ohne beide fällt die Folie aus; ohne insta wie bisher', () => {
+    const both = render(mk([{ qr: true, insta: true }]));
+    assert.equal((both.match(/class="gq gxit"/g) ?? []).length, 2);
+    assert.equal((both.match(/<svg/g) ?? []).length >= 2, true);
+    assert.ok(both.includes('@divanfreiburg') && both.includes('Folgen Sie uns') && both.includes('Bewerten Sie uns'));
+    const nurGoogle = render(tvConfig({ pages: [], google: { placeId: place }, screens: [{ items: [{ qr: true, insta: true }] }] }, { categories: 0 }));
+    assert.equal((nurGoogle.match(/class="gq gxit"/g) ?? []).length, 1);
+    const nurInsta = render(tvConfig({ pages: [], instagram: 'divanfreiburg', screens: [{ items: [{ qr: true, insta: true }] }] }, { categories: 0 }));
+    assert.equal((nurInsta.match(/class="gq gxit"/g) ?? []).length, 1);
+    const keiner = render(tvConfig({ pages: [], screens: [{ items: [{ qr: true, insta: true }] }] }, { categories: 0 }));
+    assert.ok(!keiner.includes('class="gq'));
+    const alt = render(mk([{ qr: true }]));
+    assert.ok(alt.includes('<section class="slide qr dark"') && !alt.includes('class="gq'), 'ohne insta bleibt die dunkle Folie');
+  });
+
+  test('Stempel: Reihe und Instagram laden den Fernseher neu, andere Bildschirme und ihre Stempel bleiben', () => {
+    const items = [{ set: 'istanbul' }, { qr: true, insta: true }];
+    const stamp = (cfg: ReturnType<typeof mk>): string => screenStamp(cfg, 0, 'm', []);
+    const basis = stamp(mk(items));
+    assert.equal(basis, stamp(mk(items)));
+    assert.notEqual(basis, stamp(mk(items, { sets: [{ ...sets[0]!, photos: [{ url: IMG }] }] })), 'anderes Foto');
+    assert.notEqual(basis, stamp(mk(items, { instagram: 'anders' })), 'anderer Instagram-Name');
+    const nurSeite = (cfg: Record<string, unknown>): string => screenStamp(tvConfig({ pages: [{ id: 'p', title: 'P', cols: [[0]] }], screens: [{ items: [{ page: 'p' }] }], ...cfg }, { categories: 1 }), 0, 'm', []);
+    assert.equal(nurSeite({}), nurSeite({ sets, instagram: 'divanfreiburg' }), 'ein Bildschirm ohne Reihen merkt nichts davon');
+  });
+
+  test('Inhaber-Portal: Reihen, per und insta bleiben beim Speichern der Wiedergabelisten erhalten', () => {
+    const cfg = mk([{ set: 'istanbul', seconds: 30 }, { reviews: true, per: 3 }, { qr: true, insta: true }]);
+    const out = mergePlaylists(cfg, { screens: [{ items: [{ qr: true, insta: true }, { set: 'istanbul', seconds: 45 }, { reviews: true, per: 2 }] }] }, new Set())!;
+    assert.deepEqual(out.screens[0]!.items, [
+      { qr: true, insta: true, seconds: DEFAULT_SECONDS },
+      { set: 'istanbul', seconds: 45 },
+      { reviews: true, per: 2, seconds: DEFAULT_SECONDS },
+    ]);
+    assert.deepEqual(out.sets, cfg.sets);
+    assert.equal(out.instagram, 'divanfreiburg');
+  });
+});

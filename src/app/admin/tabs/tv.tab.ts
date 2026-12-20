@@ -43,7 +43,7 @@ interface Detail {
   label: string | null;
   menuId: string | null;
   categories: { title: string }[];
-  config: { logoUrl?: string; pages: Page[]; screens: Screen[]; offers?: unknown[]; google?: { placeId: string }; music?: { tracks: string[]; volume: number } };
+  config: { logoUrl?: string; pages: Page[]; screens: Screen[]; offers?: unknown[]; google?: { placeId: string }; music?: { tracks: string[]; volume: number }; sets?: unknown[]; instagram?: string };
   videos: { id: string; name: string; url: string }[];
   owners: string[];
   build: string;
@@ -140,6 +140,7 @@ const parseCols = (s: string) =>
           </label>
           <label class="adm-field">Logo (https, boş = isim yazısı)<input [value]="logoUrl()" (input)="logoUrl.set(val($event))" /></label>
           <label class="adm-field">Google Place-ID (yorumlar ve QR için, boş = yok)<input [value]="placeId()" (input)="placeId.set(val($event))" placeholder="ChIJ…" /></label>
+          <label class="adm-field">Instagram kullanıcı adı (QR için, boş = yok)<input [value]="instagram()" (input)="instagram.set(val($event))" placeholder="divanfreiburg" /></label>
         </div>
 
         <h3>Kategoriler (numaralar)</h3>
@@ -285,8 +286,11 @@ export class TvTab implements OnInit {
   readonly musicTracks = signal<string[]>([]);
   readonly musicVolume = signal(30);
   readonly placeId = signal('');
+  readonly instagram = signal('');
   /** Angebote pflegt der Inhaber unter /kunde; hier nur durchreichen, damit Speichern sie nicht löscht. */
   private offers: unknown[] | undefined;
+  /** Foto-Reihen (Innenraum-Bildschirm) werden hier nicht bearbeitet, nur beim Speichern mitgenommen. */
+  private sets: unknown[] | undefined;
   readonly pages = signal<Page[]>([]);
   readonly screens = signal<Screen[]>([]);
 
@@ -343,6 +347,8 @@ export class TvTab implements OnInit {
       this.menuId.set(d.menuId ?? '');
       this.logoUrl.set(d.config.logoUrl ?? '');
       this.placeId.set(d.config.google?.placeId ?? '');
+      this.instagram.set(d.config.instagram ?? '');
+      this.sets = d.config.sets;
       this.offers = d.config.offers;
       this.musicTracks.set([...(d.config.music?.tracks ?? [])]);
       this.musicVolume.set(d.config.music?.volume ?? 30);
@@ -434,11 +440,12 @@ export class TvTab implements OnInit {
     if (!d) return;
     const logoUrl = this.logoUrl().trim();
     const placeId = this.placeId().trim();
+    const instagram = this.instagram().trim();
     await this.say(async () => {
       await this.api.req('PUT', `/tv/${encodeURIComponent(d.slug)}`, {
         label: this.label(),
         menu_id: this.menuId() || null,
-        config: { ...(logoUrl ? { logoUrl } : {}), pages: this.pages(), screens: this.screens(), ...(this.offers?.length ? { offers: this.offers } : {}), ...(placeId ? { google: { placeId } } : {}), ...(this.musicTracks().length ? { music: { tracks: this.musicTracks(), volume: this.musicVolume() } } : {}) },
+        config: { ...(logoUrl ? { logoUrl } : {}), pages: this.pages(), screens: this.screens(), ...(this.offers?.length ? { offers: this.offers } : {}), ...(placeId ? { google: { placeId } } : {}), ...(instagram ? { instagram } : {}), ...(this.sets?.length ? { sets: this.sets } : {}), ...(this.musicTracks().length ? { music: { tracks: this.musicTracks(), volume: this.musicVolume() } } : {}) },
       });
       await this.open(d.slug);
       await this.load();
