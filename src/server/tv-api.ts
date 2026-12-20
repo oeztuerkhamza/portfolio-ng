@@ -4,8 +4,9 @@ import { config } from './config';
 import { db } from './db';
 import { h, sqlOr503, str, UUID } from './http';
 import { type MenuCategory, type MenuData, menuData, menuText, parseMenuText } from './menus';
+import { fetchReviews } from './reviews';
 import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
-import { type TvConfig, type TvVideo, isImage, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
+import { MAX_STORED_REVIEWS, type TvConfig, type TvReviews, type TvVideo, isImage, parseReviews, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -36,12 +37,24 @@ interface Site {
   menuStamp: string;
   cfg: TvConfig;
   videos: TvVideo[];
+  /** Google-Bewertungen aus dem Zwischenspeicher; null, wenn keine da sind oder sie zu alt wurden. */
+  reviews: TvReviews | null;
 }
+
+/** Wie lange Google-Bewertungen gezeigt werden dürfen (wie REVIEW_MAX_AGE_DAYS der Website). */
+const REVIEWS_MAX_AGE_DAYS = 30;
+/** Ab wann sie neu geholt werden: kürzer als das tägliche Neuladen der Tafel, damit sie dabei schon frisch sind. */
+const REVIEWS_REFRESH_HOURS = 20;
+/** Nach einem Versuch (auch einem fehlgeschlagenen) so lange keiner mehr. */
+const REVIEWS_RETRY_HOURS = 3;
+/** Länger wartet die Tafel beim Laden nicht auf Google. */
+const REVIEWS_WAIT_MS = 8000;
 
 async function loadSite(sql: Sql, slug: string): Promise<Site | null> {
   if (!SLUG.test(slug)) return null;
   const [row] = await sql`
-    select s.id, s.slug, s.label, s.config, s.menu_id, m.data as menu_data, m.updated_at::text as menu_stamp
+    select s.id, s.slug, s.label, s.config, s.menu_id, m.data as menu_data, m.updated_at::text as menu_stamp,
+      case when s.reviews_at > now() - ${`${REVIEWS_MAX_AGE_DAYS} days`}::interval then s.reviews end as reviews
     from tv_sites s left join menus m on m.id = s.menu_id
     where s.slug = ${slug}`;
   if (!row) return null;
@@ -60,7 +73,45 @@ async function loadSite(sql: Sql, slug: string): Promise<Site | null> {
     menuStamp: String(row['menu_stamp'] ?? ''),
     cfg: tvConfig(row['config'], { categories: menu?.categories.length ?? 0, videos: new Set(videos.map((v) => v.id)) }),
     videos,
+    reviews: parseReviews(row['reviews']),
   };
+}
+
+/**
+ * Google-Bewertungen der Anlage auffrischen, wenn ein Bildschirm sie zeigt und der Zwischenspeicher alt ist.
+ * Wer zuerst kommt, holt: `reviews_try_at` wird in derselben Anweisung gesetzt, die anderen Fernseher und
+ * Bildschirme derselben Anlage sehen den Versuch und holen nicht noch einmal. Schlägt Google fehl, bleibt
+ * der alte Stand (bis REVIEWS_MAX_AGE_DAYS); nach REVIEWS_RETRY_HOURS wird erneut versucht.
+ * Gibt zurück, was die Tafel jetzt zeigen soll.
+ */
+async function freshReviews(sql: Sql, site: Site): Promise<TvReviews | null> {
+  const placeId = site.cfg.google?.placeId;
+  const shows = site.cfg.screens.some((s) => s.items.some((i) => i.reviews));
+  if (!placeId || !shows) return site.reviews;
+  try {
+    const [claimed] = await sql`
+      update tv_sites set reviews_try_at = now()
+      where id = ${site.id}
+        and (reviews_at is null or reviews_at < now() - ${`${REVIEWS_REFRESH_HOURS} hours`}::interval)
+        and (reviews_try_at is null or reviews_try_at < now() - ${`${REVIEWS_RETRY_HOURS} hours`}::interval)
+      returning id`;
+    if (!claimed) return site.reviews;
+    const got = await Promise.race([fetchReviews(placeId), new Promise<null>((r) => setTimeout(() => r(null), REVIEWS_WAIT_MS))]);
+    if (!got?.ok) {
+      if (got) console.warn('[tv] Bewertungen von Google:', got.error);
+      return site.reviews;
+    }
+    const next = parseReviews({
+      rating: got.rating,
+      total: got.total,
+      items: got.reviews.slice(0, MAX_STORED_REVIEWS).map((r) => ({ author: r.author, rating: r.rating, text: r.text })),
+    });
+    await sql`update tv_sites set reviews = ${sql.json(next as any)}, reviews_at = now() where id = ${site.id}`;
+    return next;
+  } catch (err) {
+    console.error('[tv] Bewertungen auffrischen', err);
+    return site.reviews;
+  }
 }
 
 const supabaseOrigin = () => {
@@ -90,9 +141,10 @@ export async function tvPage(req: Request, res: Response) {
   try {
     const site = await loadSite(sql, slug);
     if (!site || !Number.isInteger(n) || n < 1 || n > site.cfg.screens.length) return res.status(404).type('text').send('Unbekannter Bildschirm.');
-    const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos);
+    const reviews = await freshReviews(sql, site);
+    const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos, { reviews });
     return res.type('html').send(
-      renderTvScreen({ slug, name: site.label, n, stamp, cfg: site.cfg, menu: site.menu, videos: site.videos, preview: req.query['vorschau'] !== undefined }),
+      renderTvScreen({ slug, name: site.label, n, stamp, cfg: site.cfg, menu: site.menu, videos: site.videos, reviews, preview: req.query['vorschau'] !== undefined }),
     );
   } catch (err) {
     console.error('[tv]', err);
@@ -111,7 +163,7 @@ tvPublic.get(
     if (!site) return res.status(404).json({ error: 'not_found' });
     // Alle Fernseher eines Ladens fragen dieselbe Adresse: kurz am Rand zwischenspeichern, im Gerät nicht.
     res.set('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=20');
-    return res.json({ name: site.label, screens: screenList(site.cfg, site.menuStamp, site.videos) });
+    return res.json({ name: site.label, screens: screenList(site.cfg, site.menuStamp, site.videos, { reviews: site.reviews }) });
   }),
 );
 
@@ -125,6 +177,8 @@ function siteView(site: Site) {
     pages: site.cfg.pages.map((p) => ({ id: p.id, title: p.title, look: p.look })),
     screens: site.cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })),
     videos: site.videos.map((v) => ({ ...v, image: isImage(v.url) })),
+    offers: site.cfg.offers ?? [],
+    google: site.cfg.google ? { placeId: site.cfg.google.placeId, rating: site.reviews?.rating ?? null, total: site.reviews?.total ?? null } : null,
   };
 }
 
@@ -186,7 +240,18 @@ export function mergePlaylists(cfg: TvConfig, input: unknown, videoIds: Readonly
   const screens = Array.isArray((input as any)?.screens) ? ((input as any).screens as unknown[]) : null;
   if (!screens || screens.length !== cfg.screens.length) return null;
   const pages = new Set(cfg.pages.map((p) => p.id));
-  return { ...cfg, screens: cfg.screens.map((s, i) => ({ ...s, items: playlist((screens[i] as any)?.items, pages, videoIds) })) };
+  const offers = new Set((cfg.offers ?? []).map((o) => o.id));
+  return { ...cfg, screens: cfg.screens.map((s, i) => ({ ...s, items: playlist((screens[i] as any)?.items, pages, videoIds, offers) })) };
+}
+
+/**
+ * Angebote des Inhabers übernehmen. Sie laufen noch einmal durch `tvConfig`: ungültige Angebote fallen weg,
+ * und Wiedergabelisten verlieren Einträge, deren Angebot es nicht mehr gibt. Alles andere bleibt, wie es ist.
+ */
+export function mergeOffers(cfg: TvConfig, input: unknown): TvConfig | null {
+  const offers = (input as any)?.offers;
+  if (!Array.isArray(offers)) return null;
+  return tvConfig({ ...cfg, offers });
 }
 
 async function saveMenu(sql: Sql, site: Site, body: any, res: Response) {
@@ -212,6 +277,13 @@ async function savePlaylists(sql: Sql, site: Site, body: any, res: Response) {
   if (!cfg) return res.status(400).json({ error: 'invalid_screens' });
   await sql`update tv_sites set config = ${sql.json(cfg as any)} where id = ${site.id}`;
   return res.json({ ok: true });
+}
+
+async function saveOffers(sql: Sql, site: Site, body: any, res: Response) {
+  const cfg = mergeOffers(site.cfg, body);
+  if (!cfg) return res.status(400).json({ error: 'invalid_offers' });
+  await sql`update tv_sites set config = ${sql.json(cfg as any)} where id = ${site.id}`;
+  return res.json({ ok: true, offers: cfg.offers ?? [], screens: cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })) });
 }
 
 // ── Kundenbereich ───────────────────────────────────────────
@@ -318,6 +390,16 @@ kunde.put(
     if (!sql) return;
     const site = await ownedSite(sql, req, res);
     return site ? savePlaylists(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
+  }),
+);
+
+kunde.put(
+  '/:slug/offers',
+  h(async (req, res) => {
+    const sql = sqlOr503(res);
+    if (!sql) return;
+    const site = await ownedSite(sql, req, res);
+    return site ? saveOffers(sql, site, req.body, res) : res.status(404).json({ error: 'not_found' });
   }),
 );
 
@@ -517,8 +599,16 @@ async function addMedia(sql: Sql, site: Site, body: any, res: Response) {
 /** Datei löschen; Einträge in Wiedergabelisten fallen beim nächsten Laden von selbst weg (tvConfig). */
 async function removeMedia(sql: Sql, site: Site, id: string, res: Response) {
   if (!UUID.test(id)) return res.status(400).json({ error: 'invalid_id' });
-  const [row] = await sql`delete from tv_videos where id = ${id} and site_id = ${site.id} returning path`;
-  if (row) await deleteVideo(String(row['path']));
+  const [row] = await sql`delete from tv_videos where id = ${id} and site_id = ${site.id} returning path, url`;
+  if (row) {
+    await deleteVideo(String(row['path']));
+    // Ein Angebot, das dieses Foto zeigte, bleibt ohne Bild stehen statt ins Leere zu zeigen
+    const url = String(row['url']);
+    if (site.cfg.offers?.some((o) => o.image === url)) {
+      const offers = site.cfg.offers.map(({ image, ...o }) => (image === url ? o : { ...o, ...(image ? { image } : {}) }));
+      await sql`update tv_sites set config = ${sql.json({ ...site.cfg, offers } as any)} where id = ${site.id}`;
+    }
+  }
   return res.status(204).end();
 }
 

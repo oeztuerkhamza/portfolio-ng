@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { localize, type MenuData } from './menus';
-import { mergeItems, mergePlaylists } from './tv-api';
-import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, playlist, renderTvScreen, screenList, screenStamp, stageSize, tvConfig } from './tv';
+import { mergeItems, mergeOffers, mergePlaylists } from './tv-api';
+import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
 
 /**
  * Tests der TV-Menütafeln (/tv/<slug>/<n>). Ausführen mit `npm run test:server`.
@@ -292,5 +292,180 @@ describe('mergePlaylists (Inhaber wählt Seiten und Videos)', () => {
 
   test('falsche Zahl von Bildschirmen wird abgelehnt', () => {
     assert.equal(mergePlaylists(cfg, { screens: [] }, new Set()), null);
+  });
+});
+
+// ── Angebote, Google-Bewertungen, Bewertungs-QR ─────────────
+
+const PLACE = 'ChIJabcdefgh12345';
+
+const withExtras = tvConfig({
+  google: { placeId: PLACE },
+  offers: [
+    { id: 'mittag', title: 'Mittagsmenü <b>', text: 'Suppe & Hauptgang', price: '9,90', image: 'https://x.de/m.jpg', until: '2026-12-31' },
+    { id: 'alt', title: 'Abgelaufen', until: '2026-01-01' },
+    { id: 'mittag', title: 'doppelt' },
+    { id: 'Böse Id!', title: 'x' },
+    { id: 'ohnetitel' },
+    { id: 'bild', title: 'Bild', image: 'http://x.de/unsicher.jpg' },
+  ],
+  screens: [
+    {
+      items: [
+        { offer: 'mittag', seconds: 12 },
+        { offer: 'gibtsnicht' },
+        { offer: 'alt' },
+        { reviews: true, seconds: 15 },
+        { qr: true },
+      ],
+    },
+  ],
+});
+
+const reviewsCache = {
+  rating: 4.7,
+  total: 312,
+  items: [
+    { author: 'Anna <script>', rating: 5, text: 'Sehr lecker & freundlich' },
+    { author: 'Ben', rating: 2, text: 'Zu laut' },
+    { author: 'Cem', rating: 4, text: 'Gut' },
+    { author: 'Dora', rating: 5, text: '' },
+    { author: 'Eva', rating: 5, text: 'x'.repeat(400) },
+  ],
+};
+
+const renderExtras = (over: Partial<Parameters<typeof renderTvScreen>[0]> = {}) =>
+  renderTvScreen({ slug: 'laden', name: 'Laden', n: 1, stamp: 's', cfg: withExtras, menu: null, videos: [], reviews: reviewsCache, today: '2026-06-01', ...over });
+
+describe('Angebote, Bewertungen, QR: Eingabe', () => {
+  test('Angebote: ungültige und doppelte Ids, fehlende Titel und unsichere Bilder fallen weg', () => {
+    assert.deepEqual(withExtras.offers!.map((o) => o.id), ['mittag', 'alt', 'bild']);
+    assert.equal(withExtras.offers![0]!.image, 'https://x.de/m.jpg');
+    assert.equal(withExtras.offers![2]!.image, undefined);
+    assert.equal(withExtras.offers![0]!.until, '2026-12-31');
+  });
+
+  test('Place-ID wird geprüft, Müll fällt weg', () => {
+    assert.equal(withExtras.google?.placeId, PLACE);
+    assert.equal(tvConfig({ google: { placeId: 'zu kurz!' } }).google, undefined);
+    assert.equal(tvConfig({ google: { placeId: '<script>alert(1)</script>' } }).google, undefined);
+  });
+
+  test('Wiedergabeliste: Angebote nur mit bekannter Id, Bewertungen und QR ohne Zusatz', () => {
+    const items = withExtras.screens[0]!.items;
+    assert.deepEqual(items, [
+      { offer: 'mittag', seconds: 12 },
+      { offer: 'alt', seconds: DEFAULT_SECONDS },
+      { reviews: true, seconds: 15 },
+      { qr: true, seconds: DEFAULT_SECONDS },
+    ]);
+  });
+
+  test('ohne Angebote und Place-ID bleibt die Anlage so schmal wie vorher', () => {
+    assert.deepEqual(tvConfig({ pages: [], screens: [] }), { pages: [], screens: [] });
+  });
+});
+
+describe('Angebote, Bewertungen, QR: Tafel', () => {
+  test('Angebot: Text maskiert, Preis mit €, Dauer in data-s', () => {
+    const html = renderExtras();
+    assert.ok(html.includes('data-s="12"'));
+    assert.ok(html.includes('Mittagsmenü &lt;b&gt;'));
+    assert.ok(!html.includes('Mittagsmenü <b>'));
+    assert.ok(html.includes('9,90 €'));
+    assert.ok(html.includes('src="https://x.de/m.jpg"'));
+  });
+
+  test('abgelaufenes Angebot fehlt, am letzten Tag ist es noch da', () => {
+    assert.ok(!renderExtras().includes('Abgelaufen'));
+    const last = renderExtras({ today: '2026-12-31' });
+    assert.ok(last.includes('Mittagsmenü'));
+    assert.ok(!renderExtras({ today: '2027-01-01' }).includes('Mittagsmenü'));
+  });
+
+  test('Bewertungen: nur 4 und 5 Sterne mit kurzem Text, alles maskiert, Gesamtnote und Anzahl', () => {
+    const html = renderExtras();
+    assert.ok(html.includes('Sehr lecker &amp; freundlich'));
+    assert.ok(html.includes('Anna &lt;script&gt;'));
+    assert.ok(!html.includes('<script>alert'));
+    assert.ok(html.includes('Cem'));
+    assert.ok(!html.includes('Zu laut'), '2 Sterne nicht zeigen');
+    assert.ok(!html.includes('Dora'), 'ohne Text nicht zeigen');
+    assert.ok(!html.includes('xxxxxxxxxx'), 'zu lange Texte werden nicht gekürzt, sondern übersprungen');
+    assert.ok(html.includes('4,7'));
+    assert.ok(html.includes('312'));
+  });
+
+  test('Bewertungen ohne Daten: Folie fällt aus', () => {
+    const html = renderExtras({ reviews: null });
+    assert.ok(!html.includes('class="slide reviews'));
+  });
+
+  test('QR: Google-Bewertungslink im Code, Hinweistext, Folie fällt ohne Place-ID aus', () => {
+    const html = renderExtras();
+    assert.ok(html.includes('class="slide qr'));
+    assert.ok(html.includes('<svg'));
+    assert.ok(html.includes('Bewerten Sie uns'));
+    const none = renderExtras({ cfg: { ...withExtras, google: undefined } });
+    assert.ok(!none.includes('class="slide qr'));
+  });
+
+  test('Link zur Bewertung', () => {
+    assert.equal(reviewWriteUrl(PLACE), `https://search.google.com/local/writereview?placeid=${PLACE}`);
+  });
+});
+
+describe('Angebote, Bewertungen: Stempel', () => {
+  const stamp = (extra = {}) => screenStamp(withExtras, 0, 'm', [], extra);
+
+  test('Ablauf eines Angebots ändert den Stempel', () => {
+    assert.notEqual(stamp({ today: '2026-06-01' }), stamp({ today: '2027-01-01' }));
+    assert.equal(stamp({ today: '2026-06-01' }), stamp({ today: '2026-06-02' }));
+  });
+
+  test('neue Bewertungen ändern den Stempel', () => {
+    assert.notEqual(stamp({ reviews: reviewsCache }), stamp({ reviews: { ...reviewsCache, total: 313 } }));
+  });
+});
+
+describe('Angebote, Bewertungen: Zwischenspeicher und Inhaber', () => {
+  test('parseReviews nimmt nur die bekannten Felder und kappt die Liste', () => {
+    const r = parseReviews({
+      rating: 4.66,
+      total: 312,
+      items: [{ author: 'A', rating: 5, text: 'gut', extra: 1 }, { author: '', rating: 5, text: 'x' }, { author: 'B', rating: 9, text: 'x' }, ...Array.from({ length: 30 }, (_, i) => ({ author: `N${i}`, rating: 4, text: 't' }))],
+    });
+    assert.equal(r?.rating, 4.7);
+    assert.equal(r?.total, 312);
+    assert.deepEqual(r?.items[0], { author: 'A', rating: 5, text: 'gut' });
+    assert.ok(r!.items.length <= 12);
+    assert.ok(r!.items.every((i) => i.author && i.rating >= 1 && i.rating <= 5));
+  });
+
+  test('parseReviews: Müll ergibt null', () => {
+    assert.equal(parseReviews(null), null);
+    assert.equal(parseReviews('x'), null);
+    assert.equal(parseReviews({ items: 'x' }), null);
+  });
+
+  test('Inhaber speichert Wiedergabelisten: Angebote, Bewertungen und QR bleiben, fremde Angebote fallen weg', () => {
+    const out = mergePlaylists(withExtras, { screens: [{ items: [{ offer: 'mittag', seconds: 8 }, { offer: 'fremd' }, { reviews: true }, { qr: true }] }] }, new Set());
+    assert.deepEqual(out?.screens[0]!.items, [
+      { offer: 'mittag', seconds: 8 },
+      { reviews: true, seconds: DEFAULT_SECONDS },
+      { qr: true, seconds: DEFAULT_SECONDS },
+    ]);
+    assert.deepEqual(out?.offers, withExtras.offers);
+    assert.deepEqual(out?.google, withExtras.google);
+  });
+
+  test('mergeOffers: Inhaber ändert nur Angebote, Playlisten räumen verwaiste Einträge', () => {
+    const out = mergeOffers(withExtras, { offers: [{ id: 'neu', title: 'Neu', price: '5' }] });
+    assert.deepEqual(out?.offers?.map((o) => o.id), ['neu']);
+    assert.deepEqual(out?.google, withExtras.google);
+    assert.deepEqual(out?.screens[0]!.items, [{ reviews: true, seconds: 15 }, { qr: true, seconds: DEFAULT_SECONDS }]);
+    assert.equal(mergeOffers(withExtras, { offers: 'x' }), null);
+    assert.equal(mergeOffers(withExtras, { offers: [] })?.offers, undefined, 'leere Liste löscht alle Angebote');
+    assert.equal(mergeOffers(withExtras, {}), null);
   });
 });
