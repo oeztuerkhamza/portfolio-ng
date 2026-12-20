@@ -475,7 +475,7 @@ const STAR_OFF = STAR.replace('class="st"', 'class="st off"');
 const stars = (n: number): string => `<div class="stars">${STAR.repeat(n)}${STAR_OFF.repeat(5 - n)}</div>`;
 
 /** Bewertungen mit Text, die die Folie ungekürzt zeigen kann (Google verlangt unveränderte Texte). */
-export const REVIEW_SLIDE_MAX_CHARS = 240;
+export const REVIEW_SLIDE_MAX_CHARS = 700;
 export const REVIEW_SLIDE_COUNT = 3;
 
 const decimal = (n: number): string => n.toFixed(1).replace('.', ',');
@@ -491,17 +491,27 @@ function renderOffer(o: TvOffer, idx: number, seconds: number, logo: string): st
 </section>`;
 }
 
+/**
+ * Eine Folie je Bewertung (höchstens REVIEW_SLIDE_COUNT), jede mit Gesamtnote und Anzahl darüber: echte
+ * Bewertungen sind oft mehrere hundert Zeichen lang und müssen ungekürzt lesbar bleiben. Gibt es keine
+ * passende, steht eine Folie nur mit Note und Anzahl; fehlt auch die, fällt die Folie aus.
+ */
 function renderReviews(r: TvReviews, idx: number, seconds: number, logo: string): string {
   const shown = r.items.filter((x) => x.rating >= 4 && x.text.trim() && x.text.length <= REVIEW_SLIDE_MAX_CHARS).slice(0, REVIEW_SLIDE_COUNT);
   const head =
     r.rating !== null
       ? `<div class="rhead">${stars(Math.round(r.rating))}<b>${esc(decimal(r.rating))}</b><span class="t">${r.total ? `${esc(r.total)} Bewertungen auf Google` : 'auf Google'}</span></div>`
       : '';
-  const cards = shown.map((x) => `<div class="rc">${stars(x.rating)}<p>${esc(x.text)}</p><small>${esc(x.author)}</small></div>`).join('');
-  return `<section class="slide reviews dark" data-i="${idx}" data-s="${seconds}">
+  const slide = (body: string, cls = ''): string => `<section class="slide reviews dark" data-i="${idx}" data-s="${seconds}">
 <div class="bg"></div><div class="logo">${logo}</div>
-<div class="xwrap col">${head}${cards ? `<div class="rcards">${cards}</div>` : ''}</div>
+<div class="xwrap col${cls}">${head}${body}</div>
 </section>`;
+  if (!shown.length) return head ? slide('', ' solo') : '';
+  // Schriftgröße nach Textlänge: kurze Sätze groß, lange Bewertungen noch gut lesbar
+  const size = (t: string): string => (t.length <= 160 ? 's' : t.length <= 360 ? 'm' : 'l');
+  return shown
+    .map((x) => slide(`<div class="rcards"><div class="rc ${size(x.text)}">${stars(x.rating)}<p>${esc(x.text)}</p><small>${esc(x.author)}</small></div></div>`))
+    .join('\n');
 }
 
 /** Der QR-Code als SVG aus dem Bewertungslink; Nutzdaten stecken nur im Punktmuster. */
@@ -651,9 +661,17 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .rcards{display:flex;flex-direction:row;align-items:stretch}
 .rc{flex:1 1 0;min-width:0;margin-right:36px;padding:40px;border-radius:26px;background:rgba(255,255,255,.06);border:2px solid rgba(255,176,0,.35)}
 .rc:last-child{margin-right:0}
-.rc .st{width:40px;height:40px}
-.rc p{font-size:40px;line-height:1.35;margin:24px 0 28px;word-wrap:break-word}
-.rc small{font-size:32px;font-weight:700;color:#ffb000}
+.rc{padding:48px 56px}
+.rc .st{width:48px;height:48px}
+.rc p{font-size:38px;line-height:1.4;margin:26px 0 30px;word-wrap:break-word}
+.rc.s p{font-size:64px;line-height:1.25}
+.rc.m p{font-size:48px}
+.rc small{font-size:36px;font-weight:700;color:#ffb000}
+.xwrap.solo{align-items:center}
+.solo .rhead{justify-content:center;flex-wrap:wrap;margin-bottom:0}
+.solo .rhead .st{width:90px;height:90px}
+.solo .rhead b{font-size:220px}
+.solo .rhead .t{flex:1 0 100%;margin-top:30px;text-align:center;font-size:56px}
 .qrbox{flex:0 0 640px;height:640px;padding:44px;border-radius:34px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.55)}
 .qrbox svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
 .tall .xwrap{flex-direction:column;align-items:stretch;justify-content:center;top:260px}

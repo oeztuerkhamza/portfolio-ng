@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { localize, type MenuData } from './menus';
 import { mergeItems, mergeOffers, mergePlaylists } from './tv-api';
-import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
+import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, REVIEW_SLIDE_MAX_CHARS, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
 
 /**
  * Tests der TV-Menütafeln (/tv/<slug>/<n>). Ausführen mit `npm run test:server`.
@@ -330,7 +330,7 @@ const reviewsCache = {
     { author: 'Ben', rating: 2, text: 'Zu laut' },
     { author: 'Cem', rating: 4, text: 'Gut' },
     { author: 'Dora', rating: 5, text: '' },
-    { author: 'Eva', rating: 5, text: 'x'.repeat(400) },
+    { author: 'Eva', rating: 5, text: 'x'.repeat(800) },
   ],
 };
 
@@ -394,6 +394,24 @@ describe('Angebote, Bewertungen, QR: Tafel', () => {
     assert.ok(!html.includes('xxxxxxxxxx'), 'zu lange Texte werden nicht gekürzt, sondern übersprungen');
     assert.ok(html.includes('4,7'));
     assert.ok(html.includes('312'));
+  });
+
+  test('Bewertungen: eine Folie je Bewertung, jede mit Gesamtnote; lange Texte bis zur Grenze ungekürzt', () => {
+    const html = renderExtras();
+    assert.equal(html.split('class="slide reviews').length - 1, 2, 'Anna und Cem');
+    assert.equal(html.split('312 Bewertungen auf Google').length - 1, 2);
+    const long = 'Sehr gutes Essen. '.repeat(35).trim();
+    assert.ok(long.length > 240 && long.length <= REVIEW_SLIDE_MAX_CHARS);
+    const one = renderExtras({ reviews: { rating: 4.6, total: 9, items: [{ author: 'Lang', rating: 5, text: long }] } });
+    assert.ok(one.includes(long), 'Text steht vollständig im Dokument');
+  });
+
+  test('Bewertungen ohne passende Texte: eine Folie nur mit Note und Anzahl', () => {
+    const html = renderExtras({ reviews: { rating: 4.6, total: 1468, items: [{ author: 'Zorn', rating: 1, text: 'schlecht' }] } });
+    assert.equal(html.split('class="slide reviews').length - 1, 1);
+    assert.ok(html.includes('4,6'));
+    assert.ok(html.includes('1468 Bewertungen auf Google'));
+    assert.ok(!html.includes('schlecht'));
   });
 
   test('Bewertungen ohne Daten: Folie fällt aus', () => {
