@@ -727,33 +727,34 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gold .logo{left:50%;top:60px;height:78px;transform:translateX(-50%)}
 .gold .logo img{filter:none}
 .gold .logo .text{font:400 58px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.42em;padding-left:.42em;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 716px;column-gap:76px}
+.gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 840px;column-gap:64px}
 .gmain.nopic{grid-template-columns:minmax(0,1fr)}
 .gleft{min-width:0;min-height:0;overflow:hidden;margin-left:-1.2em;padding-left:1.2em;font-size:33px;color:#f3ead8}
 .glist{display:flex;align-items:flex-start}
 .gcol{flex:1 1 0;min-width:0}
-.gcol+.gcol{margin-left:3.2em}
+.gcol+.gcol{margin-left:2.6em}
 .gcat+.gcat{margin-top:1.6em}
 .gh{display:flex;align-items:center;margin-bottom:.5em}
-.gh h3{font:400 1.8em/1.1 Georgia,"Times New Roman",serif;color:#e2c071;letter-spacing:.02em}
+.gh h3{font:italic 400 1.7em/1.1 Georgia,"Times New Roman",serif;color:#e2c071;letter-spacing:.01em}
+.gh:before{content:"";flex:none;order:-1;width:.2em;height:.2em;margin:0 .6em 0 .08em;transform:rotate(45deg);background:#a1161e;border:1px solid #d6b25e}
 .gh:after{content:"";order:1;flex:1;height:1px;margin-left:.8em;background:linear-gradient(90deg,rgba(214,178,94,.55),transparent)}
 .gflat{order:2;margin-left:.9em;padding:.3em .9em .34em;text-align:center;white-space:nowrap;background:linear-gradient(160deg,#9a151c,#5c0a10);border:1px solid #d6b25e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .gflat b{display:block;font:400 1.9em/1.05 Georgia,"Times New Roman",serif;color:#f4dc8f}
 .gflat b small{font-size:.5em;margin-left:.15em}
 .gcap{display:block;margin-top:.2em;font-size:.5em;letter-spacing:.3em;text-transform:uppercase;color:#f0d9a0}
-.gnote{margin:-.1em 0 .7em;font-size:.6em;line-height:1.4;font-style:italic;color:#b9a67c}
-.gr{position:relative;display:flex;align-items:baseline;padding:.3em 0;font-weight:500;line-height:1.22;border-bottom:1px solid rgba(214,178,94,.1)}
+.gnote{margin:-.1em 0 .7em;font-size:.58em;line-height:1.4;font-style:italic;letter-spacing:.03em;color:#a8946a}
+.gr{position:relative;display:flex;align-items:baseline;padding:.34em 0;font:400 1em/1.25 Georgia,"Times New Roman",serif;letter-spacing:.015em;border-bottom:1px solid rgba(214,178,94,.09)}
 .gr .gn{display:flex;align-items:baseline;min-width:0}
-.gr i{flex:none;min-width:2.3em;margin-right:.3em;font-size:.6em;font-style:normal;font-weight:600;letter-spacing:.06em;color:#b8944a}
+.gr i{flex:none;min-width:2.8em;margin-right:.3em;font:500 .5em/1 TVSans,Arial,sans-serif;letter-spacing:.12em;color:#a8863f}
 .gr sup{margin-left:.3em;font-size:.5em;color:#a58f5f}
 .gr .gn{transition:color .8s}
 .gr.hot .gn{color:#f4dc8f}
 .gr:before{content:"";position:absolute;left:-1em;top:.78em;width:.42em;height:.42em;transform:rotate(45deg);background:#c8202a;box-shadow:0 0 .6em rgba(200,32,42,.8);opacity:0;transition:opacity .8s}
 .gr.hot:before{opacity:1}
 .gd{flex:1;margin:0 .6em;border-bottom:1px dotted rgba(214,178,94,.35);transform:translateY(-.3em)}
-.gp{font-weight:600;color:#f1d78a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gp{color:#f1d78a;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gp small{margin-left:.2em;font-size:.65em}
-.gflow{-webkit-column-count:2;column-count:2;-webkit-column-gap:3.2em;column-gap:3.2em}
+.gflow{-webkit-column-count:2;column-count:2;-webkit-column-gap:2.6em;column-gap:2.6em}
 .gflow .gr{-webkit-column-break-inside:avoid;break-inside:avoid;page-break-inside:avoid}
 .gright{min-height:0;display:flex;flex-direction:column;justify-content:center}
 .gpic{margin:0}
@@ -765,8 +766,8 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gpic figcaption{display:grid;margin-top:30px;text-align:center}
 .gc{grid-area:1/1;opacity:0;transition:opacity 1s ease}
 .gc.on{opacity:1}
-.gpic figcaption small{display:block;margin-bottom:12px;font:600 21px/1 TVSans,Arial,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:#b8944a}
-.gpic figcaption b{display:block;font:400 46px/1.15 Georgia,"Times New Roman",serif;color:#f6ecd6}
+.gpic figcaption small{display:block;margin-bottom:12px;font:500 20px/1 TVSans,Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#b8944a}
+.gpic figcaption b{display:block;font:italic 400 48px/1.15 Georgia,"Times New Roman",serif;letter-spacing:.01em;color:#f6ecd6}
 .gold .gh,.gold .gr,.gold .gpic{opacity:0;transform:translateY(16px)}
 .gold.in .gh,.gold.in .gr,.gold.in .gpic{opacity:1;transform:none;transition:opacity .8s ease-out var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
 .tall .gold .logo{top:54px}
