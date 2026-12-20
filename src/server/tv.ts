@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import qrcode from 'qrcode-generator';
 import { esc, httpsUrl } from './cards';
 import { type MenuCategory, type MenuData, type MenuItem, priceText } from './menus';
 import { TV_BBOX } from './tv-bbox';
@@ -57,7 +58,37 @@ export interface TvPage {
 export interface TvItem {
   page?: string;
   video?: string;
+  /** Id eines Angebots (`TvConfig.offers`). */
+  offer?: string;
+  /** Google-Bewertungen des Ladens (`reviews`-Zwischenspeicher der Anlage). */
+  reviews?: true;
+  /** QR-Code zur Google-Bewertung (braucht `TvConfig.google`). */
+  qr?: true;
   seconds?: number;
+}
+
+export const MAX_OFFERS = 20;
+
+/** Ein Angebot des Ladens: eine Folie mit Titel, Text, Preis und Bild. `until` (JJJJ-MM-TT) ist der letzte Tag. */
+export interface TvOffer {
+  id: string;
+  title: string;
+  text?: string;
+  price?: string;
+  image?: string;
+  until?: string;
+}
+
+/** Google-Eintrag des Ladens: nur die Place-ID; Bewertungen und QR-Link ergeben sich daraus. */
+export interface TvGoogle {
+  placeId: string;
+}
+
+/** Zwischengespeicherte Google-Bewertungen einer Anlage (siehe tv-api: `tv_sites.reviews`). */
+export interface TvReviews {
+  rating: number | null;
+  total: number | null;
+  items: { author: string; rating: number; text: string }[];
 }
 
 export interface TvScreen {
@@ -71,6 +102,8 @@ export interface TvConfig {
   logoUrl?: string;
   pages: TvPage[];
   screens: TvScreen[];
+  offers?: TvOffer[];
+  google?: TvGoogle;
 }
 
 /** Hochgeladenes Foto statt Video? (gleiche Liste tv_videos, erkannt an der Endung) */
@@ -135,6 +168,9 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
     });
   }
 
+  const offers = parseOffers(d['offers']);
+  const offerIds = new Set(offers.map((o) => o.id));
+
   const screens: TvScreen[] = [];
   for (const s of arr(d['screens']).slice(0, MAX_SCREENS)) {
     const o = obj(s);
@@ -142,27 +178,87 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
     screens.push({
       name: text(o['name'], 60) ?? `Bildschirm ${screens.length + 1}`,
       rotate,
-      items: playlist(o['items'], ids, known.videos),
+      items: playlist(o['items'], ids, known.videos, offerIds),
     });
   }
 
   const logoUrl = httpsUrl(d['logoUrl']);
-  return { ...(logoUrl ? { logoUrl } : {}), pages, screens };
+  const placeId = obj(d['google'])['placeId'];
+  const google = typeof placeId === 'string' && PLACE_ID.test(placeId.trim()) ? { placeId: placeId.trim() } : undefined;
+  return { ...(logoUrl ? { logoUrl } : {}), pages, screens, ...(offers.length ? { offers } : {}), ...(google ? { google } : {}) };
+}
+
+const PLACE_ID = /^[A-Za-z0-9_-]{6,200}$/;
+const OFFER_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Angebote prüfen: Id und Titel sind Pflicht, Bilder nur https, `until` als Datum. */
+function parseOffers(input: unknown): TvOffer[] {
+  const out: TvOffer[] = [];
+  const seen = new Set<string>();
+  for (const x of arr(input).slice(0, MAX_OFFERS)) {
+    const o = obj(x);
+    const id = String(o['id'] ?? '').trim().toLowerCase();
+    const title = text(o['title'], 80);
+    if (!PAGE_ID.test(id) || seen.has(id) || !title) continue;
+    seen.add(id);
+    const body = text(o['text'], 240);
+    const price = text(o['price'], 20);
+    const image = httpsUrl(o['image']);
+    const until = typeof o['until'] === 'string' && OFFER_DAY.test(o['until']) ? o['until'] : undefined;
+    out.push({ id, title, ...(body ? { text: body } : {}), ...(price ? { price } : {}), ...(image ? { image } : {}), ...(until ? { until } : {}) });
+  }
+  return out;
+}
+
+/** Heutiges Datum in Freiburg (JJJJ-MM-TT): bis wann ein Angebot gilt, zählt nach der Uhr des Ladens, nicht nach UTC. */
+export const berlinDay = (d: Date = new Date()): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(d);
+
+/** Angebote, die am Tag `today` noch gelten (der letzte Tag zählt mit). */
+export const activeOffers = (offers: readonly TvOffer[] | undefined, today: string): TvOffer[] => (offers ?? []).filter((o) => !o.until || o.until >= today);
+
+/** Link, der bei Google direkt das Bewertungsfenster des Ladens öffnet. */
+export const reviewWriteUrl = (placeId: string): string => `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`;
+
+export const MAX_STORED_REVIEWS = 12;
+
+/** Zwischengespeicherte Bewertungen aus der Datenbank lesen: nur bekannte Felder, Note 1–5, höchstens MAX_STORED_REVIEWS. */
+export function parseReviews(input: unknown): TvReviews | null {
+  const o = obj(input);
+  if (!Array.isArray(o['items'])) return null;
+  const rating = typeof o['rating'] === 'number' && o['rating'] >= 1 && o['rating'] <= 5 ? Math.round(o['rating'] * 10) / 10 : null;
+  const total = Number.isInteger(o['total']) && (o['total'] as number) >= 0 ? (o['total'] as number) : null;
+  const items: TvReviews['items'] = [];
+  for (const x of o['items']) {
+    const r = obj(x);
+    const author = text(r['author'], 200);
+    const body = text(r['text'], 1000);
+    const stars = Number(r['rating']);
+    if (author && body && Number.isInteger(stars) && stars >= 1 && stars <= 5) items.push({ author, rating: stars, text: body });
+    if (items.length >= MAX_STORED_REVIEWS) break;
+  }
+  return { rating, total, items };
 }
 
 /** Wiedergabeliste prüfen: Seiten müssen es geben, Videos (wenn bekannt) ebenso; Sekunden in Grenzen. */
-export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: ReadonlySet<string>): TvItem[] {
+export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: ReadonlySet<string>, offers: ReadonlySet<string> = new Set()): TvItem[] {
   const out: TvItem[] = [];
   for (const i of arr(input).slice(0, MAX_PLAYLIST)) {
     const o = obj(i);
     const page = String(o['page'] ?? '').trim().toLowerCase();
     const video = String(o['video'] ?? '').trim().toLowerCase();
+    const offer = String(o['offer'] ?? '').trim().toLowerCase();
+    const n = Math.round(Number(o['seconds']));
+    const seconds = Number.isFinite(n) && n > 0 ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : DEFAULT_SECONDS;
     if (page && pages.has(page)) {
-      const n = Math.round(Number(o['seconds']));
-      out.push({ page, seconds: Number.isFinite(n) && n > 0 ? Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) : DEFAULT_SECONDS });
+      out.push({ page, seconds });
+    } else if (offer && offers.has(offer)) {
+      out.push({ offer, seconds });
+    } else if (o['reviews'] === true) {
+      out.push({ reviews: true, seconds });
+    } else if (o['qr'] === true) {
+      out.push({ qr: true, seconds });
     } else if (video && UUID.test(video) && (!videos || videos.has(video))) {
-      const n = Math.round(Number(o['seconds']));
-      out.push(Number.isFinite(n) && n > 0 ? { video, seconds: Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, n)) } : { video });
+      out.push(Number.isFinite(n) && n > 0 ? { video, seconds } : { video });
     }
   }
   return out;
@@ -174,24 +270,38 @@ export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: Re
  * sonst lädt jeder Fernseher nach jedem Deploy neu; eine neue Gestaltung kommt spätestens mit dem
  * täglichen Neuladen der Seite an.
  */
-export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[]): string {
+export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[], extra: TvExtra = {}): string {
   const screen = cfg.screens[index];
   if (!screen) return 'none';
   const pageIds = new Set(screen.items.map((i) => i.page).filter(Boolean));
   const videoIds = new Set(screen.items.map((i) => i.video).filter(Boolean));
+  const offerIds = new Set(screen.items.map((i) => i.offer).filter(Boolean));
+  const offers = activeOffers(cfg.offers, extra.today ?? berlinDay()).filter((o) => offerIds.has(o.id));
+  const qr = screen.items.some((i) => i.qr) ? cfg.google?.placeId : undefined;
+  const reviews = screen.items.some((i) => i.reviews) ? extra.reviews : undefined;
+  // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
   const basis = {
     screen,
     pages: cfg.pages.filter((p) => pageIds.has(p.id)),
     videos: videos.filter((v) => videoIds.has(v.id)).map((v) => v.url),
     menu: pageIds.size ? menuStamp : '',
     logo: cfg.logoUrl ?? '',
+    ...(offers.length ? { offers } : {}),
+    ...(qr ? { qr } : {}),
+    ...(reviews ? { reviews } : {}),
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
 }
 
+/** Was außer Konfiguration und Karte in den Stempel eingeht: Bewertungen aus dem Zwischenspeicher, der heutige Tag. */
+export interface TvExtra {
+  reviews?: TvReviews | null;
+  today?: string;
+}
+
 /** Bildschirme für die Auswahl in der App und für den Abgleich: Nummer ab 1, Name, Stempel. */
-export function screenList(cfg: TvConfig, menuStamp: string, videos: readonly TvVideo[]) {
-  return cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, v: screenStamp(cfg, i, menuStamp, videos) }));
+export function screenList(cfg: TvConfig, menuStamp: string, videos: readonly TvVideo[], extra: TvExtra = {}) {
+  return cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, v: screenStamp(cfg, i, menuStamp, videos, extra) }));
 }
 
 
@@ -205,6 +315,10 @@ export interface TvRender {
   cfg: TvConfig;
   menu: MenuData | null;
   videos: readonly TvVideo[];
+  /** Zwischengespeicherte Google-Bewertungen der Anlage; null/fehlt = Folie fällt aus. */
+  reviews?: TvReviews | null;
+  /** Heutiger Tag (JJJJ-MM-TT) für ablaufende Angebote; Standard: heute in Freiburg. */
+  today?: string;
   /** Vorschau im Browser: hochkant aufrecht statt gedreht, ohne Service Worker. */
   preview?: boolean;
 }
@@ -354,6 +468,57 @@ function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: n
 </section>`;
 }
 
+// ── Folien ohne Speisekarte: Angebot, Google-Bewertungen, Bewertungs-QR ──
+
+const STAR = '<svg class="st" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 9.5l7.1-.6z"/></svg>';
+const STAR_OFF = STAR.replace('class="st"', 'class="st off"');
+const stars = (n: number): string => `<div class="stars">${STAR.repeat(n)}${STAR_OFF.repeat(5 - n)}</div>`;
+
+/** Bewertungen mit Text, die die Folie ungekürzt zeigen kann (Google verlangt unveränderte Texte). */
+export const REVIEW_SLIDE_MAX_CHARS = 240;
+export const REVIEW_SLIDE_COUNT = 3;
+
+const decimal = (n: number): string => n.toFixed(1).replace('.', ',');
+
+/** „2026-12-31" → „31.12." */
+const dayText = (d: string): string => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
+
+function renderOffer(o: TvOffer, idx: number, seconds: number, logo: string): string {
+  const img = httpsUrl(o.image);
+  return `<section class="slide offer dark" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="logo">${logo}</div>
+<div class="xwrap"><div class="xtext"><div class="kick">Angebot</div><h1${o.title.length > 36 ? ' class="long"' : ''}>${esc(o.title)}</h1>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.price ? `<div class="xprice">${esc(priceText(o.price))}</div>` : ''}${o.until ? `<div class="xuntil">gültig bis ${esc(dayText(o.until))}</div>` : ''}</div>${img ? `<div class="ximg"><img src="${esc(img)}" alt="" decoding="async"></div>` : ''}</div>
+</section>`;
+}
+
+function renderReviews(r: TvReviews, idx: number, seconds: number, logo: string): string {
+  const shown = r.items.filter((x) => x.rating >= 4 && x.text.trim() && x.text.length <= REVIEW_SLIDE_MAX_CHARS).slice(0, REVIEW_SLIDE_COUNT);
+  const head =
+    r.rating !== null
+      ? `<div class="rhead">${stars(Math.round(r.rating))}<b>${esc(decimal(r.rating))}</b><span class="t">${r.total ? `${esc(r.total)} Bewertungen auf Google` : 'auf Google'}</span></div>`
+      : '';
+  const cards = shown.map((x) => `<div class="rc">${stars(x.rating)}<p>${esc(x.text)}</p><small>${esc(x.author)}</small></div>`).join('');
+  return `<section class="slide reviews dark" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="logo">${logo}</div>
+<div class="xwrap col">${head}${cards ? `<div class="rcards">${cards}</div>` : ''}</div>
+</section>`;
+}
+
+/** Der QR-Code als SVG aus dem Bewertungslink; Nutzdaten stecken nur im Punktmuster. */
+function qrSvg(url: string): string {
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 1, margin: 0, scalable: true });
+}
+
+function renderQr(placeId: string, idx: number, seconds: number, logo: string): string {
+  return `<section class="slide qr dark" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="logo">${logo}</div>
+<div class="xwrap"><div class="xtext"><div class="kick">Google</div><h1>Gefällt es Ihnen? Bewerten Sie uns auf Google!</h1><p>Kamera auf den Code richten – das dauert nur eine Minute.</p>${stars(5)}</div><div class="qrbox">${qrSvg(reviewWriteUrl(placeId))}</div></div>
+</section>`;
+}
+
 const NOISE =
   'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27600%27%3E%3Cfilter%20id%3D%27a%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20seed%3D%274%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%20%200%200%200%200%201%20%200%200%200%200%201%20%200%200%200%20.55%20-.2%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.02%27%20numOctaves%3D%273%27%20seed%3D%279%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.9%20-.3%27/%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23b%29%27%20opacity%3D%27.5%27/%3E%3Crect%20width%3D%27600%27%20height%3D%27600%27%20filter%3D%27url%28%23a%29%27%20opacity%3D%27.22%27/%3E%3C/svg%3E")';
 
@@ -465,6 +630,42 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .green .legend{color:#2c5a38;border-top-color:#2fb344}
 .green .legend b{color:#10361b}
 .empty{font-size:50px;opacity:.6;padding:40px}
+.offer .logo,.reviews .logo,.qr .logo{left:70px;top:56px;height:96px}
+.xwrap{position:absolute;left:90px;right:90px;top:200px;bottom:90px;z-index:2;display:flex;flex-direction:row;align-items:center}
+.xwrap.col{flex-direction:column;align-items:stretch;justify-content:center}
+.xtext{flex:1 1 0;min-width:0;padding-right:70px}
+.kick{font-size:34px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ffb000;margin-bottom:26px}
+.xtext h1{font-size:112px;line-height:1.04;font-weight:900;margin-bottom:34px;word-wrap:break-word}
+.xtext h1.long{font-size:78px}
+.xtext p{font-size:48px;line-height:1.3;color:#e8e2dd;margin-bottom:40px}
+.xprice{display:inline-block;font-size:140px;font-weight:900;line-height:1;color:#ffb000}
+.xuntil{margin-top:28px;font-size:36px;color:#cfc4bf}
+.ximg{flex:0 0 44%;height:100%;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.ximg img{display:block;width:100%;height:100%;object-fit:cover}
+.stars{display:block;line-height:0;white-space:nowrap}
+.st{width:56px;height:56px;margin-right:6px;fill:#ffb000}
+.st.off{fill:rgba(255,255,255,.2)}
+.rhead{display:flex;align-items:center;margin-bottom:56px}
+.rhead b{font-size:128px;font-weight:900;line-height:1;margin:0 30px}
+.rhead .t{font-size:44px;color:#e8e2dd}
+.rcards{display:flex;flex-direction:row;align-items:stretch}
+.rc{flex:1 1 0;min-width:0;margin-right:36px;padding:40px;border-radius:26px;background:rgba(255,255,255,.06);border:2px solid rgba(255,176,0,.35)}
+.rc:last-child{margin-right:0}
+.rc .st{width:40px;height:40px}
+.rc p{font-size:40px;line-height:1.35;margin:24px 0 28px;word-wrap:break-word}
+.rc small{font-size:32px;font-weight:700;color:#ffb000}
+.qrbox{flex:0 0 640px;height:640px;padding:44px;border-radius:34px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.qrbox svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+.tall .xwrap{flex-direction:column;align-items:stretch;justify-content:center;top:260px}
+.tall .xtext{flex:0 0 auto;padding-right:0}
+.tall .xtext h1{font-size:96px}
+.tall .xtext h1.long{font-size:70px}
+.tall .ximg{flex:0 0 640px;width:100%;height:640px;margin-top:40px}
+.tall .rhead{flex-wrap:wrap}
+.tall .rhead .t{flex:1 0 100%;margin-top:18px}
+.tall .rcards{flex-direction:column}
+.tall .rc{margin:0 0 28px}
+.tall .qrbox{margin:60px auto 0}
 #off{position:absolute;right:14px;bottom:10px;z-index:9;width:16px;height:16px;border-radius:50%;background:#d9480f;opacity:0;transition:opacity .4s}
 #off.on{opacity:.9}`;
 
@@ -606,6 +807,7 @@ export function renderTvScreen(r: TvRender): string {
   const [w, h] = stageSize(rotate);
   const pages = new Map(r.cfg.pages.map((p) => [p.id, p]));
   const videos = new Map(r.videos.map((v) => [v.id, v]));
+  const offers = new Map(activeOffers(r.cfg.offers, r.today ?? berlinDay()).map((o) => [o.id, o]));
   const logoUrl = r.cfg.logoUrl ?? r.menu?.logoUrl;
   const logo = logoUrl ? `<img src="${esc(logoUrl)}" alt="">` : `<span class="text">${esc(r.menu?.name ?? r.name)}</span>`;
   const slides = (screen?.items ?? [])
@@ -615,6 +817,14 @@ export function renderTvScreen(r: TvRender): string {
         // Seite ohne Gerichte (z. B. Rubrik noch leer): fällt aus, bis der Inhaber etwas einträgt
         return p && pageSize(p, r.menu) ? renderPage(p, r.menu, i, it.seconds ?? DEFAULT_SECONDS, logo) : '';
       }
+      // Folien ohne Daten (abgelaufenes Angebot, keine Bewertungen, keine Place-ID) fallen aus, wie leere Seiten
+      const secs = it.seconds ?? DEFAULT_SECONDS;
+      if (it.offer) {
+        const o = offers.get(it.offer);
+        return o ? renderOffer(o, i, secs, logo) : '';
+      }
+      if (it.reviews) return r.reviews ? renderReviews(r.reviews, i, secs, logo) : '';
+      if (it.qr) return r.cfg.google ? renderQr(r.cfg.google.placeId, i, secs, logo) : '';
       const v = it.video ? videos.get(it.video) : undefined;
       const url = v && httpsUrl(v.url);
       if (!url) return '';
@@ -628,7 +838,7 @@ export function renderTvScreen(r: TvRender): string {
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${esc(r.name)} · ${esc(screen?.name ?? `Bildschirm ${r.n}`)}</title><style>${CSS}</style></head>
-<body><div id="stage">${slides}${empty}</div><div id="off"></div>
+<body><div id="stage"${h > w ? ' class="tall"' : ''}>${slides}${empty}</div><div id="off"></div>
 <script type="application/json" id="tv-data">${data}</script>
 <script>${SCRIPT}</script></body></html>`;
 }

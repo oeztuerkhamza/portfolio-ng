@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit, PLATFORM_ID, ViewEncapsulation, inject
 import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ApiError } from '../admin/admin-api.service';
-import { Category, Diet, Dish, Kind, KundeApi, Me, PlayItem, Site } from './kunde-api.service';
+import { Category, Diet, Dish, Kind, KundeApi, Me, Offer, PlayItem, Site } from './kunde-api.service';
 
 type Lang = 'de' | 'tr';
 type View = 'menu' | 'screens';
@@ -72,6 +72,22 @@ const WORDS = {
     error: 'Etwas ist schiefgegangen. Bitte noch einmal versuchen.',
     choose: 'Geschäft wählen',
     leave: 'Es gibt ungespeicherte Änderungen.',
+    offers: 'Angebote',
+    offersHint: 'Jedes Angebot ist eine Folie auf dem Bildschirm. Danach unten in die Wiedergabeliste aufnehmen. Nach dem letzten Tag verschwindet es von selbst.',
+    offersEmpty: 'Noch keine Angebote.',
+    addOffer: '+ Angebot',
+    offerTitle: 'Titel',
+    offerText: 'Text (optional)',
+    offerPrice: 'Preis, z. B. 9,90',
+    offerUntil: 'Gültig bis',
+    offerImage: 'Foto',
+    noImage: 'ohne Foto',
+    offer: 'Angebot',
+    googleReviews: 'Google-Bewertungen',
+    reviewQr: 'Bewertungs-QR',
+    addOfferPlay: '+ Angebot',
+    addReviews: '+ Google-Bewertungen',
+    addQr: '+ Bewertungs-QR',
   },
   tr: {
     loading: 'Yükleniyor …',
@@ -136,6 +152,22 @@ const WORDS = {
     error: 'Bir hata oluştu. Lütfen tekrar deneyin.',
     choose: 'İşletme seçin',
     leave: 'Kaydedilmemiş değişiklikler var.',
+    offers: 'Kampanyalar',
+    offersHint: 'Her kampanya ekranda bir slayttır. Sonra aşağıdan oynatma listesine ekleyin. Son günden sonra kendiliğinden kalkar.',
+    offersEmpty: 'Henüz kampanya yok.',
+    addOffer: '+ Kampanya',
+    offerTitle: 'Başlık',
+    offerText: 'Metin (isteğe bağlı)',
+    offerPrice: 'Fiyat, örn. 9,90',
+    offerUntil: 'Son gün',
+    offerImage: 'Fotoğraf',
+    noImage: 'fotoğrafsız',
+    offer: 'Kampanya',
+    googleReviews: 'Google yorumları',
+    reviewQr: 'Yorum QR kodu',
+    addOfferPlay: '+ Kampanya',
+    addReviews: '+ Google yorumları',
+    addQr: '+ Yorum QR kodu',
   },
 } as const;
 type Word = keyof (typeof WORDS)['de'];
@@ -180,6 +212,8 @@ const LANG_KEY = 'bd-kunde-lang';
       .knd-play { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
       .knd-play select { flex: 1 1 12rem; }
       .knd-play input { width: 5.5rem; }
+      .knd-offer { display: grid; gap: 0.4rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; }
+      .knd-offer label { display: flex; gap: 0.5rem; align-items: center; }
       .knd-media { display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid #eee; }
       .knd-media .th { flex: 0 0 4.5rem; height: 3rem; border-radius: 6px; background: #222 center/cover no-repeat; color: #fff; display: grid; place-items: center; font-size: 1.1rem; }
       .knd-media span { flex: 1; overflow-wrap: anywhere; }
@@ -304,6 +338,30 @@ const LANG_KEY = 'bd-kunde-lang';
                   <input type="file" hidden accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" (change)="upload($event)" [disabled]="busy()" />
                 </label>
               </section>
+              <section class="knd-screen">
+                <header><strong>{{ t('offers') }}</strong></header>
+                <p class="adm-muted small">{{ t('offersHint') }}</p>
+                @for (o of offers(); track o.id; let oi = $index) {
+                  <div class="knd-offer">
+                    <input [value]="o.title" (input)="setOffer(oi, 'title', val($event))" [placeholder]="t('offerTitle')" maxlength="80" />
+                    <input [value]="o.text ?? ''" (input)="setOffer(oi, 'text', val($event))" [placeholder]="t('offerText')" maxlength="240" />
+                    <input [value]="o.price ?? ''" (input)="setOffer(oi, 'price', val($event))" [placeholder]="t('offerPrice')" maxlength="20" />
+                    <label class="small adm-muted">{{ t('offerUntil') }} <input type="date" [value]="o.until ?? ''" (input)="setOffer(oi, 'until', val($event))" /></label>
+                    <div class="knd-play">
+                      <select (change)="setOffer(oi, 'image', val($event))" [attr.aria-label]="t('offerImage')">
+                        <option value="" [selected]="!o.image">{{ t('noImage') }}</option>
+                        @for (v of photos(); track v.id) { <option [value]="v.url" [selected]="o.image === v.url">🖼 {{ v.name }}</option> }
+                      </select>
+                      <button type="button" class="knd-icon danger" (click)="removeOffer(oi)" [attr.aria-label]="t('remove')">✕</button>
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="adm-muted">{{ t('offersEmpty') }}</p>
+                }
+                <div class="knd-play">
+                  <button type="button" class="btn btn-secondary btn-small" (click)="addOffer()" [disabled]="busy() || offers().length >= 20">{{ t('addOffer') }}</button>
+                </div>
+              </section>
               <p class="adm-muted small">{{ t('playlistHint') }}</p>
               @for (s of screens(); track s.n; let si = $index) {
                 <section class="knd-screen">
@@ -317,13 +375,24 @@ const LANG_KEY = 'bd-kunde-lang';
                         <optgroup [label]="t('page')">
                           @for (pg of site()!.pages; track pg.id) { <option [value]="'p:' + pg.id" [selected]="key(p) === 'p:' + pg.id">{{ pg.title }}</option> }
                         </optgroup>
+                        @if (offers().length) {
+                          <optgroup [label]="t('offer')">
+                            @for (o of offers(); track o.id) { <option [value]="'o:' + o.id" [selected]="key(p) === 'o:' + o.id">{{ o.title || '…' }}</option> }
+                          </optgroup>
+                        }
+                        @if (site()!.google) {
+                          <optgroup label="Google">
+                            <option value="g:reviews" [selected]="key(p) === 'g:reviews'">{{ t('googleReviews') }}</option>
+                            <option value="g:qr" [selected]="key(p) === 'g:qr'">{{ t('reviewQr') }}</option>
+                          </optgroup>
+                        }
                         @if (site()!.videos.length) {
                           <optgroup [label]="t('video') + ' / ' + t('photo')">
                             @for (v of site()!.videos; track v.id) { <option [value]="'v:' + v.id" [selected]="key(p) === 'v:' + v.id">{{ v.image ? '🖼' : '▶' }} {{ v.name }}</option> }
                           </optgroup>
                         }
                       </select>
-                      @if (p.page || isPhoto(p)) {
+                      @if (p.page || p.offer || p.reviews || p.qr || isPhoto(p)) {
                         <input type="number" min="5" max="600" [value]="p.seconds ?? 20" (input)="setSeconds(si, pi, val($event))" [attr.aria-label]="t('seconds')" />
                         <span class="adm-muted small">s</span>
                       } @else {
@@ -339,6 +408,11 @@ const LANG_KEY = 'bd-kunde-lang';
                   <div class="knd-play">
                     @if (site()!.pages.length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'page')">{{ t('addPage') }}</button> }
                     @if (site()!.videos.length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'video')">{{ t('addMedia') }}</button> }
+                    @if (offers().length) { <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'offer')">{{ t('addOfferPlay') }}</button> }
+                    @if (site()!.google) {
+                      <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'reviews')">{{ t('addReviews') }}</button>
+                      <button type="button" class="btn btn-secondary btn-small" (click)="addPlay(si, 'qr')">{{ t('addQr') }}</button>
+                    }
                   </div>
                 </section>
               }
@@ -386,6 +460,8 @@ export class KundeComponent implements OnInit {
   readonly openCats = signal(new Set<number>());
   readonly menuDirty = signal(false);
   readonly screensDirty = signal(false);
+  readonly offers = signal<Offer[]>([]);
+  readonly offersDirty = signal(false);
 
   constructor() {
     inject(Title).setTitle('Kundenbereich · Breisgau Digital');
@@ -432,7 +508,7 @@ export class KundeComponent implements OnInit {
   }
 
   dirty() {
-    return this.menuDirty() || this.screensDirty();
+    return this.menuDirty() || this.screensDirty() || this.offersDirty();
   }
 
   private note(text: string, error = false) {
@@ -504,6 +580,7 @@ export class KundeComponent implements OnInit {
     this.site.set(null);
     this.menuDirty.set(false);
     this.screensDirty.set(false);
+    this.offersDirty.set(false);
     this.note('');
   }
 
@@ -549,8 +626,10 @@ export class KundeComponent implements OnInit {
       this.site.set(site);
       this.cats.set(structuredClone(site.categories));
       this.screens.set(structuredClone(site.screens));
+      this.offers.set(structuredClone(site.offers ?? []));
       this.menuDirty.set(false);
       this.screensDirty.set(false);
+      this.offersDirty.set(false);
       this.conflict.set(false);
       this.note('');
     } catch (err) {
@@ -562,6 +641,7 @@ export class KundeComponent implements OnInit {
     const slug = this.site()?.slug;
     this.menuDirty.set(false);
     this.screensDirty.set(false);
+    this.offersDirty.set(false);
     if (slug) await this.open(slug, this.kind());
   }
 
@@ -626,7 +706,43 @@ export class KundeComponent implements OnInit {
   // ── Bildschirme ───────────────────────────────────────────
 
   key(p: PlayItem) {
-    return p.video ? `v:${p.video}` : `p:${p.page}`;
+    return p.video ? `v:${p.video}` : p.offer ? `o:${p.offer}` : p.reviews ? 'g:reviews' : p.qr ? 'g:qr' : `p:${p.page}`;
+  }
+
+  /** Hochgeladene Fotos: Auswahl für das Bild eines Angebots. */
+  photos() {
+    return this.site()?.videos.filter((v) => v.image) ?? [];
+  }
+
+  // ── Angebote ──────────────────────────────────────────────
+
+  addOffer() {
+    this.offers.set([...this.offers(), { id: `a${Date.now().toString(36)}`, title: '' }]);
+    this.offersDirty.set(true);
+    this.note('');
+  }
+
+  setOffer(i: number, field: 'title' | 'text' | 'price' | 'until' | 'image', value: string) {
+    const next = structuredClone(this.offers());
+    const o = next[i]!;
+    if (field === 'title') o.title = value;
+    else if (value.trim()) o[field] = value.trim();
+    else delete o[field];
+    this.offers.set(next);
+    this.offersDirty.set(true);
+    this.note('');
+  }
+
+  removeOffer(i: number) {
+    const gone = this.offers()[i]?.id;
+    this.offers.set(this.offers().filter((_, j) => j !== i));
+    // Einträge der Wiedergabelisten, die dieses Angebot zeigten, fallen mit weg
+    if (gone) {
+      this.screens.set(this.screens().map((s) => ({ ...s, items: s.items.filter((p) => p.offer !== gone) })));
+      this.screensDirty.set(true);
+    }
+    this.offersDirty.set(true);
+    this.note('');
   }
 
   private editScreens(fn: (s: Site['screens']) => void) {
@@ -650,7 +766,15 @@ export class KundeComponent implements OnInit {
   setPlay(si: number, pi: number, value: string) {
     this.editScreens((s) => {
       const old = s[si]!.items[pi]!;
-      s[si]!.items[pi] = value.startsWith('v:') ? this.mediaItem(value.slice(2), old.seconds) : { page: value.slice(2), seconds: old.seconds ?? 20 };
+      s[si]!.items[pi] = value.startsWith('v:')
+        ? this.mediaItem(value.slice(2), old.seconds)
+        : value.startsWith('o:')
+          ? { offer: value.slice(2), seconds: old.seconds ?? 20 }
+          : value === 'g:reviews'
+            ? { reviews: true, seconds: old.seconds ?? 20 }
+            : value === 'g:qr'
+              ? { qr: true, seconds: old.seconds ?? 20 }
+              : { page: value.slice(2), seconds: old.seconds ?? 20 };
     });
   }
 
@@ -662,9 +786,19 @@ export class KundeComponent implements OnInit {
     this.editScreens((s) => (s[si]!.items[pi]!.seconds = Math.min(600, Math.max(5, n))));
   }
 
-  addPlay(si: number, kind: 'page' | 'video') {
+  addPlay(si: number, kind: 'page' | 'video' | 'offer' | 'reviews' | 'qr') {
     const site = this.site()!;
-    this.editScreens((s) => s[si]!.items.push(kind === 'video' ? this.mediaItem(site.videos[0]!.id) : { page: site.pages[0]!.id, seconds: 20 }));
+    const item = (): PlayItem =>
+      kind === 'video'
+        ? this.mediaItem(site.videos[0]!.id)
+        : kind === 'offer'
+          ? { offer: this.offers()[0]!.id, seconds: 20 }
+          : kind === 'reviews'
+            ? { reviews: true, seconds: 20 }
+            : kind === 'qr'
+              ? { qr: true, seconds: 20 }
+              : { page: site.pages[0]!.id, seconds: 20 };
+    this.editScreens((s) => s[si]!.items.push(item()));
   }
 
   // ── Eigene Videos und Fotos ───────────────────────────────
@@ -716,6 +850,7 @@ export class KundeComponent implements OnInit {
       this.site.set({ ...cur, videos: cur.videos.filter((x) => x.id !== id) });
       // Der Server streicht die Einträge selbst; hier nur die Arbeitskopie nachziehen.
       this.screens.set(this.screens().map((s) => ({ ...s, items: s.items.filter((p) => p.video !== id) })));
+      this.offers.set(this.offers().map(({ image, ...o }) => (image === v.url ? o : { ...o, ...(image ? { image } : {}) })));
       this.note('');
     } catch (err) {
       this.fail(err);
@@ -753,6 +888,14 @@ export class KundeComponent implements OnInit {
         this.site.set({ ...site, menuStamp: r.menuStamp });
         this.cats.set(this.cats().map((c) => ({ ...c, items: c.items.filter((d) => d.name.trim()) })));
         this.menuDirty.set(false);
+      }
+      // Angebote zuerst: die Wiedergabelisten verweisen auf ihre Ids
+      if (this.offersDirty()) {
+        const r = await this.api.req<{ offers: Offer[] }>('PUT', `/${slug}/offers`, { offers: this.offers() });
+        const ids = new Set(r.offers.map((o) => o.id));
+        this.offers.set(r.offers);
+        this.screens.set(this.screens().map((s) => ({ ...s, items: s.items.filter((p) => !p.offer || ids.has(p.offer)) })));
+        this.offersDirty.set(false);
       }
       if (this.screensDirty()) {
         await this.api.req('PUT', `/${slug}/screens`, { screens: this.screens().map((s) => ({ items: s.items })) });

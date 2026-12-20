@@ -34,7 +34,23 @@ export interface Category {
 export interface PlayItem {
   page?: string;
   video?: string;
+  /** Id eines Angebots. */
+  offer?: string;
+  /** Google-Bewertungen des Ladens. */
+  reviews?: true;
+  /** QR-Code zur Google-Bewertung. */
+  qr?: true;
   seconds?: number;
+}
+
+/** Ein Angebot des Ladens; `until` ist der letzte Tag (JJJJ-MM-TT). */
+export interface Offer {
+  id: string;
+  title: string;
+  text?: string;
+  price?: string;
+  image?: string;
+  until?: string;
 }
 
 export interface Site {
@@ -46,6 +62,10 @@ export interface Site {
   screens: { n: number; name: string; rotate: number; items: PlayItem[] }[];
   /** Hochgeladene Videos und Fotos (`image`). */
   videos: { id: string; name: string; url: string; image?: boolean }[];
+  /** Fehlt bei Speisekarten ohne Bildschirme. */
+  offers?: Offer[];
+  /** Google-Eintrag, wenn das Portal eine Place-ID hinterlegt hat; Note und Anzahl, sobald geholt. */
+  google?: { placeId: string; rating: number | null; total: number | null } | null;
 }
 
 export interface Me {
