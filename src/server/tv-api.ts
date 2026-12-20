@@ -167,6 +167,11 @@ tvPublic.get(
   }),
 );
 
+/** Die Liste der Uploads für die Oberfläche. Musik sieht nur das Portal (withMusic): sie lädt und wählt nur das Portal. */
+export function mediaList(videos: readonly TvVideo[], withMusic: boolean) {
+  return videos.filter((v) => withMusic || !isAudio(v.url)).map((v) => ({ ...v, image: isImage(v.url) }));
+}
+
 // ── Gemeinsam: was Portal und Kundenbereich zum Bearbeiten bekommen ─
 function siteView(site: Site) {
   return {
@@ -176,8 +181,7 @@ function siteView(site: Site) {
     categories: (site.menu?.categories ?? []).map((c) => ({ title: c.title, note: c.note, items: c.items })),
     pages: site.cfg.pages.map((p) => ({ id: p.id, title: p.title, look: p.look })),
     screens: site.cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })),
-    // Musik lädt nur das Portal hoch und wählt sie aus; der Inhaber sieht nur Videos und Fotos
-    videos: site.videos.filter((v) => !isAudio(v.url)).map((v) => ({ ...v, image: isImage(v.url) })),
+    videos: mediaList(site.videos, false),
     offers: site.cfg.offers ?? [],
     google: site.cfg.google ? { placeId: site.cfg.google.placeId, rating: site.reviews?.rating ?? null, total: site.reviews?.total ?? null } : null,
   };
@@ -481,6 +485,7 @@ tvAdmin.get(
     const owners = await sql`select email from tv_owners where site_id = ${site.id} order by email`;
     return res.json({
       ...siteView(site),
+      videos: mediaList(site.videos, true),
       menuId: site.menuId,
       config: site.cfg,
       owners: owners.map((o) => o['email']),
