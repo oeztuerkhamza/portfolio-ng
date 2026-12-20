@@ -611,6 +611,19 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum
     assert.ok(html.includes('https://x.de/e.jpg?a=1&amp;b=&quot;2&quot;'));
   });
 
+  test('Kopf der goldenen Seite: voller Name des Lokals, davor das Zeichen, wenn eines eingestellt ist; andere Seiten bleiben', () => {
+    const render = (logoUrl: string | undefined, look: string): string => {
+      const cfg = tvConfig({ ...(logoUrl ? { logoUrl } : {}), pages: [{ id: 'g', look, cols: [[1]] }], screens: [{ items: [{ page: 'g' }] }] });
+      return renderTvScreen({ slug: 'divan', name: 'Divan Ocakbaşı', n: 1, stamp: 's', cfg, menu: goldMenu, videos: [] });
+    };
+    const mit = render('https://x.de/logo.webp', 'gold');
+    assert.ok(mit.includes('<div class="logo"><img src="https://x.de/logo.webp" alt=""><span class="text">Divan Ocakbaşı</span></div>'));
+    const ohne = render(undefined, 'gold');
+    assert.ok(ohne.includes('<div class="logo"><span class="text">Divan Ocakbaşı</span></div>'));
+    const dunkel = render('https://x.de/logo.webp', 'dark');
+    assert.ok(dunkel.includes('<div class="logo"><img src="https://x.de/logo.webp" alt=""></div>'), 'Antrazit zeigt nur das Zeichen wie bisher');
+  });
+
   test('Stempel: nur Bildschirme mit goldenen Seiten tragen die Fassung der Gestaltung', () => {
     const items = [{ page: 'm' }];
     const mk = (look: string) => tvConfig({ pages: [{ id: 'm', look, cols: [[0]] }], screens: [{ items }] });
