@@ -277,7 +277,8 @@ export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: Re
  * Stempel eines Bildschirms: ändert sich, sobald sich etwas ändert, das er zeigt — seine Liste, eine
  * seiner Seiten, die Karte (nur wenn er Seiten zeigt) oder ein Video. Ein Deploy allein ändert ihn nicht,
  * sonst lädt jeder Fernseher nach jedem Deploy neu; eine neue Gestaltung kommt spätestens mit dem
- * täglichen Neuladen der Seite an.
+ * täglichen Neuladen der Seite an. Ausnahme: Bildschirme mit goldenen Seiten (Divan) tragen die Fassung
+ * der Gestaltung (`goldRev`) im Stempel und laden nach jeder Änderung daran sofort neu.
  */
 export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[], extra: TvExtra = {}): string {
   const screen = cfg.screens[index];
@@ -288,6 +289,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
   const offers = activeOffers(cfg.offers, extra.today ?? berlinDay()).filter((o) => offerIds.has(o.id));
   const qr = screen.items.some((i) => i.qr) ? cfg.google?.placeId : undefined;
   const reviews = screen.items.some((i) => i.reviews) ? extra.reviews : undefined;
+  const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold');
   // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
   const basis = {
     screen,
@@ -298,8 +300,19 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     ...(offers.length ? { offers } : {}),
     ...(qr ? { qr } : {}),
     ...(reviews ? { reviews } : {}),
+    ...(gold ? { rev: goldRev() } : {}),
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
+}
+
+/**
+ * Fassung der goldenen Gestaltung: ein Hash über Stil, Skript und Aufbau der Seite. Ändert sich einer davon,
+ * ändert sich der Stempel jedes Bildschirms mit goldenen Seiten, und der Fernseher lädt neu (ohne Handarbeit).
+ */
+let goldRevCache = '';
+function goldRev(): string {
+  goldRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).update(renderGoldPage.toString()).update(goldName.toString()).digest('hex').slice(0, 8);
+  return goldRevCache;
 }
 
 /** Was außer Konfiguration und Karte in den Stempel eingeht: Bewertungen aus dem Zwischenspeicher, der heutige Tag. */
@@ -418,24 +431,32 @@ function goldName(name: string, cat: string): string {
   return m && m[1]!.trim().toLowerCase() === cat.trim().toLowerCase() ? name.slice(0, m.index) : name;
 }
 
+/** So viele Fotos wechseln je Seite höchstens. */
+const GOLD_SHOTS = 6;
+
 const goldMoney = (p: string): string => `${esc(p.replace(/\s*€\s*$/, ''))}<small>€</small>`;
 
 /**
  * Seitenart „gold" (Divan): schwarz mit Gold und tiefem Rot, für große Bildschirme und wenig Text.
  * Nur Namen, keine Beschreibungen; Preise nur mit `prices`, und dann bei gleichem Preis einmal an der Überschrift.
- * Ein Foto je Seite: `photos[0]`, sonst das erste Gericht mit Foto in der Reihenfolge der Seite (seine Zeile
- * leuchtet). Ohne Foto nimmt die Liste die ganze Breite. Die Schriftgröße passt das Skript an (fitGold).
+ * Ein Fotorahmen je Seite, die Fotos wechseln: `photos`, sonst die Gerichte mit Foto in der Reihenfolge der Seite
+ * (höchstens 6, gleiche Fotos einmal); zum Foto eines Gerichts leuchtet seine Zeile und sein Name steht darunter.
+ * Ohne Foto nimmt die Liste die ganze Breite. Schriftgröße und Wechsel macht das Skript (fitGold, goldRun).
  */
 function renderGoldPage(page: TvPage, menu: MenuData | null, idx: number, seconds: number, logo: string): string {
   const cats = menu?.categories ?? [];
-  const ownPhoto = httpsUrl(page.photos?.[0]);
-  const dishes = page.cols
-    .flat()
-    .map((ci) => cats[ci])
-    .filter((c): c is MenuCategory => !!c)
-    .flatMap((c) => c.items.map((it) => ({ it, cat: c.title })));
-  const feat = ownPhoto ? undefined : dishes.find((d) => httpsUrl(d.it.img));
-  const photo = ownPhoto ?? httpsUrl(feat?.it.img);
+  type Shot = { url: string; it?: MenuItem; cat?: string };
+  const own: Shot[] = (page.photos ?? []).flatMap((u) => httpsUrl(u) ?? []).slice(0, GOLD_SHOTS).map((url) => ({ url }));
+  const shots: Shot[] = [];
+  if (!own.length) {
+    for (const ci of page.cols.flat()) {
+      for (const it of cats[ci]?.items ?? []) {
+        const url = httpsUrl(it.img);
+        if (url && shots.length < GOLD_SHOTS && !shots.some((s) => s.url === url)) shots.push({ url, it, cat: cats[ci]!.title });
+      }
+    }
+  }
+  const pics = own.length ? own : shots;
 
   // Eine einzige Rubrik mit vielen Gerichten läuft in zwei Spalten
   const flow = page.cols.length === 1 && page.cols[0]!.length === 1;
@@ -452,7 +473,8 @@ function renderGoldPage(page: TvPage, menu: MenuData | null, idx: number, second
           const rows = c.items
             .map((it, k) => {
               const p = page.prices && !flat ? (prices[k] ?? '') : '';
-              return `<div class="gr${feat?.it === it ? ' hot' : ''}" style="--d:${n++ * 40}ms"><span class="gn">${it.num ? `<i>${esc(it.num)}</i>` : ''}<span>${esc(goldName(it.name, c.title))}${it.marks ? `<sup>${esc(it.marks)}</sup>` : ''}</span></span>${p ? `<span class="gd"></span><span class="gp">${goldMoney(p)}</span>` : ''}</div>`;
+              const pi = pics.findIndex((s) => s.it === it);
+              return `<div class="gr${pi === 0 ? ' hot' : ''}"${pi >= 0 ? ` data-p="${pi}"` : ''} style="--d:${n++ * 40}ms"><span class="gn">${it.num ? `<i>${esc(it.num)}</i>` : ''}<span>${esc(goldName(it.name, c.title))}${it.marks ? `<sup>${esc(it.marks)}</sup>` : ''}</span></span>${p ? `<span class="gd"></span><span class="gp">${goldMoney(p)}</span>` : ''}</div>`;
             })
             .join('');
           const head = `<div class="gh"><h3>${esc(c.title)}</h3>${flat ? `<div class="gflat"><b>${goldMoney(flat)}</b><span class="gcap">alle Gerichte</span></div>` : ''}</div>`;
@@ -463,9 +485,12 @@ function renderGoldPage(page: TvPage, menu: MenuData | null, idx: number, second
     })
     .join('');
 
-  const caption = feat ? `<figcaption><small>${esc(feat.cat)}</small><b>${esc(goldName(feat.it.name, feat.cat))}</b></figcaption>` : '';
-  const pic = photo
-    ? `<aside class="gright"><figure class="gpic" style="--d:200ms"><div class="gimg"><div class="gph"><img src="${esc(photo)}" alt="" decoding="async"></div></div>${caption}</figure></aside>`
+  const imgs = pics.map((s, k) => `<img class="gi${k ? '' : ' on'}" src="${esc(s.url)}" alt="" decoding="async">`).join('');
+  const names = pics
+    .map((s, k) => (s.it && s.cat ? `<span class="gc${k ? '' : ' on'}"><small>${esc(s.cat)}</small><b>${esc(goldName(s.it.name, s.cat))}</b></span>` : ''))
+    .join('');
+  const pic = pics.length
+    ? `<aside class="gright"><figure class="gpic" style="--d:200ms"><div class="gimg"><div class="gph">${imgs}</div></div>${names ? `<figcaption>${names}</figcaption>` : ''}</figure></aside>`
     : '';
   return `<section class="slide gold" data-i="${idx}" data-s="${seconds}">
 <div class="bg"></div><div class="gline"></div><div class="logo">${logo}</div>
@@ -709,50 +734,52 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gold .bg:before{content:"";position:absolute;left:-380px;bottom:-460px;width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(168,22,32,.34),transparent);animation:glow 7s ease-in-out infinite alternate}
 .gold .bg:after{content:"";position:absolute;left:34px;top:34px;right:34px;bottom:34px;border:2px solid rgba(214,178,94,.72)}
 .gline{position:absolute;left:48px;top:48px;right:48px;bottom:48px;border:1px solid rgba(214,178,94,.26);pointer-events:none}
-.gline:before,.gline:after{content:"";position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:#8e1319;border:1px solid #d6b25e}
-.gline:before{top:-7px}
-.gline:after{bottom:-7px}
 .gold .logo{left:50%;top:60px;height:78px;transform:translateX(-50%)}
 .gold .logo img{filter:none}
 .gold .logo .text{font:400 58px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.42em;padding-left:.42em;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 716px;column-gap:76px}
+.gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 840px;column-gap:64px}
 .gmain.nopic{grid-template-columns:minmax(0,1fr)}
 .gleft{min-width:0;min-height:0;overflow:hidden;margin-left:-1.2em;padding-left:1.2em;font-size:33px;color:#f3ead8}
 .glist{display:flex;align-items:flex-start}
 .gcol{flex:1 1 0;min-width:0}
-.gcol+.gcol{margin-left:3.2em}
+.gcol+.gcol{margin-left:2.6em}
 .gcat+.gcat{margin-top:1.6em}
 .gh{display:flex;align-items:center;margin-bottom:.5em}
-.gh h3{font:400 1.8em/1.1 Georgia,"Times New Roman",serif;color:#e2c071;letter-spacing:.02em}
+.gh h3{font:italic 400 1.7em/1.1 Georgia,"Times New Roman",serif;color:#e2c071;letter-spacing:.01em}
+.gh:before{content:"";flex:none;order:-1;width:.2em;height:.2em;margin:0 .6em 0 .08em;transform:rotate(45deg);background:#a1161e;border:1px solid #d6b25e}
 .gh:after{content:"";order:1;flex:1;height:1px;margin-left:.8em;background:linear-gradient(90deg,rgba(214,178,94,.55),transparent)}
 .gflat{order:2;margin-left:.9em;padding:.3em .9em .34em;text-align:center;white-space:nowrap;background:linear-gradient(160deg,#9a151c,#5c0a10);border:1px solid #d6b25e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .gflat b{display:block;font:400 1.9em/1.05 Georgia,"Times New Roman",serif;color:#f4dc8f}
 .gflat b small{font-size:.5em;margin-left:.15em}
 .gcap{display:block;margin-top:.2em;font-size:.5em;letter-spacing:.3em;text-transform:uppercase;color:#f0d9a0}
-.gnote{margin:-.1em 0 .7em;font-size:.6em;line-height:1.4;font-style:italic;color:#b9a67c}
-.gr{position:relative;display:flex;align-items:baseline;padding:.3em 0;font-weight:500;line-height:1.22;border-bottom:1px solid rgba(214,178,94,.1)}
+.gnote{margin:-.1em 0 .7em;font-size:.58em;line-height:1.4;font-style:italic;letter-spacing:.03em;color:#a8946a}
+.gr{position:relative;display:flex;align-items:baseline;padding:.34em 0;font:400 1em/1.25 Georgia,"Times New Roman",serif;letter-spacing:.015em;border-bottom:1px solid rgba(214,178,94,.09)}
 .gr .gn{display:flex;align-items:baseline;min-width:0}
-.gr i{flex:none;min-width:2.3em;margin-right:.3em;font-size:.6em;font-style:normal;font-weight:600;letter-spacing:.06em;color:#b8944a}
+.gr i{flex:none;min-width:2.8em;margin-right:.3em;font:500 .5em/1 TVSans,Arial,sans-serif;letter-spacing:.12em;color:#a8863f}
 .gr sup{margin-left:.3em;font-size:.5em;color:#a58f5f}
+.gr .gn{transition:color .8s}
 .gr.hot .gn{color:#f4dc8f}
-.gr.hot:before{content:"";position:absolute;left:-1em;top:.78em;width:.42em;height:.42em;transform:rotate(45deg);background:#c8202a;box-shadow:0 0 .6em rgba(200,32,42,.8)}
+.gr:before{content:"";position:absolute;left:-1em;top:.78em;width:.42em;height:.42em;transform:rotate(45deg);background:#c8202a;box-shadow:0 0 .6em rgba(200,32,42,.8);opacity:0;transition:opacity .8s}
+.gr.hot:before{opacity:1}
 .gd{flex:1;margin:0 .6em;border-bottom:1px dotted rgba(214,178,94,.35);transform:translateY(-.3em)}
-.gp{font-weight:600;color:#f1d78a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gp{color:#f1d78a;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gp small{margin-left:.2em;font-size:.65em}
-.gflow{-webkit-column-count:2;column-count:2;-webkit-column-gap:3.2em;column-gap:3.2em}
+.gflow{-webkit-column-count:2;column-count:2;-webkit-column-gap:2.6em;column-gap:2.6em}
 .gflow .gr{-webkit-column-break-inside:avoid;break-inside:avoid;page-break-inside:avoid}
 .gright{min-height:0;display:flex;flex-direction:column;justify-content:center}
 .gpic{margin:0}
 .gimg{padding:14px;border:2px solid #d6b25e;background:#0a0606;box-shadow:0 36px 90px rgba(0,0,0,.8),0 0 150px rgba(150,20,28,.3)}
 .gph{position:relative;height:0;padding-top:75%;overflow:hidden;border:1px solid #8e1319}
-.gph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-.gpic figcaption{margin-top:30px;text-align:center}
-.gpic figcaption small{display:block;margin-bottom:12px;font:600 21px/1 TVSans,Arial,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:#b8944a}
-.gpic figcaption b{display:block;font:400 46px/1.15 Georgia,"Times New Roman",serif;color:#f6ecd6}
+.gi{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1);transition:opacity 1.2s ease,transform 0s 1.2s}
+.gi.on{z-index:1;opacity:1}
+.gold.in .gi.on{transform:scale(1.08);transition:opacity 1.2s ease,transform 12s linear}
+.gpic figcaption{display:grid;margin-top:30px;text-align:center}
+.gc{grid-area:1/1;opacity:0;transition:opacity 1s ease}
+.gc.on{opacity:1}
+.gpic figcaption small{display:block;margin-bottom:12px;font:500 20px/1 TVSans,Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#b8944a}
+.gpic figcaption b{display:block;font:italic 400 48px/1.15 Georgia,"Times New Roman",serif;letter-spacing:.01em;color:#f6ecd6}
 .gold .gh,.gold .gr,.gold .gpic{opacity:0;transform:translateY(16px)}
 .gold.in .gh,.gold.in .gr,.gold.in .gpic{opacity:1;transform:none;transition:opacity .8s ease-out var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
-.gold.in .gph img{animation:kb 30s ease-out both}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
 .tall .gold .logo{top:54px}
 .tall .gmain{left:76px;right:76px;top:190px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:56px}
 .tall .gmain.nopic{grid-template-rows:minmax(0,1fr)}
@@ -897,6 +924,11 @@ var im=imgs[k];if(im){im.classList.remove('cur');void im.offsetWidth;im.classLis
 all(sl,'.hi').forEach(function(e,j){e.classList.toggle('cur',j===k)});
 all(sl,'.badge b').forEach(function(e,j){e.classList.toggle('cur',j===k)});
 all(sl,'.row[data-f]').forEach(function(r){r.classList.toggle('hot',+r.getAttribute('data-f')===k)})}
+// Goldene Seite: Foto k zeigen (mit Name) und die Zeile des Gerichts hervorheben, dann im Takt weiter
+function gfeat(sl,k){['.gi','.gc'].forEach(function(q){all(sl,q).forEach(function(e,j){e.classList.toggle('on',j===k)})});
+all(sl,'.gr[data-p]').forEach(function(r){r.classList.toggle('hot',+r.getAttribute('data-p')===k)})}
+function goldRun(sl){clearInterval(heroTimer);var n=all(sl,'.gi').length;if(!n)return;gfeat(sl,0);if(n<2)return;
+var k=0,d=Math.max(3,Math.min(6,(+sl.getAttribute('data-s')||20)/n));heroTimer=setInterval(function(){k=(k+1)%n;gfeat(sl,k)},d*1000)}
 function heroRun(sl){clearInterval(heroTimer);var n=all(sl,'.frame img').length;if(!n)return;
 var secs=+sl.getAttribute('data-s')||20,k=0,d=Math.max(2.5,Math.min(6,secs/n));feat(sl,0);
 if(n>1)heroTimer=setInterval(function(){k=(k+1)%n;feat(sl,k)},d*1000)}
@@ -909,7 +941,7 @@ function show(i){showing=true;var s=slides[i];stage.classList.toggle('vid',!!vid
 slides.forEach(function(x,j){if(j===i)return;x.classList.remove('on');setTimeout(function(){if(!x.classList.contains('on'))x.classList.remove('in')},900)});
 s.classList.add('on');s.classList.add('in');
 vids.forEach(function(v,j){if(v&&j!==i)try{v.pause()}catch(e){}});
-if(s.classList.contains('page'))heroRun(s);else clearInterval(heroTimer);
+if(s.classList.contains('page'))heroRun(s);else if(s.classList.contains('gold'))goldRun(s);else clearInterval(heroTimer);
 // Seitenpunkte: vergangene voll, die laufende füllt sich in ihrer Zeit
 all(stage,'.dots').forEach(function(d){[].forEach.call(d.children,function(e,j){var b=e.firstChild;b.style.transition='none';b.style.width=(j<i?100:0)+'%';
 if(j===i){void b.offsetWidth;b.style.transition='width '+(+s.getAttribute('data-s')||20)+'s linear';b.style.width='100%'}})})}
