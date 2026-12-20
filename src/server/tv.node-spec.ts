@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { describe, test } from 'node:test';
 import { localize, type MenuData } from './menus';
 import { VIDEO_PATH, VIDEO_TYPES } from './storage';
-import { mergeItems, mergeOffers, mergePlaylists } from './tv-api';
+import { mediaList, mergeItems, mergeOffers, mergePlaylists } from './tv-api';
 import { DEFAULT_SECONDS, DEFAULT_VOLUME, isAudio, MAX_SECONDS, MAX_TRACKS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, REVIEW_SLIDE_MAX_CHARS, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
 
 /**
@@ -703,6 +703,14 @@ describe('Musik im Hintergrund', () => {
     assert.ok(html.includes('function mplay()'));
     assert.ok(!/"m":/.test(render({ tracks: [A] }, true)), 'Vorschau bleibt still');
     assert.ok(!/"m":/.test(render(undefined)), 'ohne Musik kein Eintrag');
+  });
+
+  test('Liste der Uploads: das Portal sieht die Musik (zum Auswählen), der Inhaber nicht', () => {
+    const portal = mediaList(videos, true);
+    assert.deepEqual(portal.map((v) => v.name), ['Lied A', 'Lied B', 'Film']);
+    assert.deepEqual(portal.map((v) => v.image), [false, false, false]);
+    const inhaber = mediaList(videos, false);
+    assert.deepEqual(inhaber.map((v) => v.name), ['Film']);
   });
 
   test('Eine Musikdatei in der Wiedergabeliste wird keine Folie', () => {
