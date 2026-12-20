@@ -721,9 +721,6 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .gold .bg:before{content:"";position:absolute;left:-380px;bottom:-460px;width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(168,22,32,.34),transparent);animation:glow 7s ease-in-out infinite alternate}
 .gold .bg:after{content:"";position:absolute;left:34px;top:34px;right:34px;bottom:34px;border:2px solid rgba(214,178,94,.72)}
 .gline{position:absolute;left:48px;top:48px;right:48px;bottom:48px;border:1px solid rgba(214,178,94,.26);pointer-events:none}
-.gline:before,.gline:after{content:"";position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:#8e1319;border:1px solid #d6b25e}
-.gline:before{top:-7px}
-.gline:after{bottom:-7px}
 .gold .logo{left:50%;top:60px;height:78px;transform:translateX(-50%)}
 .gold .logo img{filter:none}
 .gold .logo .text{font:400 58px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.42em;padding-left:.42em;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
