@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
 
     static final String PREFS = "tv";
     static final String KEY_SCREEN = "screen";
+    static final String KEY_SITE = "site";
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private WebView web;
@@ -144,8 +145,24 @@ public class MainActivity extends Activity {
         return prefs().getInt(KEY_SCREEN, 0);
     }
 
+    /** Anlage dieses Fernsehers; ohne Wahl (Fernseher aus Version 1.1) die Standard-Anlage. */
+    private String site() {
+        return prefs().getString(KEY_SITE, BuildConfig.DEFAULT_SITE);
+    }
+
     private String screenUrl() {
-        return BuildConfig.SITE_URL + "/tv/" + BuildConfig.SITE_SLUG + "/" + screen();
+        return BuildConfig.SITE_URL + "/tv/" + site() + "/" + screen();
+    }
+
+    /** BuildConfig.SITES "slug=Name,slug=Name" als Liste von {slug, Name}. */
+    private static List<String[]> sites() {
+        List<String[]> out = new ArrayList<>();
+        for (String part : BuildConfig.SITES.split(",")) {
+            String[] kv = part.trim().split("=", 2);
+            if (kv[0].isEmpty()) continue;
+            out.add(new String[]{kv[0], kv.length > 1 ? kv[1] : kv[0]});
+        }
+        return out;
     }
 
     @SuppressWarnings("deprecation")
@@ -252,6 +269,22 @@ public class MainActivity extends Activity {
 
         TextView title = text(getString(R.string.app_name) + " – Einrichtung", 30, 0xFFFFC63D);
         box.addView(title);
+        final String current = site();
+        final List<String[]> all = sites();
+        Button currentButton = null;
+        if (all.size() > 1) {
+            box.addView(text("Zu welchem Kunden gehört dieser Fernseher?", 20, Color.WHITE));
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (String[] s : all) {
+                final String slug = s[0];
+                boolean on = slug.equals(current);
+                Button b = button((on ? "✓ " : "") + s[1], v -> chooseSite(slug));
+                row.addView(b);
+                if (on) currentButton = b;
+            }
+            box.addView(row);
+        }
         box.addView(text("Welcher Bildschirm ist dieser Fernseher?", 20, Color.WHITE));
         final TextView status = text("Lade Bildschirme …", 16, 0xFFCDBFB9);
         box.addView(status);
@@ -273,18 +306,19 @@ public class MainActivity extends Activity {
             Updater.checkAsync(this);
         }));
         box.addView(tools);
-        box.addView(text("Version " + BuildConfig.VERSION_NAME + " · " + BuildConfig.SITE_URL + "/tv/" + BuildConfig.SITE_SLUG
+        box.addView(text("Version " + BuildConfig.VERSION_NAME + " · " + BuildConfig.SITE_URL + "/tv/" + current
                 + " · Android " + Build.VERSION.RELEASE, 14, 0xFF8A8F96));
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
         setContentView(scroll);
 
+        final Button siteButton = currentButton;
         new Thread(() -> {
             List<String[]> screens = new ArrayList<>();
             String error = null;
             try {
-                JSONObject d = new JSONObject(Http.getText(BuildConfig.SITE_URL + "/api/tv/" + BuildConfig.SITE_SLUG));
+                JSONObject d = new JSONObject(Http.getText(BuildConfig.SITE_URL + "/api/tv/" + current));
                 JSONArray a = d.getJSONArray("screens");
                 for (int i = 0; i < a.length(); i++) {
                     JSONObject o = a.getJSONObject(i);
@@ -309,9 +343,17 @@ public class MainActivity extends Activity {
                     list.addView(b);
                     if (first == null || n == screen()) first = b;
                 }
-                if (first != null) first.requestFocus();
+                // Noch kein Bildschirm gewählt: zuerst der Kunde (falls es mehrere gibt), sonst der Bildschirm
+                if (screen() == 0 && siteButton != null) siteButton.requestFocus();
+                else if (first != null) first.requestFocus();
             });
         }).start();
+    }
+
+    /** Anderer Kunde: die Bildschirmnummer gehört zur alten Anlage und gilt nicht mehr. */
+    private void chooseSite(String slug) {
+        if (!slug.equals(site())) prefs().edit().putString(KEY_SITE, slug).remove(KEY_SCREEN).apply();
+        showSetup();
     }
 
     private void choose(int n) {

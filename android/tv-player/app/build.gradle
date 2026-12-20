@@ -17,17 +17,24 @@ android {
     compileSdk 34
 
     defaultConfig {
-        // Je Kunde eine eigene App: Kennung, Name und Anlage (/tv/<slug>)
+        // Eine App für alle Kunden: Welche Anlage (/tv/<slug>) ein Fernseher zeigt, wählt man bei der
+        // Einrichtung. Ein neuer Kunde: in SITES eintragen ("slug=Anzeigename", Komma getrennt).
+        // Die applicationId nie ändern, sonst nimmt kein installierter Fernseher das Update an.
         applicationId 'de.breisgaudigital.tv.palace'
-        resValue 'string', 'app_name', 'Palace'
-        buildConfigField 'String', 'SITE_SLUG', '"palace"'
+        resValue 'string', 'app_name', 'Breisgau TV'
+        buildConfigField 'String', 'SITES', '"palace=Palace,divan=Divan"'
+        // Anlage von Fernsehern, die vor der Auswahl eingerichtet wurden (Version 1.1 kannte nur Palace)
+        buildConfigField 'String', 'DEFAULT_SITE', '"palace"'
+        // Datei für das Selbst-Update: /tv/app/<UPDATE_CHANNEL>.json und .apk. Der Name bleibt "palace",
+        // weil die schon installierten Fernseher genau diese Adresse abfragen.
+        buildConfigField 'String', 'UPDATE_CHANNEL', '"palace"'
         buildConfigField 'String', 'SITE_URL', '"https://breisgau-digital.de"'
 
         minSdk 21
         targetSdk 34
-        // Für jedes Update um 1 erhöhen; release.mjs schreibt die Nummer in public/tv/app/<slug>.json
-        versionCode 2
-        versionName '1.1'
+        // Für jedes Update um 1 erhöhen; release.mjs schreibt die Nummer in public/tv/app/palace.json
+        versionCode 3
+        versionName '1.2'
     }
 
     buildFeatures {

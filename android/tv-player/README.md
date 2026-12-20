@@ -1,13 +1,18 @@
-# TV-Player (Android TV) — erste App: „Palace"
+# TV-Player (Android TV) — eine App für alle Kunden („Breisgau TV")
 
 Vollbild-Player für die TV-Menütafeln von breisgau-digital.de. Die App zeigt
 `https://breisgau-digital.de/tv/<slug>/<n>`; was auf der Tafel steht, kommt live
 aus der Datenbank (Preise: Inhaber unter `/kunde`, Aufbau: Portal `/admin` → TV ekranları).
 
+**Eine APK für alle Kunden** (Palace, Divan, …): Bei der Einrichtung wählt man den Kunden und den
+Bildschirm. Ein App-Update (`release.mjs`) erreicht darum jeden Fernseher aller Kunden.
+Inhalte der Tafeln sind davon unabhängig und werden je Kunde im Portal geändert.
+
 - **Startet von selbst** nach dem Einschalten (BOOT_COMPLETED) und nach jedem Update.
 - **Aktualisiert sich selbst**: prüft eine Minute nach dem Start und dann alle 6 Stunden
-  `/tv/app/<slug>.json`; ist dort eine höhere `versionCode`, lädt sie die APK, prüft
-  SHA-256 und Signatur und installiert sie. Ab Android 12 ohne Nachfrage, davor mit
+  `/tv/app/palace.json` (der Name stammt aus der ersten App und bleibt, weil die schon
+  installierten Fernseher diese Adresse abfragen); ist dort eine höhere `versionCode`, lädt sie
+  die APK, prüft SHA-256 und Signatur und installiert sie. Ab Android 12 ohne Nachfrage, davor mit
   einem Dialog, den jemand mit OK bestätigt.
 - **Inhalte** aktualisiert die Seite selbst (prüft alle 30 s), dafür braucht es kein App-Update.
 - Ohne Netz zeigt sie den letzten Stand weiter (Service Worker) und versucht es alle 30 s neu.
@@ -22,7 +27,7 @@ aus der Datenbank (Preise: Inhaber unter `/kunde`, Aufbau: Portal `/admin` → T
    Alternativ: APK auf einen USB-Stick und mit einem Dateimanager öffnen.
 2. In Downloader die Adresse `https://breisgau-digital.de/tv/app/palace.apk` eingeben.
 3. Android fragt, ob Downloader Apps installieren darf → erlauben → **Installieren**.
-4. „Palace" öffnen und die Nummer des Bildschirms wählen (1 = ganz links …).
+4. „Breisgau TV" öffnen, den **Kunden** wählen (Palace, Divan …), dann die Nummer des Bildschirms (1 = ganz links …).
 5. Die App fragt nach zwei Erlaubnissen — beide einschalten:
    - **Unbekannte Apps installieren** (für die Selbst-Updates)
    - **Über anderen Apps anzeigen** (damit sie nach dem Einschalten von selbst startet)
@@ -62,5 +67,7 @@ von Hand gelöscht und neu eingerichtet werden. Darum den Ordner sicher sichern
 
 ## Weiterer Kunde
 
-In `app/build.gradle` `applicationId`, `app_name` und `SITE_SLUG` ändern (z. B. per
-Product-Flavor), im Portal eine TV-Anlage mit demselben Kurznamen anlegen, `release.mjs` ausführen.
+Im Portal eine TV-Anlage mit dem Kurznamen anlegen, in `app/build.gradle` bei `SITES` den Eintrag
+`slug=Anzeigename` ergänzen und eine neue Version veröffentlichen (siehe oben). Danach taucht der
+Kunde bei der Einrichtung auf. `applicationId` und `UPDATE_CHANNEL` bleiben unverändert (`palace`):
+beide hängen an den schon installierten Fernsehern.

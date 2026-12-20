@@ -124,7 +124,7 @@ const parseCols = (s: string) =>
         <div class="adm-row-head">
           <h2>{{ d.label || d.slug }}</h2>
           <div class="adm-actions">
-            <a class="adm-link" [href]="'/tv/app/' + d.slug + '.apk'">APK</a>
+            <a class="adm-link" href="/tv/app/palace.apk">APK</a>
             <button class="adm-link danger" (click)="remove()">Sistemi sil</button>
             <button class="adm-link" (click)="d_.set(null)">Kapat</button>
           </div>

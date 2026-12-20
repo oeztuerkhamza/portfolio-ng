@@ -17,7 +17,8 @@ import java.io.OutputStream;
 import java.security.MessageDigest;
 
 /**
- * Selbst-Update: fragt &lt;SITE_URL&gt;/tv/app/&lt;slug&gt;.json (erzeugt von android/tv-player/release.mjs)
+ * Selbst-Update: fragt &lt;SITE_URL&gt;/tv/app/&lt;UPDATE_CHANNEL&gt;.json (erzeugt von android/tv-player/release.mjs).
+ * Alle Kunden teilen diese eine App und diese eine Datei: ein Update erreicht jeden Fernseher.
  *
  *   { "versionCode": 3, "versionName": "1.2", "url": "/tv/app/palace.apk?v=3", "sha256": "…" }
  *
@@ -55,7 +56,7 @@ final class Updater {
     }
 
     private static void check(Context ctx) throws Exception {
-        JSONObject meta = new JSONObject(Http.getText(BuildConfig.SITE_URL + "/tv/app/" + BuildConfig.SITE_SLUG + ".json"));
+        JSONObject meta = new JSONObject(Http.getText(BuildConfig.SITE_URL + "/tv/app/" + BuildConfig.UPDATE_CHANNEL + ".json"));
         long latest = meta.getLong("versionCode");
         if (latest <= ownVersion(ctx)) return;
         String url = meta.getString("url");

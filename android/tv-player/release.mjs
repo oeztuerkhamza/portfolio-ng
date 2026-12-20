@@ -25,7 +25,7 @@ const pick = (re) => {
 };
 const versionCode = Number(pick(/versionCode\s+(\d+)/));
 const versionName = pick(/versionName\s+'([^']+)'/);
-const slug = pick(/'SITE_SLUG',\s*'"([a-z0-9-]+)"'/);
+const slug = pick(/'UPDATE_CHANNEL',\s*'"([a-z0-9-]+)"'/);
 
 if (!process.env.JAVA_HOME) {
   const guess = join(process.env.USERPROFILE ?? process.env.HOME ?? '', 'Android', 'jdk-17');
