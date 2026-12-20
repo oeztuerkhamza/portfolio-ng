@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, test } from 'node:test';
 import { localize, type MenuData } from './menus';
+import { VIDEO_PATH, VIDEO_TYPES } from './storage';
 import { mergeItems, mergeOffers, mergePlaylists } from './tv-api';
-import { DEFAULT_SECONDS, MAX_SECONDS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, REVIEW_SLIDE_MAX_CHARS, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
+import { DEFAULT_SECONDS, DEFAULT_VOLUME, isAudio, MAX_SECONDS, MAX_TRACKS, MIN_SECONDS, parseReviews, playlist, renderTvScreen, REVIEW_SLIDE_MAX_CHARS, reviewWriteUrl, screenList, screenStamp, stageSize, tvConfig } from './tv';
 
 /**
  * Tests der TV-Menütafeln (/tv/<slug>/<n>). Ausführen mit `npm run test:server`.
@@ -644,5 +645,79 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum
     const a = tvConfig({ pages: [{ id: 'm', look: 'gold', cols: [[0]] }], screens: [{ items: [{ page: 'm' }] }] });
     const b = tvConfig({ pages: [{ id: 'm', look: 'gold', prices: true, cols: [[0]] }], screens: [{ items: [{ page: 'm' }] }] });
     assert.notEqual(screenStamp(a, 0, 'm', []), screenStamp(b, 0, 'm', []));
+  });
+});
+
+describe('Musik im Hintergrund', () => {
+  const A = '11111111-1111-4111-8111-111111111111';
+  const B = '22222222-2222-4222-8222-222222222222';
+  const FOREIGN = '33333333-3333-4333-8333-333333333333';
+  const videos = [
+    { id: A, name: 'Lied A', url: 'https://x.de/tv/2026/a.mp3' },
+    { id: B, name: 'Lied B', url: 'https://x.de/tv/2026/b.m4a' },
+    { id: '44444444-4444-4444-8444-444444444444', name: 'Film', url: 'https://x.de/tv/2026/film.mp4' },
+  ];
+  const known = (): { videos: ReadonlySet<string> } => ({ videos: new Set(videos.map((v) => v.id)) });
+  const base = { pages: [{ id: 'm', look: 'gold', cols: [[0]] }], screens: [{ items: [{ page: 'm' }] }] };
+  const withMusic = (music: unknown) => tvConfig({ ...base, music }, known());
+  const render = (music: unknown, preview = false): string => {
+    const cfg = withMusic(music);
+    return renderTvScreen({ slug: 'divan', name: 'Divan', n: 1, stamp: 's', cfg, menu: null, videos, preview });
+  };
+
+  test('Endungen: mp3, m4a und ogg sind Musik, Videos und Fotos nicht', () => {
+    assert.ok(isAudio('https://x.de/a.mp3') && isAudio('https://x.de/a.M4A?v=1') && isAudio('https://x.de/a.ogg'));
+    assert.ok(!isAudio('https://x.de/a.mp4') && !isAudio('https://x.de/a.jpg') && !isAudio('https://x.de/mp3'));
+  });
+
+  test('Upload: Musik kommt durch den gleichen Weg wie Videos, der Pfad passt zur Prüfung', () => {
+    assert.equal(VIDEO_TYPES['audio/mpeg'], 'mp3');
+    assert.equal(VIDEO_TYPES['audio/mp4'], 'm4a');
+    assert.equal(VIDEO_TYPES['audio/x-m4a'], 'm4a');
+    assert.equal(VIDEO_TYPES['audio/ogg'], 'ogg');
+    for (const ext of ['mp3', 'm4a', 'ogg']) assert.ok(VIDEO_PATH.test(`2026/${A}.${ext}`), ext);
+    assert.ok(!VIDEO_PATH.test(`2026/${A}.exe`));
+  });
+
+  test('Eingabe: nur bekannte Titel, ohne Doppelte, Lautstärke zwischen 5 und 100, ohne Titel keine Musik', () => {
+    const m = withMusic({ tracks: [B, A, B, FOREIGN, 'kein-uuid', 7], volume: 45 });
+    assert.deepEqual(m.music, { tracks: [B, A], volume: 45 });
+    assert.equal(withMusic({ tracks: [A], volume: 500 }).music?.volume, 100);
+    assert.equal(withMusic({ tracks: [A], volume: 0 }).music?.volume, 5);
+    assert.equal(withMusic({ tracks: [A] }).music?.volume, DEFAULT_VOLUME);
+    assert.equal(withMusic({ tracks: [A], volume: 'laut' }).music?.volume, DEFAULT_VOLUME);
+    assert.ok(!('music' in withMusic({ tracks: [FOREIGN] })));
+    assert.ok(!('music' in withMusic({ tracks: [] })));
+    assert.ok(!('music' in withMusic('nichts')));
+  });
+
+  test('Eingabe: ohne Liste der Uploads zählt jede gültige Id, höchstens MAX_TRACKS Titel', () => {
+    const many = Array.from({ length: MAX_TRACKS + 5 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    assert.equal(tvConfig({ ...base, music: { tracks: many } }).music?.tracks.length, MAX_TRACKS);
+  });
+
+  test('Tafel: Titel in gewählter Reihenfolge und Lautstärke als Anteil für das Skript, nicht in der Vorschau', () => {
+    const html = render({ tracks: [B, A], volume: 40 });
+    const data = JSON.parse(/<script type="application\/json" id="tv-data">([\s\S]*?)<\/script>/.exec(html)![1]!) as { m?: { u: string[]; v: number } };
+    assert.deepEqual(data.m, { u: ['https://x.de/tv/2026/b.m4a', 'https://x.de/tv/2026/a.mp3'], v: 0.4 });
+    assert.ok(html.includes('function mplay()'));
+    assert.ok(!/"m":/.test(render({ tracks: [A] }, true)), 'Vorschau bleibt still');
+    assert.ok(!/"m":/.test(render(undefined)), 'ohne Musik kein Eintrag');
+  });
+
+  test('Eine Musikdatei in der Wiedergabeliste wird keine Folie', () => {
+    const cfg = tvConfig({ pages: [], screens: [{ items: [{ video: A }] }] }, known());
+    const html = renderTvScreen({ slug: 'divan', name: 'Divan', n: 1, stamp: 's', cfg, menu: null, videos });
+    assert.ok(!html.includes('class="slide video"') && !html.includes('a.mp3'));
+  });
+
+  test('Stempel: Titel, Reihenfolge und Lautstärke laden den Fernseher neu; ohne Musik bleibt der Stempel wie vorher', () => {
+    const stamp = (music: unknown): string => screenStamp(withMusic(music), 0, 'm', videos);
+    const ohne = stamp(undefined);
+    assert.notEqual(stamp({ tracks: [A] }), ohne);
+    assert.notEqual(stamp({ tracks: [A, B] }), stamp({ tracks: [B, A] }));
+    assert.notEqual(stamp({ tracks: [A], volume: 20 }), stamp({ tracks: [A], volume: 60 }));
+    assert.equal(stamp({ tracks: [A], volume: 20 }), stamp({ tracks: [A], volume: 20 }));
+    assert.equal(ohne, screenStamp(tvConfig(base, known()), 0, 'm', videos));
   });
 });
