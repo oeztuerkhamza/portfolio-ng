@@ -23,8 +23,11 @@ import { TV_BBOX } from './tv-bbox';
 export const TV_ROTATIONS = [0, 90, 180, 270] as const;
 export type TvRotation = (typeof TV_ROTATIONS)[number];
 
-/** „dark": Anthrazit mit gelbem Pinselstrich; „green": weiß-grün mit fallenden Blättern (vegan/vegetarisch). */
-export const TV_LOOKS = ['dark', 'green'] as const;
+/**
+ * „dark": Anthrazit mit gelbem Pinselstrich; „green": weiß-grün mit fallenden Blättern (vegan/vegetarisch);
+ * „gold": schwarz mit Gold und tiefem Rot, ein Foto, nur Namen (siehe renderGoldPage).
+ */
+export const TV_LOOKS = ['dark', 'green', 'gold'] as const;
 export type TvLook = (typeof TV_LOOKS)[number];
 
 export const MAX_SCREENS = 12;
@@ -48,6 +51,11 @@ export interface TvPage {
   photos?: string[];
   /** Zusatzstoffe und Allergene (`footnote` der Karte) unten auf dieser Seite. */
   legend?: boolean;
+  /**
+   * Nur „gold": Preise zeigen. Ohne diese Angabe stehen auf der Seite nur Namen. Haben alle Gerichte einer
+   * Rubrik denselben Preis (Mittagsmenü), steht er einmal an der Überschrift statt an jeder Zeile.
+   */
+  prices?: boolean;
 }
 
 /**
@@ -161,10 +169,11 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
     pages.push({
       id,
       title: text(o['title'], 80) ?? id,
-      look: o['look'] === 'green' ? 'green' : 'dark',
+      look: o['look'] === 'green' || o['look'] === 'gold' ? o['look'] : 'dark',
       cols,
       ...(photos.length ? { photos } : {}),
       ...(o['legend'] === true ? { legend: true } : {}),
+      ...(o['prices'] === true ? { prices: true } : {}),
     });
   }
 
@@ -403,7 +412,69 @@ interface Feat {
 
 const isTiles = (c: MenuCategory): boolean => c.items.length > 0 && c.items.every((it) => !it.price && !!httpsUrl(it.img));
 
+/** „Kiymali Makarna (Mittagsmenü)" in der Rubrik „Mittagsmenü": der Zusatz wiederholt nur die Überschrift. */
+function goldName(name: string, cat: string): string {
+  const m = /\s*\(([^)]*)\)\s*$/.exec(name);
+  return m && m[1]!.trim().toLowerCase() === cat.trim().toLowerCase() ? name.slice(0, m.index) : name;
+}
+
+const goldMoney = (p: string): string => `${esc(p.replace(/\s*€\s*$/, ''))}<small>€</small>`;
+
+/**
+ * Seitenart „gold" (Divan): schwarz mit Gold und tiefem Rot, für große Bildschirme und wenig Text.
+ * Nur Namen, keine Beschreibungen; Preise nur mit `prices`, und dann bei gleichem Preis einmal an der Überschrift.
+ * Ein Foto je Seite: `photos[0]`, sonst das erste Gericht mit Foto in der Reihenfolge der Seite (seine Zeile
+ * leuchtet). Ohne Foto nimmt die Liste die ganze Breite. Die Schriftgröße passt das Skript an (fitGold).
+ */
+function renderGoldPage(page: TvPage, menu: MenuData | null, idx: number, seconds: number, logo: string): string {
+  const cats = menu?.categories ?? [];
+  const ownPhoto = httpsUrl(page.photos?.[0]);
+  const dishes = page.cols
+    .flat()
+    .map((ci) => cats[ci])
+    .filter((c): c is MenuCategory => !!c)
+    .flatMap((c) => c.items.map((it) => ({ it, cat: c.title })));
+  const feat = ownPhoto ? undefined : dishes.find((d) => httpsUrl(d.it.img));
+  const photo = ownPhoto ?? httpsUrl(feat?.it.img);
+
+  // Eine einzige Rubrik mit vielen Gerichten läuft in zwei Spalten
+  const flow = page.cols.length === 1 && page.cols[0]!.length === 1;
+  let n = 0;
+  const cols = page.cols
+    .map((col) => {
+      const boxes = col
+        .map((ci) => cats[ci])
+        .filter((c): c is MenuCategory => !!c)
+        .map((c) => {
+          const prices = c.items.map(price);
+          const flat = page.prices && prices.length > 1 && prices[0] && prices.every((p) => p === prices[0]) ? prices[0] : '';
+          const note = (c.note ?? '').split(/\s+·\s+/).filter((t) => t && !t.includes('€')).join(' · ');
+          const rows = c.items
+            .map((it, k) => {
+              const p = page.prices && !flat ? (prices[k] ?? '') : '';
+              return `<div class="gr${feat?.it === it ? ' hot' : ''}" style="--d:${n++ * 40}ms"><span class="gn">${it.num ? `<i>${esc(it.num)}</i>` : ''}<span>${esc(goldName(it.name, c.title))}${it.marks ? `<sup>${esc(it.marks)}</sup>` : ''}</span></span>${p ? `<span class="gd"></span><span class="gp">${goldMoney(p)}</span>` : ''}</div>`;
+            })
+            .join('');
+          const head = `<div class="gh"><h3>${esc(c.title)}</h3>${flat ? `<div class="gflat"><b>${goldMoney(flat)}</b><span class="gcap">alle Gerichte</span></div>` : ''}</div>`;
+          return `<div class="gcat">${head}${note ? `<p class="gnote">${esc(note)}</p>` : ''}${flow && c.items.length > 8 ? `<div class="gflow">${rows}</div>` : rows}</div>`;
+        })
+        .join('');
+      return `<div class="gcol">${boxes}</div>`;
+    })
+    .join('');
+
+  const caption = feat ? `<figcaption><small>${esc(feat.cat)}</small><b>${esc(goldName(feat.it.name, feat.cat))}</b></figcaption>` : '';
+  const pic = photo
+    ? `<aside class="gright"><figure class="gpic" style="--d:200ms"><div class="gimg"><div class="gph"><img src="${esc(photo)}" alt="" decoding="async"></div></div>${caption}</figure></aside>`
+    : '';
+  return `<section class="slide gold" data-i="${idx}" data-s="${seconds}">
+<div class="bg"></div><div class="gline"></div><div class="logo">${logo}</div>
+<div class="gmain${pic ? '' : ' nopic'}"><div class="gleft"><div class="glist">${cols || '<p class="empty">Diese Seite hat noch keine Rubriken.</p>'}</div></div>${pic}</div>
+</section>`;
+}
+
 function renderPage(page: TvPage, menu: MenuData | null, idx: number, seconds: number, logo: string): string {
+  if (page.look === 'gold') return renderGoldPage(page, menu, idx, seconds, logo);
   const cats = menu?.categories ?? [];
   const feats: Feat[] = [];
   // Eine einzige Spalte mit einer langen Rubrik (Pizza) läuft in zwei Spalten
@@ -634,6 +705,58 @@ h2{display:inline-block;font-size:80px;font-weight:900;text-transform:uppercase;
 .row.hot .vm{border-color:#17110a;color:#17110a;background:rgba(255,255,255,.35)}
 .a{opacity:0;transform:translateX(-80px)}
 .in .a{opacity:1;transform:none;transition:opacity .55s ease-out,transform .7s cubic-bezier(.2,.8,.2,1)}
+.gold .bg{background:radial-gradient(1100px 820px at 6% 108%,rgba(140,18,26,.55),transparent 70%),radial-gradient(900px 700px at 96% -6%,rgba(201,162,74,.15),transparent 70%),${NOISE} 0 0/600px 600px,linear-gradient(165deg,#130a0a,#0a0606 50%,#060404)}
+.gold .bg:before{content:"";position:absolute;left:-380px;bottom:-460px;width:1400px;height:1400px;background:radial-gradient(closest-side,rgba(168,22,32,.34),transparent);animation:glow 7s ease-in-out infinite alternate}
+.gold .bg:after{content:"";position:absolute;left:34px;top:34px;right:34px;bottom:34px;border:2px solid rgba(214,178,94,.72)}
+.gline{position:absolute;left:48px;top:48px;right:48px;bottom:48px;border:1px solid rgba(214,178,94,.26);pointer-events:none}
+.gline:before,.gline:after{content:"";position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:#8e1319;border:1px solid #d6b25e}
+.gline:before{top:-7px}
+.gline:after{bottom:-7px}
+.gold .logo{left:50%;top:60px;height:78px;transform:translateX(-50%)}
+.gold .logo img{filter:none}
+.gold .logo .text{font:400 58px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.42em;padding-left:.42em;color:#d9b866;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.gmain{position:absolute;left:100px;right:100px;top:184px;bottom:92px;display:grid;grid-template-columns:minmax(0,1fr) 716px;column-gap:76px}
+.gmain.nopic{grid-template-columns:minmax(0,1fr)}
+.gleft{min-width:0;min-height:0;overflow:hidden;margin-left:-1.2em;padding-left:1.2em;font-size:33px;color:#f3ead8}
+.glist{display:flex;align-items:flex-start}
+.gcol{flex:1 1 0;min-width:0}
+.gcol+.gcol{margin-left:3.2em}
+.gcat+.gcat{margin-top:1.6em}
+.gh{display:flex;align-items:center;margin-bottom:.5em}
+.gh h3{font:400 1.8em/1.1 Georgia,"Times New Roman",serif;color:#e2c071;letter-spacing:.02em}
+.gh:after{content:"";order:1;flex:1;height:1px;margin-left:.8em;background:linear-gradient(90deg,rgba(214,178,94,.55),transparent)}
+.gflat{order:2;margin-left:.9em;padding:.3em .9em .34em;text-align:center;white-space:nowrap;background:linear-gradient(160deg,#9a151c,#5c0a10);border:1px solid #d6b25e;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.gflat b{display:block;font:400 1.9em/1.05 Georgia,"Times New Roman",serif;color:#f4dc8f}
+.gflat b small{font-size:.5em;margin-left:.15em}
+.gcap{display:block;margin-top:.2em;font-size:.5em;letter-spacing:.3em;text-transform:uppercase;color:#f0d9a0}
+.gnote{margin:-.1em 0 .7em;font-size:.6em;line-height:1.4;font-style:italic;color:#b9a67c}
+.gr{position:relative;display:flex;align-items:baseline;padding:.3em 0;font-weight:500;line-height:1.22;border-bottom:1px solid rgba(214,178,94,.1)}
+.gr .gn{display:flex;align-items:baseline;min-width:0}
+.gr i{flex:none;min-width:2.3em;margin-right:.3em;font-size:.6em;font-style:normal;font-weight:600;letter-spacing:.06em;color:#b8944a}
+.gr sup{margin-left:.3em;font-size:.5em;color:#a58f5f}
+.gr.hot .gn{color:#f4dc8f}
+.gr.hot:before{content:"";position:absolute;left:-1em;top:.78em;width:.42em;height:.42em;transform:rotate(45deg);background:#c8202a;box-shadow:0 0 .6em rgba(200,32,42,.8)}
+.gd{flex:1;margin:0 .6em;border-bottom:1px dotted rgba(214,178,94,.35);transform:translateY(-.3em)}
+.gp{font-weight:600;color:#f1d78a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gp small{margin-left:.2em;font-size:.65em}
+.gflow{-webkit-column-count:2;column-count:2;-webkit-column-gap:3.2em;column-gap:3.2em}
+.gflow .gr{-webkit-column-break-inside:avoid;break-inside:avoid;page-break-inside:avoid}
+.gright{min-height:0;display:flex;flex-direction:column;justify-content:center}
+.gpic{margin:0}
+.gimg{padding:14px;border:2px solid #d6b25e;background:#0a0606;box-shadow:0 36px 90px rgba(0,0,0,.8),0 0 150px rgba(150,20,28,.3)}
+.gph{position:relative;height:0;padding-top:75%;overflow:hidden;border:1px solid #8e1319}
+.gph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.gpic figcaption{margin-top:30px;text-align:center}
+.gpic figcaption small{display:block;margin-bottom:12px;font:600 21px/1 TVSans,Arial,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:#b8944a}
+.gpic figcaption b{display:block;font:400 46px/1.15 Georgia,"Times New Roman",serif;color:#f6ecd6}
+.gold .gh,.gold .gr,.gold .gpic{opacity:0;transform:translateY(16px)}
+.gold.in .gh,.gold.in .gr,.gold.in .gpic{opacity:1;transform:none;transition:opacity .8s ease-out var(--d,0ms),transform .9s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.gold.in .gph img{animation:kb 30s ease-out both}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.tall .gold .logo{top:54px}
+.tall .gmain{left:76px;right:76px;top:190px;bottom:76px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);row-gap:56px}
+.tall .gmain.nopic{grid-template-rows:minmax(0,1fr)}
+.tall .gright{order:-1}
 .legend{position:absolute;z-index:1;font-size:15px;line-height:1.35;color:#cfc4bf;padding-top:10px;border-top:3px solid #ffb000}
 .legend p+p{margin-top:2px}
 .legend b{color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
@@ -800,7 +923,15 @@ v.onended=function(){if(!lim&&slides.length>1)next()};v.onerror=function(){timer
 else if(slides.length>1)timer=setTimeout(next,(+s.getAttribute('data-s')||20)*1000)}
 // Seiten laufen, sobald die Schrift geladen und alles angeordnet ist; ein Video kommt erst dran, wenn es geladen ist
 vids.forEach(function(v,j){if(v)loadVideo(v).then(function(){ready[j]=true;if(started&&!showing)next()})});
-function start(){if(started)return;started=true;slides.forEach(function(sl){if(sl.querySelector('.list'))layout(sl)});next()}
+// Goldene Seite: die ganze Liste in einer Schriftgröße (alles darin in em), so groß wie der Platz erlaubt
+function fitGold(sl){var box=sl.querySelector('.gleft'),list=sl.querySelector('.glist');if(!box||!list)return;
+var s=1.25;box.style.fontSize=(33*s).toFixed(1)+'px';
+var cols=[].slice.call(sl.querySelectorAll('.gcol'));
+function over(){if(list.offsetHeight>box.clientHeight)return true;var b=box.getBoundingClientRect().right+1;
+return cols.some(function(c){var r=Math.min(c.getBoundingClientRect().right,b)+1;
+return [].some.call(c.querySelectorAll('.gh h3,.gn>span,.gnote'),function(e){return e.getBoundingClientRect().right>r})})}
+while(s>.5&&over()){s-=.03;box.style.fontSize=(33*s).toFixed(1)+'px'}}
+function start(){if(started)return;started=true;slides.forEach(function(sl){if(sl.querySelector('.list'))layout(sl);else if(sl.classList.contains('gold'))fitGold(sl)});next()}
 var fonts=document.fonts;if(fonts&&fonts.load)Promise.all([fonts.load('900 40px TVSans'),fonts.load('500 20px TVSans')]).then(start,start);
 setTimeout(start,3000);
 // Abgleich: neuer Stempel → neu laden; ohne Netz bleibt alles, wie es ist, und ein Punkt unten rechts leuchtet

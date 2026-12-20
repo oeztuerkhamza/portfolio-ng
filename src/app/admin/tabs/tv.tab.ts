@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { AdminApi, errorText } from '../admin-api.service';
 
 /** Muss zu TV_LOOKS / TV_ROTATIONS in src/server/tv.ts passen. */
-type Look = 'dark' | 'green';
+type Look = 'dark' | 'green' | 'gold';
 const ROTATIONS = [0, 90, 180, 270] as const;
 
 interface SiteRow {
@@ -29,6 +29,7 @@ interface Page {
   cols: number[][];
   photos?: string[];
   legend?: boolean;
+  prices?: boolean;
 }
 
 interface Screen {
@@ -158,12 +159,16 @@ const parseCols = (s: string) =>
                 <select (change)="setPage(i, 'look', val($event))">
                   <option value="dark" [selected]="p.look === 'dark'">Antrasit</option>
                   <option value="green" [selected]="p.look === 'green'">Yeşil-beyaz</option>
+                  <option value="gold" [selected]="p.look === 'gold'">Altın-kırmızı (premium)</option>
                 </select>
               </label>
               <label class="adm-field">Sütunlar<input [value]="cols(p)" (change)="setPage(i, 'cols', val($event))" /></label>
               <label class="adm-field">Fotoğraflar (https, satır başına bir)<textarea rows="2" [value]="(p.photos ?? []).join('\\n')" (change)="setPage(i, 'photos', val($event))"></textarea></label>
             </div>
             <label class="adm-toggle"><input type="checkbox" [checked]="!!p.legend" (change)="setLegend(i, $any($event.target).checked)" /> Altta katkı maddeleri ve alerjenler</label>
+            @if (p.look === 'gold') {
+              <label class="adm-toggle"><input type="checkbox" [checked]="!!p.prices" (change)="setPrices(i, $any($event.target).checked)" /> Fiyatları göster (kapalıysa yalnız yemek adları)</label>
+            }
             <button class="adm-link danger" (click)="pages.set(without(pages(), i))">Sayfayı sil</button>
           </div>
         }
@@ -326,6 +331,13 @@ export class TvTab implements OnInit {
     const next = structuredClone(this.pages());
     if (on) next[i]!.legend = true;
     else delete next[i]!.legend;
+    this.pages.set(next);
+  }
+
+  setPrices(i: number, on: boolean) {
+    const next = structuredClone(this.pages());
+    if (on) next[i]!.prices = true;
+    else delete next[i]!.prices;
     this.pages.set(next);
   }
 
