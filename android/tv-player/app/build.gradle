@@ -17,17 +17,38 @@ android {
     compileSdk 34
 
     defaultConfig {
-        // Je Kunde eine eigene App: Kennung, Name und Anlage (/tv/<slug>)
-        applicationId 'de.breisgaudigital.tv.palace'
-        resValue 'string', 'app_name', 'Palace'
-        buildConfigField 'String', 'SITE_SLUG', '"palace"'
         buildConfigField 'String', 'SITE_URL', '"https://breisgau-digital.de"'
 
         minSdk 21
         targetSdk 34
-        // Für jedes Update um 1 erhöhen; release.mjs schreibt die Nummer in public/tv/app/<slug>.json
-        versionCode 2
-        versionName '1.1'
+    }
+
+    /*
+     * Je Kunde eine eigene App: Kennung, Name, Anlage (/tv/<slug>) und eigene Versionsnummer.
+     * Die Fernseher eines Kunden fragen nur /tv/app/<slug>.json ab, darum betrifft ein Update
+     * immer nur die Fernseher dieses Kunden: `node android/tv-player/release.mjs <slug>`.
+     * versionCode für jedes Update dieses Kunden um 1 erhöhen; release.mjs schreibt die Nummer
+     * in public/tv/app/<slug>.json. Die applicationId nie ändern, sonst nimmt kein Fernseher
+     * das Update an. Der Block eines Kunden beginnt mit genau 8 Leerzeichen (liest release.mjs).
+     */
+    flavorDimensions 'site'
+    productFlavors {
+        palace {
+            dimension 'site'
+            applicationId 'de.breisgaudigital.tv.palace'
+            resValue 'string', 'app_name', 'Palace'
+            buildConfigField 'String', 'SITE_SLUG', '"palace"'
+            versionCode 2
+            versionName '1.1'
+        }
+        divan {
+            dimension 'site'
+            applicationId 'de.breisgaudigital.tv.divan'
+            resValue 'string', 'app_name', 'Divan'
+            buildConfigField 'String', 'SITE_SLUG', '"divan"'
+            versionCode 1
+            versionName '1.0'
+        }
     }
 
     buildFeatures {
