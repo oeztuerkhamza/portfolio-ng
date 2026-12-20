@@ -44,10 +44,13 @@ adb shell appops set de.breisgaudigital.tv.palace SYSTEM_ALERT_WINDOW allow
 
 ## Neue Version veröffentlichen
 
-1. In `app/build.gradle` `versionCode` um 1 erhöhen (und `versionName` anpassen).
-2. `node android/tv-player/release.mjs` — baut, signiert und schreibt
-   `public/tv/app/palace.apk` und `public/tv/app/palace.json`.
-3. Committen und deployen. Die Fernseher holen sich das Update innerhalb von 6 Stunden.
+Jeder Kunde hat seine eigene App (eigener Block in `app/build.gradle`, eigene Datei auf der
+Website). Ein Update betrifft nur die Fernseher des Kunden, den man veröffentlicht.
+
+1. In `app/build.gradle` im Block des Kunden `versionCode` um 1 erhöhen (und `versionName` anpassen).
+2. `node android/tv-player/release.mjs <slug>` (z. B. `palace` oder `divan`) — baut, signiert und
+   schreibt `public/tv/app/<slug>.apk` und `public/tv/app/<slug>.json`. Andere Kunden bleiben unberührt.
+3. Committen und deployen. Die Fernseher dieses Kunden holen sich das Update innerhalb von 6 Stunden.
 
 Voraussetzungen auf dem Rechner: JDK 17, Android SDK (Plattform 34, Build-Tools 34)
 — hier unter `C:\Users\hamza\Android` — und `local.properties` mit `sdk.dir`.
@@ -62,5 +65,7 @@ von Hand gelöscht und neu eingerichtet werden. Darum den Ordner sicher sichern
 
 ## Weiterer Kunde
 
-In `app/build.gradle` `applicationId`, `app_name` und `SITE_SLUG` ändern (z. B. per
-Product-Flavor), im Portal eine TV-Anlage mit demselben Kurznamen anlegen, `release.mjs` ausführen.
+Im Portal eine TV-Anlage mit dem Kurznamen anlegen. In `app/build.gradle` unter `productFlavors`
+einen Block nach dem Muster von `divan` ergänzen (`applicationId` `de.breisgaudigital.tv.<slug>`,
+`app_name`, `SITE_SLUG`, `versionCode 1`), dann `node android/tv-player/release.mjs <slug>`.
+Erste Installation: `https://breisgau-digital.de/tv/app/<slug>.apk` (der „APK"-Link in der Anlage im Portal).

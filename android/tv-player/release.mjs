@@ -1,11 +1,16 @@
 /**
- * Baut die signierte APK und legt sie zum Selbst-Update der Fernseher auf die Website:
+ * Baut die signierte APK eines Kunden und legt sie zum Selbst-Update der Fernseher auf die Website:
  *
  *   public/tv/app/<slug>.apk    die App (auch für die erste Installation: Downloader-App, USB)
  *   public/tv/app/<slug>.json   { versionCode, versionName, url, sha256 } — fragt Updater.java ab
  *
- * Ablauf für ein Update: in app/build.gradle versionCode um 1 erhöhen, `node android/tv-player/release.mjs`,
- * committen, deployen. Jeder Fernseher holt die neue Fassung innerhalb von sechs Stunden.
+ * Aufruf: `node android/tv-player/release.mjs <slug>` (z. B. palace oder divan).
+ * Es wird nur dieser eine Kunde gebaut und geschrieben: Dateien und Versionsnummer der anderen
+ * Kunden bleiben unberührt, ihre Fernseher merken von dem Update nichts.
+ *
+ * Ablauf für ein Update: in app/build.gradle den versionCode DIESES Kunden um 1 erhöhen,
+ * `node android/tv-player/release.mjs <slug>`, committen, deployen. Jeder Fernseher dieses Kunden
+ * holt die neue Fassung innerhalb von sechs Stunden.
  *
  * Braucht JDK 17 und das Android SDK (JAVA_HOME, local.properties) sowie den Schlüssel in
  * ~/.breisgau-tv/keystore.properties — siehe README.md.
@@ -18,24 +23,34 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const gradle = readFileSync(join(here, 'app', 'build.gradle'), 'utf8');
+
+const slug = process.argv[2] ?? '';
+const flavors = [...gradle.matchAll(/^ {8}([a-z][a-z0-9]*) \{\r?\n\s*dimension 'site'/gm)].map((m) => m[1]);
+if (!flavors.includes(slug)) {
+  console.error(`Aufruf: node android/tv-player/release.mjs <slug>   (Kunden in app/build.gradle: ${flavors.join(', ')})`);
+  process.exit(1);
+}
+
+// Versionsnummer aus dem Block dieses Kunden, nicht aus dem eines anderen
+const block = new RegExp(`^ {8}${slug} \\{([^}]*)\\}`, 'm').exec(gradle)?.[1] ?? '';
 const pick = (re) => {
-  const m = re.exec(gradle);
-  if (!m) throw new Error(`nicht gefunden in app/build.gradle: ${re}`);
+  const m = re.exec(block);
+  if (!m) throw new Error(`nicht gefunden im Block "${slug}" von app/build.gradle: ${re}`);
   return m[1];
 };
 const versionCode = Number(pick(/versionCode\s+(\d+)/));
 const versionName = pick(/versionName\s+'([^']+)'/);
-const slug = pick(/'SITE_SLUG',\s*'"([a-z0-9-]+)"'/);
 
 if (!process.env.JAVA_HOME) {
   const guess = join(process.env.USERPROFILE ?? process.env.HOME ?? '', 'Android', 'jdk-17');
   if (existsSync(guess)) process.env.JAVA_HOME = guess;
 }
 const win = process.platform === 'win32';
-const run = spawnSync(join(here, win ? 'gradlew.bat' : 'gradlew'), ['assembleRelease', '--no-daemon', '-q'], { cwd: here, stdio: 'inherit', shell: win });
+const task = `assemble${slug[0].toUpperCase()}${slug.slice(1)}Release`;
+const run = spawnSync(join(here, win ? 'gradlew.bat' : 'gradlew'), [task, '--no-daemon', '-q'], { cwd: here, stdio: 'inherit', shell: win });
 if (run.status !== 0) process.exit(run.status ?? 1);
 
-const apk = join(here, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+const apk = join(here, 'app', 'build', 'outputs', 'apk', slug, 'release', `app-${slug}-release.apk`);
 if (!existsSync(apk)) {
   console.error('Keine signierte APK — fehlt ~/.breisgau-tv/keystore.properties?');
   process.exit(1);
