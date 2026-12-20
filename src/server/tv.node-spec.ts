@@ -488,7 +488,7 @@ describe('Angebote, Bewertungen: Zwischenspeicher und Inhaber', () => {
   });
 });
 
-describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, ein Foto, kaum Text', () => {
+describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum Text', () => {
   const goldMenu: MenuData = {
     name: 'Divan',
     categories: [
@@ -559,20 +559,37 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, ein Foto, kaum Text', 
     assert.ok(!html.includes('alle Gerichte'));
   });
 
-  test('Ein Foto je Seite: das erste Gericht mit Foto, seine Zeile ist hervorgehoben, Name unter dem Foto ohne Preis', () => {
+  test('Die Fotos der Gerichte wechseln: ein Rahmen, das erste Foto an, jedes Foto mit Name ohne Preis, Zeilen verknüpft', () => {
     const html = gold([grill]);
-    assert.equal(count(html, '<figure'), 1);
-    assert.equal(count(html, '<img src="https://x.de/koefte.jpg"'), 1);
-    assert.ok(!html.includes('adana.jpg'), 'nur ein Foto');
-    assert.equal(count(html, 'class="gr hot"'), 1);
-    assert.ok(/<figcaption><small>Grill<\/small><b>Köfte<\/b><\/figcaption>/.test(html));
+    assert.equal(count(html, '<figure'), 1, 'ein Rahmen');
+    assert.equal(count(html, '<img class="gi'), 2, 'beide Fotos der Seite');
+    assert.ok(html.includes('<img class="gi on" src="https://x.de/koefte.jpg"'), 'das erste Foto steht an');
+    assert.ok(html.includes('<img class="gi" src="https://x.de/adana.jpg"'));
+    assert.ok(html.includes('<span class="gc on"><small>Grill</small><b>Köfte</b></span>'));
+    assert.ok(html.includes('<span class="gc"><small>Grill</small><b>Adana Şiş</b></span>'));
+    assert.equal(count(html, 'class="gr hot"'), 1, 'zuerst leuchtet nur die Zeile des ersten Fotos');
+    assert.ok(html.includes('data-p="0"') && html.includes('data-p="1"'));
   });
 
-  test('Foto der Seite (photos) hat Vorrang vor dem Foto eines Gerichts', () => {
-    const html = gold([{ ...grill, photos: ['https://x.de/eigen.jpg'] }]);
-    assert.ok(html.includes('https://x.de/eigen.jpg'));
-    assert.ok(!html.includes('koefte.jpg'));
+  test('Gleiche Fotos kommen einmal, höchstens 6 Fotos je Seite', () => {
+    const items = Array.from({ length: 9 }, (_, i) => ({ name: `G${i}`, price: '1,00', img: `https://x.de/${i < 2 ? 'gleich' : i}.jpg` }));
+    const html = gold([{ id: 'v', look: 'gold', cols: [[0]] }], { name: 'X', categories: [{ title: 'Viele', items }] });
+    assert.equal(count(html, '<img class="gi'), 6);
+    assert.equal(count(html, 'x.de/gleich.jpg'), 1);
+  });
+
+  test('Fotos der Seite (photos) haben Vorrang vor den Fotos der Gerichte, wechseln ohne Namen und ohne leuchtende Zeile', () => {
+    const html = gold([{ ...grill, photos: ['https://x.de/eins.jpg', 'https://x.de/zwei.jpg', 'http://x.de/unsicher.jpg'] }]);
+    assert.equal(count(html, '<img class="gi'), 2);
+    assert.ok(html.includes('https://x.de/eins.jpg') && html.includes('https://x.de/zwei.jpg'));
+    assert.ok(!html.includes('koefte.jpg') && !html.includes('unsicher.jpg'));
+    assert.ok(!html.includes('<figcaption>'));
     assert.equal(count(html, 'class="gr hot"'), 0);
+  });
+
+  test('Das Skript wechselt die Fotos der goldenen Seite', () => {
+    const html = gold([grill]);
+    assert.ok(html.includes('function goldRun(sl)') && html.includes('goldRun(s)'));
   });
 
   test('Ohne Foto: Liste über die ganze Breite, kein Bildfeld', () => {
