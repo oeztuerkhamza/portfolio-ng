@@ -58,7 +58,7 @@ export interface Site {
   label: string | null;
   menuStamp: string | null;
   categories: Category[];
-  pages: { id: string; title: string; look: 'dark' | 'green' }[];
+  pages: { id: string; title: string; look: 'dark' | 'green' | 'gold' }[];
   screens: { n: number; name: string; rotate: number; items: PlayItem[] }[];
   /** Hochgeladene Videos und Fotos (`image`). */
   videos: { id: string; name: string; url: string; image?: boolean }[];

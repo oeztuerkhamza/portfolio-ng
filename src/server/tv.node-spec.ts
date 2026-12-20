@@ -487,3 +487,115 @@ describe('Angebote, Bewertungen: Zwischenspeicher und Inhaber', () => {
     assert.equal(mergeOffers(withExtras, {}), null);
   });
 });
+
+describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, ein Foto, kaum Text', () => {
+  const goldMenu: MenuData = {
+    name: 'Divan',
+    categories: [
+      {
+        title: 'Mittagsmenü',
+        items: [
+          { num: 'M1', name: 'Hindi Salatasi (Mittagsmenü)', price: '10,90', desc: 'GEHEIME-BESCHREIBUNG' },
+          { num: 'M2', name: 'Kiymali Makarna (Mittagsmenü)', price: '10,90', img: 'https://x.de/makarna.jpg' },
+          { num: 'M3', name: 'Pilav Spezial', price: '10,90' },
+        ],
+      },
+      {
+        title: 'Grill',
+        note: 'Unser Hackfleisch ist Rinderhack · ab 20,90 €',
+        items: [
+          { num: '114', name: 'Köfte', price: '20,90', img: 'https://x.de/koefte.jpg' },
+          { num: '115', name: 'Adana Şiş', price: '24,90', img: 'https://x.de/adana.jpg' },
+        ],
+      },
+      { title: 'Bier', items: [{ name: 'Pils', price: '5,30' }, { name: 'Weizen', price: '5,90' }] },
+      { title: 'Böse <b>', items: [{ name: 'A"><img src=x onerror=alert(1)>', price: '1,00', img: 'https://x.de/e.jpg?a=1&b="2"' }] },
+    ],
+  };
+  const gold = (pages: unknown[], m: MenuData = goldMenu): string => {
+    const ids = (pages as { id: string }[]).map((p) => p.id);
+    const cfg = tvConfig({ pages, screens: [{ items: ids.map((id) => ({ page: id })) }] }, { categories: m.categories.length });
+    return renderTvScreen({ slug: 'divan', name: 'Divan', n: 1, stamp: 's', cfg, menu: m, videos: [] });
+  };
+  const count = (s: string, part: string): number => s.split(part).length - 1;
+  const mittag = { id: 'mittag', look: 'gold', prices: true, cols: [[0]] };
+  const grill = { id: 'grill', look: 'gold', cols: [[1]] };
+
+  test('Eingabe: gold ist eine gültige Seitenart, prices nur bei true, sonst Antrazit wie bisher', () => {
+    const cfg = tvConfig({ pages: [{ id: 'a', look: 'gold', prices: true, cols: [[0]] }, { id: 'b', look: 'gold', prices: 'ja', cols: [[0]] }, { id: 'c', look: 'rosa', cols: [[0]] }] });
+    assert.equal(cfg.pages[0]?.look, 'gold');
+    assert.equal(cfg.pages[0]?.prices, true);
+    assert.equal(cfg.pages[1]?.look, 'gold');
+    assert.ok(!('prices' in cfg.pages[1]!));
+    assert.equal(cfg.pages[2]?.look, 'dark');
+  });
+
+  test('Mittagsmenü: ein Preis für alle Gerichte, keine Preise an den Zeilen, keine Beschreibung', () => {
+    const html = gold([mittag]);
+    assert.ok(html.includes('class="slide gold"'));
+    assert.equal(count(html, '10,90'), 1, 'der Einheitspreis steht genau einmal');
+    assert.ok(html.includes('alle Gerichte'));
+    assert.ok(!html.includes('GEHEIME-BESCHREIBUNG'));
+    assert.ok(html.includes('Hindi Salatasi') && html.includes('Pilav Spezial'));
+  });
+
+  test('Das Wort der Rubrik in Klammern hinter dem Namen entfällt, die Nummer bleibt', () => {
+    const html = gold([mittag]);
+    assert.ok(!html.includes('(Mittagsmenü)'));
+    assert.ok(html.includes('<i>M1</i><span>Hindi Salatasi'));
+  });
+
+  test('Andere Seiten zeigen gar keine Preise, auch nicht im Fototext und in den Hinweisen', () => {
+    const html = gold([grill, { id: 'bier', look: 'gold', cols: [[2]] }]);
+    assert.ok(!/\d,\d\d/.test(html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script[\s\S]*<\/script>/, '')), 'keine Zahl mit Komma im Inhalt');
+    assert.ok(!html.includes('€'), 'kein Eurozeichen');
+    assert.ok(html.includes('Unser Hackfleisch ist Rinderhack'), 'Hinweis ohne Preis bleibt');
+    assert.ok(!html.includes('ab 20,90'), 'Hinweis mit Preis fällt weg');
+  });
+
+  test('Mit prices und verschiedenen Preisen stehen die Preise an den Zeilen', () => {
+    const html = gold([{ id: 'g', look: 'gold', prices: true, cols: [[1]] }]);
+    assert.ok(html.includes('20,90') && html.includes('24,90'));
+    assert.ok(!html.includes('alle Gerichte'));
+  });
+
+  test('Ein Foto je Seite: das erste Gericht mit Foto, seine Zeile ist hervorgehoben, Name unter dem Foto ohne Preis', () => {
+    const html = gold([grill]);
+    assert.equal(count(html, '<figure'), 1);
+    assert.equal(count(html, '<img src="https://x.de/koefte.jpg"'), 1);
+    assert.ok(!html.includes('adana.jpg'), 'nur ein Foto');
+    assert.equal(count(html, 'class="gr hot"'), 1);
+    assert.ok(/<figcaption><small>Grill<\/small><b>Köfte<\/b><\/figcaption>/.test(html));
+  });
+
+  test('Foto der Seite (photos) hat Vorrang vor dem Foto eines Gerichts', () => {
+    const html = gold([{ ...grill, photos: ['https://x.de/eigen.jpg'] }]);
+    assert.ok(html.includes('https://x.de/eigen.jpg'));
+    assert.ok(!html.includes('koefte.jpg'));
+    assert.equal(count(html, 'class="gr hot"'), 0);
+  });
+
+  test('Ohne Foto: Liste über die ganze Breite, kein Bildfeld', () => {
+    const html = gold([{ id: 'bier', look: 'gold', cols: [[2]] }]);
+    assert.ok(html.includes('gmain nopic'));
+    assert.ok(!html.includes('<figure'));
+  });
+
+  test('Spalten der Seite werden Spalten der Liste', () => {
+    const html = gold([{ id: 'zwei', look: 'gold', cols: [[1], [2]] }]);
+    assert.equal(count(html, 'class="gcol"'), 2);
+  });
+
+  test('Texte aus der Datenbank sind maskiert', () => {
+    const html = gold([{ id: 'e', look: 'gold', cols: [[3]] }]);
+    assert.ok(!html.includes('<img src=x'));
+    assert.ok(!html.includes('<b>\n') && !html.includes('Böse <b>'));
+    assert.ok(html.includes('https://x.de/e.jpg?a=1&amp;b=&quot;2&quot;'));
+  });
+
+  test('Stempel: prices ein- oder ausschalten lädt den Fernseher neu', () => {
+    const a = tvConfig({ pages: [{ id: 'm', look: 'gold', cols: [[0]] }], screens: [{ items: [{ page: 'm' }] }] });
+    const b = tvConfig({ pages: [{ id: 'm', look: 'gold', prices: true, cols: [[0]] }], screens: [{ items: [{ page: 'm' }] }] });
+    assert.notEqual(screenStamp(a, 0, 'm', []), screenStamp(b, 0, 'm', []));
+  });
+});
