@@ -277,7 +277,8 @@ export function playlist(input: unknown, pages: ReadonlySet<string>, videos?: Re
  * Stempel eines Bildschirms: ändert sich, sobald sich etwas ändert, das er zeigt — seine Liste, eine
  * seiner Seiten, die Karte (nur wenn er Seiten zeigt) oder ein Video. Ein Deploy allein ändert ihn nicht,
  * sonst lädt jeder Fernseher nach jedem Deploy neu; eine neue Gestaltung kommt spätestens mit dem
- * täglichen Neuladen der Seite an.
+ * täglichen Neuladen der Seite an. Ausnahme: Bildschirme mit goldenen Seiten (Divan) tragen die Fassung
+ * der Gestaltung (`goldRev`) im Stempel und laden nach jeder Änderung daran sofort neu.
  */
 export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, videos: readonly TvVideo[], extra: TvExtra = {}): string {
   const screen = cfg.screens[index];
@@ -288,6 +289,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
   const offers = activeOffers(cfg.offers, extra.today ?? berlinDay()).filter((o) => offerIds.has(o.id));
   const qr = screen.items.some((i) => i.qr) ? cfg.google?.placeId : undefined;
   const reviews = screen.items.some((i) => i.reviews) ? extra.reviews : undefined;
+  const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold');
   // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
   const basis = {
     screen,
@@ -298,8 +300,19 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     ...(offers.length ? { offers } : {}),
     ...(qr ? { qr } : {}),
     ...(reviews ? { reviews } : {}),
+    ...(gold ? { rev: goldRev() } : {}),
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
+}
+
+/**
+ * Fassung der goldenen Gestaltung: ein Hash über Stil, Skript und Aufbau der Seite. Ändert sich einer davon,
+ * ändert sich der Stempel jedes Bildschirms mit goldenen Seiten, und der Fernseher lädt neu (ohne Handarbeit).
+ */
+let goldRevCache = '';
+function goldRev(): string {
+  goldRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).update(renderGoldPage.toString()).update(goldName.toString()).digest('hex').slice(0, 8);
+  return goldRevCache;
 }
 
 /** Was außer Konfiguration und Karte in den Stempel eingeht: Bewertungen aus dem Zwischenspeicher, der heutige Tag. */

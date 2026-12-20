@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { describe, test } from 'node:test';
 import { localize, type MenuData } from './menus';
 import { mergeItems, mergeOffers, mergePlaylists } from './tv-api';
@@ -608,6 +609,22 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum
     assert.ok(!html.includes('<img src=x'));
     assert.ok(!html.includes('<b>\n') && !html.includes('Böse <b>'));
     assert.ok(html.includes('https://x.de/e.jpg?a=1&amp;b=&quot;2&quot;'));
+  });
+
+  test('Stempel: nur Bildschirme mit goldenen Seiten tragen die Fassung der Gestaltung', () => {
+    const items = [{ page: 'm' }];
+    const mk = (look: string) => tvConfig({ pages: [{ id: 'm', look, cols: [[0]] }], screens: [{ items }] });
+    const stamp = (look: string): string => screenStamp(mk(look), 0, 'm', []);
+    assert.equal(stamp('gold'), stamp('gold'), 'gleiche Fassung, gleicher Stempel');
+    const manual = (look: string): string => {
+      const cfg = mk(look);
+      return createHash('sha256')
+        .update(JSON.stringify({ screen: cfg.screens[0], pages: cfg.pages, videos: [], menu: 'm', logo: '' }))
+        .digest('hex')
+        .slice(0, 16);
+    };
+    assert.equal(stamp('dark'), manual('dark'), 'ohne goldene Seiten bleibt der Stempel wie vor der Fassung');
+    assert.notEqual(stamp('gold'), manual('gold'), 'mit goldenen Seiten geht die Fassung ein');
   });
 
   test('Stempel: prices ein- oder ausschalten lädt den Fernseher neu', () => {
