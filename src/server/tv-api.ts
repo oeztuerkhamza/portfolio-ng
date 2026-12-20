@@ -6,7 +6,7 @@ import { h, sqlOr503, str, UUID } from './http';
 import { type MenuCategory, type MenuData, menuData, menuText, parseMenuText } from './menus';
 import { fetchReviews } from './reviews';
 import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
-import { MAX_STORED_REVIEWS, type TvConfig, type TvReviews, type TvVideo, isImage, parseReviews, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
+import { MAX_STORED_REVIEWS, type TvConfig, type TvReviews, type TvVideo, isAudio, isImage, parseReviews, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -176,7 +176,8 @@ function siteView(site: Site) {
     categories: (site.menu?.categories ?? []).map((c) => ({ title: c.title, note: c.note, items: c.items })),
     pages: site.cfg.pages.map((p) => ({ id: p.id, title: p.title, look: p.look })),
     screens: site.cfg.screens.map((s, i) => ({ n: i + 1, name: s.name, rotate: s.rotate, items: s.items })),
-    videos: site.videos.map((v) => ({ ...v, image: isImage(v.url) })),
+    // Musik lädt nur das Portal hoch und wählt sie aus; der Inhaber sieht nur Videos und Fotos
+    videos: site.videos.filter((v) => !isAudio(v.url)).map((v) => ({ ...v, image: isImage(v.url) })),
     offers: site.cfg.offers ?? [],
     google: site.cfg.google ? { placeId: site.cfg.google.placeId, rating: site.reviews?.rating ?? null, total: site.reviews?.total ?? null } : null,
   };

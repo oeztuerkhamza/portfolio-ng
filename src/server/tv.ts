@@ -106,18 +106,33 @@ export interface TvScreen {
   items: TvItem[];
 }
 
+/** Musik im Hintergrund, auf allen Bildschirmen der Anlage: Titel (Ids aus der Liste der Uploads) und Lautstärke in Prozent. */
+export interface TvMusic {
+  tracks: string[];
+  volume: number;
+}
+
 export interface TvConfig {
   logoUrl?: string;
   pages: TvPage[];
   screens: TvScreen[];
   offers?: TvOffer[];
   google?: TvGoogle;
+  music?: TvMusic;
 }
 
 /** Hochgeladenes Foto statt Video? (gleiche Liste tv_videos, erkannt an der Endung) */
 export function isImage(url: string): boolean {
   return /\.(jpe?g|png|webp)(\?|#|$)/i.test(url);
 }
+
+/** Musik statt Video oder Foto? (gleiche Liste tv_videos, erkannt an der Endung) */
+export function isAudio(url: string): boolean {
+  return /\.(mp3|m4a|ogg)(\?|#|$)/i.test(url);
+}
+
+export const MAX_TRACKS = 20;
+export const DEFAULT_VOLUME = 30;
 
 export interface TvVideo {
   id: string;
@@ -194,7 +209,22 @@ export function tvConfig(input: unknown, known: { categories?: number; videos?: 
   const logoUrl = httpsUrl(d['logoUrl']);
   const placeId = obj(d['google'])['placeId'];
   const google = typeof placeId === 'string' && PLACE_ID.test(placeId.trim()) ? { placeId: placeId.trim() } : undefined;
-  return { ...(logoUrl ? { logoUrl } : {}), pages, screens, ...(offers.length ? { offers } : {}), ...(google ? { google } : {}) };
+  const music = parseMusic(d['music'], known.videos);
+  return { ...(logoUrl ? { logoUrl } : {}), pages, screens, ...(offers.length ? { offers } : {}), ...(google ? { google } : {}), ...(music ? { music } : {}) };
+}
+
+/** Titel nur aus bekannten Uploads (wenn die Liste bekannt ist), ohne Doppelte; ohne Titel gibt es keine Musik. */
+function parseMusic(input: unknown, videos?: ReadonlySet<string>): TvMusic | undefined {
+  const o = obj(input);
+  const tracks: string[] = [];
+  for (const t of arr(o['tracks'])) {
+    const id = typeof t === 'string' ? t.trim().toLowerCase() : '';
+    if (UUID.test(id) && (!videos || videos.has(id)) && !tracks.includes(id)) tracks.push(id);
+    if (tracks.length >= MAX_TRACKS) break;
+  }
+  if (!tracks.length) return undefined;
+  const v = Number(o['volume']);
+  return { tracks, volume: Number.isFinite(v) ? Math.min(100, Math.max(5, Math.round(v))) : DEFAULT_VOLUME };
 }
 
 const PLACE_ID = /^[A-Za-z0-9_-]{6,200}$/;
@@ -290,6 +320,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
   const qr = screen.items.some((i) => i.qr) ? cfg.google?.placeId : undefined;
   const reviews = screen.items.some((i) => i.reviews) ? extra.reviews : undefined;
   const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold');
+  const music = musicOf(cfg, videos);
   // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
   const basis = {
     screen,
@@ -301,6 +332,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     ...(qr ? { qr } : {}),
     ...(reviews ? { reviews } : {}),
     ...(gold ? { rev: goldRev() } : {}),
+    ...(music ? { music } : {}),
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
 }
@@ -313,6 +345,16 @@ let goldRevCache = '';
 function goldRev(): string {
   goldRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).update(renderGoldPage.toString()).update(goldName.toString()).digest('hex').slice(0, 8);
   return goldRevCache;
+}
+
+/** Adressen der Musiktitel (nur vorhandene Uploads, in der gewählten Reihenfolge) und Lautstärke; ohne Titel nichts. */
+function musicOf(cfg: TvConfig, videos: readonly TvVideo[]): { urls: string[]; volume: number } | undefined {
+  if (!cfg.music) return undefined;
+  const urls = cfg.music.tracks.flatMap((id) => {
+    const url = httpsUrl(videos.find((v) => v.id === id)?.url);
+    return url && isAudio(url) ? [url] : [];
+  });
+  return urls.length ? { urls, volume: cfg.music.volume } : undefined;
 }
 
 /** Was außer Konfiguration und Karte in den Stempel eingeht: Bewertungen aus dem Zwischenspeicher, der heutige Tag. */
@@ -966,6 +1008,13 @@ while(s>.5&&over()){s-=.03;box.style.fontSize=(33*s).toFixed(1)+'px'}}
 function start(){if(started)return;started=true;slides.forEach(function(sl){if(sl.querySelector('.list'))layout(sl);else if(sl.classList.contains('gold'))fitGold(sl)});next()}
 var fonts=document.fonts;if(fonts&&fonts.load)Promise.all([fonts.load('900 40px TVSans'),fonts.load('500 20px TVSans')]).then(start,start);
 setTimeout(start,3000);
+// Musik im Hintergrund: Titel der Reihe nach, jeder ganz geladen (der Service Worker hebt ihn auf), leise unter den Folien
+var M=T.m,au=null,mk=0,mfail=0,mblob='';
+function mwait(){['click','keydown','touchstart'].forEach(function(n){document.addEventListener(n,function g(){document.removeEventListener(n,g);if(au&&au.paused)au.play()})})}
+function mplay(){fetch(M.u[mk%M.u.length],{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+if(mblob)URL.revokeObjectURL(mblob);mblob=URL.createObjectURL(b);au.src=mblob;mfail=0;var p=au.play();if(p&&p.catch)p.catch(mwait)})
+.catch(function(){mfail++;mk++;setTimeout(mplay,mfail<M.u.length?2000:60000)})}
+if(M&&M.u&&M.u.length&&window.fetch&&window.URL){au=new Audio();au.volume=M.v;au.onended=function(){mk++;mplay()};mplay()}
 // Abgleich: neuer Stempel → neu laden; ohne Netz bleibt alles, wie es ist, und ein Punkt unten rechts leuchtet
 var off=document.getElementById('off'),born=Date.now();
 function check(){var x=new XMLHttpRequest();x.open('GET','/api/tv/'+T.slug);x.timeout=15000;
@@ -977,6 +1026,7 @@ setInterval(check,30000);
 // Speicher aufräumen: fremde Dateien (Fotos, Videos), die dieser Bildschirm nicht mehr zeigt
 setTimeout(function(){if(!window.caches)return;var keep={};
 [].forEach.call(document.querySelectorAll('img[src],video[data-src]'),function(e){try{keep[new URL(e.getAttribute('data-src')||e.getAttribute('src'),location.href).href]=1}catch(x){}});
+((T.m||{}).u||[]).forEach(function(u){keep[u]=1});
 caches.open('tv-v1').then(function(c){return c.keys().then(function(ks){ks.forEach(function(k){if(new URL(k.url).origin!==location.origin&&!keep[k.url])c.delete(k)})})}).catch(function(){})},120000);
 if(!T.p&&'serviceWorker' in navigator)navigator.serviceWorker.register('/tv/sw.js',{scope:'/tv/'}).catch(function(){});
 })();`;
@@ -1009,12 +1059,15 @@ export function renderTvScreen(r: TvRender): string {
       const v = it.video ? videos.get(it.video) : undefined;
       const url = v && httpsUrl(v.url);
       if (!url) return '';
+      if (isAudio(url)) return '';
       if (isImage(url)) return `<section class="slide media" data-i="${i}" data-s="${it.seconds ?? DEFAULT_SECONDS}"><img class="full" src="${esc(url)}" alt=""></section>`;
       return `<section class="slide video" data-i="${i}"${it.seconds ? ` data-s="${it.seconds}"` : ''}><video muted playsinline preload="auto" data-src="${esc(url)}"></video></section>`;
     })
     .filter(Boolean)
     .join('\n');
-  const data = JSON.stringify({ slug: r.slug, n: r.n, stamp: r.stamp, rotate, w, h, p: r.preview ? 1 : 0 }).replace(/</g, '\\u003c');
+  const music = musicOf(r.cfg, r.videos);
+  // Musik: nicht in der Vorschau (der Admin soll nicht beschallt werden)
+  const data = JSON.stringify({ slug: r.slug, n: r.n, stamp: r.stamp, rotate, w, h, p: r.preview ? 1 : 0, ...(music && !r.preview ? { m: { u: music.urls, v: music.volume / 100 } } : {}) }).replace(/</g, '\\u003c');
   const empty = slides ? '' : `<section class="slide page dark on"><div class="bg"></div><p class="empty" style="position:absolute;left:60px;top:300px">Für diesen Bildschirm ist noch nichts eingestellt.</p></section>`;
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">

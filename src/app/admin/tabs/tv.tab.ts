@@ -43,7 +43,7 @@ interface Detail {
   label: string | null;
   menuId: string | null;
   categories: { title: string }[];
-  config: { logoUrl?: string; pages: Page[]; screens: Screen[]; offers?: unknown[]; google?: { placeId: string } };
+  config: { logoUrl?: string; pages: Page[]; screens: Screen[]; offers?: unknown[]; google?: { placeId: string }; music?: { tracks: string[]; volume: number } };
   videos: { id: string; name: string; url: string }[];
   owners: string[];
   build: string;
@@ -190,7 +190,9 @@ const parseCols = (s: string) =>
               <div class="adm-actions" style="margin-bottom:.4rem">
                 <select (change)="setPlay(i, pi, val($event))">
                   @for (pg of pages(); track pg.id) { <option [value]="'p:' + pg.id" [selected]="p.page === pg.id">Sayfa: {{ pg.title }}</option> }
-                  @for (v of d.videos; track v.id) { <option [value]="'v:' + v.id" [selected]="p.video === v.id">Video: {{ v.name }}</option> }
+                  @for (v of d.videos; track v.id) {
+                    @if (!isAudio(v.url)) { <option [value]="'v:' + v.id" [selected]="p.video === v.id">Video: {{ v.name }}</option> }
+                  }
                 </select>
                 @if (p.page) { <input type="number" min="5" max="600" style="width:6rem" [value]="p.seconds ?? 20" (input)="setSeconds(i, pi, val($event))" /> sn }
                 <button class="adm-link danger" (click)="removePlay(i, pi)">Çıkar</button>
@@ -211,8 +213,8 @@ const parseCols = (s: string) =>
           <span class="adm-muted small">Kaydedince ekranlar bir dakika içinde yenilenir.</span>
         </div>
 
-        <h3 style="margin-top:1.5rem">Videolar</h3>
-        <p class="adm-muted small">Video (MP4, WebM) veya fotoğraf (JPG, PNG, WebP), en fazla 50 MB. TV dosyayı bir kez indirir ve önbellekte tutar. Müşteri de /kunde'den yükleyebilir.</p>
+        <h3 style="margin-top:1.5rem">Videolar ve müzik</h3>
+        <p class="adm-muted small">Video (MP4, WebM), fotoğraf (JPG, PNG, WebP) veya müzik (MP3, M4A, OGG), en fazla 50 MB. TV dosyayı bir kez indirir ve önbellekte tutar. Müşteri de /kunde'den video ve fotoğraf yükleyebilir.</p>
         <ul class="adm-list">
           @for (v of d.videos; track v.id) {
             <li><a [href]="v.url" target="_blank" rel="noopener">{{ v.name }}</a> <button class="adm-link danger" (click)="deleteVideo(v.id)">Sil</button></li>
@@ -221,8 +223,25 @@ const parseCols = (s: string) =>
           }
         </ul>
         <div class="adm-upload">
-          <input type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp" (change)="upload($event)" [disabled]="busy()" />
+          <input type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp,audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.m4a,.ogg" (change)="upload($event)" [disabled]="busy()" />
           @if (progress()) { <em>{{ progress() }}</em> }
+        </div>
+
+        <h3 style="margin-top:1.5rem">Arka plan müziği</h3>
+        <p class="adm-muted small">İşaretlenen parçalar işaretlenme sırasına göre, bu sistemin tüm ekranlarında slaytların altında döngüyle çalar. Önizlemede (?vorschau) çalmaz. Kaydedince ekranlar yenilenir.</p>
+        @for (v of d.videos; track v.id) {
+          @if (isAudio(v.url)) {
+            <label class="adm-toggle"><input type="checkbox" [checked]="musicTracks().includes(v.id)" (change)="toggleTrack(v.id, $any($event.target).checked)" /> {{ v.name }}@if (musicTracks().includes(v.id)) { <span class="adm-muted"> · {{ musicTracks().indexOf(v.id) + 1 }}. sıra</span> }</label>
+          }
+        }
+        @if (!hasAudio(d)) { <p class="adm-muted small">Müzik yok. Yukarıdan MP3, M4A veya OGG yükleyin.</p> }
+        @if (musicTracks().length) {
+          <label class="adm-field" style="max-width:24rem">Ses seviyesi: %{{ musicVolume() }}
+            <input type="range" min="5" max="100" step="5" [value]="musicVolume()" (input)="musicVolume.set(+val($event))" />
+          </label>
+        }
+        <div class="adm-actions" style="margin-top:.5rem">
+          <button class="btn btn-primary btn-small" (click)="save()" [disabled]="busy()">Müziği kaydet</button>
         </div>
 
         <h3 style="margin-top:1.5rem">İşletme sahibi girişleri (/kunde)</h3>
@@ -262,6 +281,9 @@ export class TvTab implements OnInit {
   readonly label = signal('');
   readonly menuId = signal('');
   readonly logoUrl = signal('');
+  /** Musik im Hintergrund: gewählte Titel (Reihenfolge = Abspielreihenfolge) und Lautstärke in Prozent. */
+  readonly musicTracks = signal<string[]>([]);
+  readonly musicVolume = signal(30);
   readonly placeId = signal('');
   /** Angebote pflegt der Inhaber unter /kunde; hier nur durchreichen, damit Speichern sie nicht löscht. */
   private offers: unknown[] | undefined;
@@ -322,9 +344,24 @@ export class TvTab implements OnInit {
       this.logoUrl.set(d.config.logoUrl ?? '');
       this.placeId.set(d.config.google?.placeId ?? '');
       this.offers = d.config.offers;
+      this.musicTracks.set([...(d.config.music?.tracks ?? [])]);
+      this.musicVolume.set(d.config.music?.volume ?? 30);
       this.pages.set(structuredClone(d.config.pages));
       this.screens.set(structuredClone(d.config.screens));
     });
+  }
+
+  isAudio(url: string): boolean {
+    return /\.(mp3|m4a|ogg)(\?|#|$)/i.test(url);
+  }
+
+  hasAudio(d: Detail): boolean {
+    return d.videos.some((v) => this.isAudio(v.url));
+  }
+
+  toggleTrack(id: string, on: boolean) {
+    const rest = this.musicTracks().filter((t) => t !== id);
+    this.musicTracks.set(on ? [...rest, id] : rest);
   }
 
   setLegend(i: number, on: boolean) {
@@ -401,7 +438,7 @@ export class TvTab implements OnInit {
       await this.api.req('PUT', `/tv/${encodeURIComponent(d.slug)}`, {
         label: this.label(),
         menu_id: this.menuId() || null,
-        config: { ...(logoUrl ? { logoUrl } : {}), pages: this.pages(), screens: this.screens(), ...(this.offers?.length ? { offers: this.offers } : {}), ...(placeId ? { google: { placeId } } : {}) },
+        config: { ...(logoUrl ? { logoUrl } : {}), pages: this.pages(), screens: this.screens(), ...(this.offers?.length ? { offers: this.offers } : {}), ...(placeId ? { google: { placeId } } : {}), ...(this.musicTracks().length ? { music: { tracks: this.musicTracks(), volume: this.musicVolume() } } : {}) },
       });
       await this.open(d.slug);
       await this.load();
@@ -468,7 +505,7 @@ export class TvTab implements OnInit {
       if (!res.ok) throw new Error(`upload ${res.status}`);
       await this.api.req('POST', `/tv/${slug}/videos`, { path: s.path, name: file.name.replace(/\.[a-z0-9]+$/i, ''), bytes: file.size });
       await this.open(d.slug);
-    }, 'Video yüklendi. Şimdi bir ekranın oynatma listesine ekleyin.');
+    }, 'Dosya yüklendi. Video ve fotoğrafı bir ekranın oynatma listesine ekleyin, müziği aşağıdan işaretleyin.');
     this.progress.set('');
     input.value = '';
   }
