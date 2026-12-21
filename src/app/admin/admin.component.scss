@@ -260,8 +260,13 @@
 
 .adm-inv-layout {
   display: grid;
+  // minmax(0, …): sonst setzt die A4-Vorschau (794 px) die Spaltenbreite,
+  // die Seite wird auf dem Handy breiter als der Bildschirm und der Zoom
+  // der Vorschau greift nie.
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
+  > * { min-width: 0; }
   @media (min-width: 1100px) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 .adm-inv-preview-col { @media (min-width: 1100px) { position: sticky; top: 8rem; } }
