@@ -45,11 +45,10 @@
                   >
                     <img
                       [src]="t.src"
-                      width="1440"
-                      height="900"
-                      [alt]="half === 1 ? '' : t.title"
-                      [attr.fetchpriority]="half === 0 && c === 1 && $first ? 'high' : null"
-                      [attr.loading]="half === 0 && $first ? null : 'lazy'"
+                      width="640"
+                      height="400"
+                      [alt]="half === 1 ? '' : t.title + ' – ' + i18n.ptx(t.slug, 'category', t.category)"
+                      [attr.loading]="half === 0 && c === 0 && $first ? null : 'lazy'"
                     />
                     <span class="reel-cap">{{ t.title }} · {{ i18n.ptx(t.slug, 'category', t.category) }}</span>
                   </a>
@@ -98,8 +97,10 @@
 <section class="section section-white" id="produkte">
   <div class="container">
     <header class="sec-head sec-head-center">
-      <p class="section-label">{{ i18n.t('home.prod.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.prod.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.prod.kw') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.prod.title')"></span>
+      </h2>
       <p class="section-subtitle">{{ i18n.t('home.prod.subtitle') }}</p>
     </header>
 
@@ -184,8 +185,10 @@
   <div class="container refs-stage">
     <div class="sec-head sec-head-row">
       <div>
-        <p class="section-label">{{ i18n.t('home.ref.label') }}</p>
-        <h2 class="section-title" [innerHTML]="i18n.t('home.ref.title')"></h2>
+        <h2 class="section-title">
+          <span class="section-label">{{ i18n.t('home.ref.label') }}</span>{{ ' ' }}
+          <span class="st" [innerHTML]="i18n.t('home.ref.title')"></span>
+        </h2>
       </div>
       <a [routerLink]="'/projects' | localize" class="btn btn-secondary">
         {{ i18n.t('home.ref.all') }}
@@ -224,8 +227,10 @@
   <div class="container">
     <div class="why-layout">
       <header class="sec-head">
-        <p class="section-label">{{ i18n.t('home.why.label') }}</p>
-        <h2 class="section-title" [innerHTML]="i18n.t('home.why.title')"></h2>
+        <h2 class="section-title">
+          <span class="section-label">{{ i18n.t('home.why.label') }}</span>{{ ' ' }}
+          <span class="st" [innerHTML]="i18n.t('home.why.title')"></span>
+        </h2>
         <figure class="why-photo reveal">
           <img src="/assets/images/stock/designer-imac.webp" alt="" width="1400" height="934" loading="lazy" />
         </figure>
@@ -297,8 +302,10 @@
 <section class="section" id="industries" data-reveal [class.in]="shown('industries')">
   <div class="container">
     <header class="sec-head">
-      <p class="section-label">{{ i18n.t('home.ind.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.ind.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.ind.label') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.ind.title')"></span>
+      </h2>
     </header>
     <ul class="ind-grid">
       @for (ind of industries; track ind.n) {
@@ -328,8 +335,10 @@
 <section class="section section-white" id="process" data-reveal [class.in]="shown('process')">
   <div class="container">
     <header class="sec-head sec-head-center">
-      <p class="section-label">{{ i18n.t('home.proc.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.proc.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.proc.label') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.proc.title')"></span>
+      </h2>
     </header>
     <figure class="proc-photo reveal">
       <img src="/assets/images/stock/designer-laptop.webp" alt="" width="1400" height="951" loading="lazy" />
@@ -359,8 +368,10 @@
 <section class="section" id="region" data-reveal [class.in]="shown('region')">
   <div class="container region-grid">
     <div class="reveal">
-      <p class="section-label">{{ i18n.t('home.region.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.region.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.region.label') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.region.title')"></span>
+      </h2>
       <p class="section-subtitle">{{ i18n.t('home.region.text') }}</p>
       <p class="section-subtitle">{{ i18n.t('home.region.city') }}</p>
       <figure class="region-photo">
@@ -404,8 +415,10 @@
       </figcaption>
     </figure>
     <div class="reveal">
-      <p class="section-label">{{ i18n.t('home.team.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.team.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.team.label') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.team.title')"></span>
+      </h2>
       <p class="section-subtitle">{{ i18n.t('home.team.text') }}</p>
       <div class="page-hero-actions">
         <a [href]="company.phoneHref" class="btn btn-primary">
@@ -432,8 +445,10 @@
 <section class="section" id="faq" data-reveal [class.in]="shown('faq')">
   <div class="container faq-layout">
     <header class="sec-head reveal">
-      <p class="section-label">{{ i18n.t('home.faq.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('home.faq.title')"></h2>
+      <h2 class="section-title">
+        <span class="section-label">{{ i18n.t('home.faq.label') }}</span>{{ ' ' }}
+        <span class="st" [innerHTML]="i18n.t('home.faq.title')"></span>
+      </h2>
     </header>
     <div class="faq-list reveal">
       @for (n of faqs; track n) {

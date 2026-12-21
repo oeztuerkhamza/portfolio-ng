@@ -66,6 +66,12 @@ export class SeoService {
     this.setProperty('og:description', description);
     this.setProperty('og:url', url);
     this.setProperty('og:image', imageUrl);
+    // Maße und Alternativtext kennen wir nur vom Standardbild; bei anderen
+    // Bildern fallen die Angaben weg, statt falsche Maße zu behaupten.
+    const og = imageUrl === SeoService.DEFAULT_IMAGE;
+    this.setOrRemoveProperty('og:image:width', og ? '1200' : null);
+    this.setOrRemoveProperty('og:image:height', og ? '630' : null);
+    this.setOrRemoveProperty('og:image:alt', og ? SeoService.SITE_NAME : null);
     this.setProperty('og:type', type);
     this.setProperty('og:site_name', SeoService.SITE_NAME);
     this.setProperty('og:locale', this.ogLocale(lang));
@@ -110,6 +116,10 @@ export class SeoService {
   }
   private setProperty(property: string, content: string): void {
     this.meta.updateTag({ property, content });
+  }
+  private setOrRemoveProperty(property: string, content: string | null): void {
+    if (content === null) this.meta.removeTag(`property="${property}"`);
+    else this.setProperty(property, content);
   }
   private ogLocale(locale: Lang): string {
     return { de: 'de_DE', en: 'en_US', tr: 'tr_TR' }[locale];

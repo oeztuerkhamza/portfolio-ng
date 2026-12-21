@@ -108,7 +108,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         const p = PROJECTS.find((x) => x.slug === slug);
         if (!p) return undefined;
         // Bild 1 ist p.image, die Varianten heißen …-2.webp / …-3.webp daneben.
-        const src = n === 1 ? p.image : p.image.replace(/\.webp$/, `-${n}.webp`);
+        // Die Kacheln sind klein: es reicht die 640-px-Fassung (…-640.webp),
+        // ein Viertel der Daten — zählt vor allem mobil.
+        const base = n === 1 ? p.image.replace(/\.webp$/, '') : p.image.replace(/\.webp$/, `-${n}`);
+        const src = `${base}-640.webp`;
         return { slug: p.slug, title: p.title, category: p.category, src };
       })
       .filter((t): t is ReelTile => !!t),
@@ -207,6 +210,23 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.seo.setJsonLd('breadcrumb', breadcrumbSchema([{ name: 'Start', path: '/' }], this.i18n.lang()));
 
+    // Die Startseite selbst, verknüpft mit Website und Betrieb über deren @id —
+    // so liest Google, wessen Seite das ist und worum es geht.
+    const lang = this.i18n.lang();
+    const pageUrl = `${SeoService.ORIGIN}/${lang}`;
+    this.seo.setJsonLd('webpage', {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: this.i18n.t('seo.home.title'),
+      description: this.i18n.t('seo.home.desc'),
+      inLanguage: lang,
+      isPartOf: { '@id': `${SeoService.ORIGIN}/#website` },
+      about: { '@id': `${SeoService.ORIGIN}/#service` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: SeoService.DEFAULT_IMAGE, width: 1200, height: 630 },
+    });
+
     // FAQ als Rich Result — immer deutsch, wie die übrigen Schemas der Seite.
     const de = (key: string) =>
       HOME_CONTENT[key].de.replace('{p}', WEBSITE_PRICE_FROM.toLocaleString('de-DE'));
@@ -239,6 +259,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
+    // Das WebPage-Schema beschreibt nur die Startseite — beim Weiternavigieren weg damit.
+    this.doc.head.querySelector('script[data-jsonld="webpage"]')?.remove();
   }
 
   /**

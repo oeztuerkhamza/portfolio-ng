@@ -1213,3 +1213,122 @@
   color: $text-faint;
   font-weight: 400;
 }
+
+// ══════════════════════════════════════════════
+// ÜBERSCHRIFTEN: Marke steht im h2
+// ══════════════════════════════════════════════
+// Die kleine Marke über jeder Überschrift („Webdesign-Referenzen") gehört
+// zum h2 — so trägt jede Zwischenüberschrift ihr Stichwort für Google,
+// ohne dass die große Zeile darunter nach Suchbegriff klingen muss.
+.section-title > .section-label {
+  display: flex;
+  width: fit-content;
+  line-height: 1.4;
+
+  .sec-head-center & {
+    margin-inline: auto;
+  }
+}
+
+.section-title > .st {
+  display: block;
+}
+
+// ══════════════════════════════════════════════
+// MOBIL
+// ══════════════════════════════════════════════
+// Auf dem Handy wird aus langen Stapeln eine Reihe zum Wischen: Referenzen
+// und Branchen laufen seitwärts, die nächste Karte schaut am Rand hervor.
+// Stimmungsfotos, die nur Höhe kosten, fallen weg; der Text bleibt ganz.
+@mixin rail($basis: 82%) {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+  padding: 0 clamp(1.25rem, 5vw, 4rem) 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(1.25rem, 5vw, 4rem);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex: 0 0 $basis;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .ref-showcase {
+    @include rail;
+  }
+
+  .ind-grid {
+    @include rail(74%);
+  }
+
+  #why .grid-2 {
+    @include rail(74%);
+  }
+
+  .why-photo,
+  .proc-photo,
+  .region-photo {
+    display: none;
+  }
+
+  // Hero: etwas weniger Luft, damit Knopf und Laufband früher kommen.
+  .hero-copy {
+    padding-top: 2rem;
+  }
+
+  .hero-eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-title {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-lede {
+    font-size: 0.98rem;
+  }
+
+  .hero-copy .page-hero-actions {
+    margin-top: 1.5rem;
+  }
+
+  .reel-tile {
+    width: 64vw;
+  }
+
+  // Update-Pakete: drei schmale Kacheln nebeneinander statt drei Bänder.
+  .update-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .update-tile {
+    padding: 0.75rem 0.6rem 0.8rem;
+  }
+
+  .update-name {
+    font-size: 0.72rem;
+  }
+
+  .update-price {
+    font-size: 1.35rem;
+  }
+
+  .update-days {
+    font-size: 0.7rem;
+  }
+
+  .ticker-row {
+    font-size: 2.1rem;
+  }
+}

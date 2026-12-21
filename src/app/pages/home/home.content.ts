@@ -39,7 +39,7 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'Web apps & custom software',
     tr: 'Web uygulamaları ve özel yazılım',
   },
-  'home.why.label': { de: 'Warum wir', en: 'Why us', tr: 'Neden biz' },
+  'home.why.label': { de: 'Warum Breisgau Digital', en: 'Why Breisgau Digital', tr: 'Neden Breisgau Digital' },
   'home.why.title': {
     de: 'Digitalisierung ohne<br /><em>Fachchinesisch</em>.',
     en: 'Digitalisation<br /><em>without the jargon</em>.',
@@ -69,7 +69,7 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'Domain, content and logins are in your name. Set up GDPR-compliant, with no lock-in contract.',
     tr: 'Alan adı, içerik ve erişimler sizin adınıza. GDPR uyumlu kurulum, bağlayıcı sözleşme yok.',
   },
-  'home.ind.label': { de: 'Für wen', en: 'Who it’s for', tr: 'Kimler için' },
+  'home.ind.label': { de: 'Websites für Ihre Branche', en: 'Websites for your trade', tr: 'Sektörünüze özel web siteleri' },
   'home.ind.title': {
     de: 'Gemacht für Betriebe<br /><em>mit Kundschaft vor Ort</em>.',
     en: 'Made for businesses<br /><em>with customers at the door</em>.',
@@ -111,7 +111,7 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'A multilingual booking site, enquiries straight to the business, good visibility on Google.',
     tr: 'Çok dilli rezervasyon sitesi, talepler doğrudan işletmeye, Google’da iyi görünürlük.',
   },
-  'home.proc.label': { de: 'Ablauf', en: 'How it works', tr: 'Süreç' },
+  'home.proc.label': { de: 'Ablauf: Website erstellen lassen', en: 'How we build your website', tr: 'Süreç: web sitesi yaptırmak' },
   'home.proc.title': {
     de: 'In vier Schritten<br /><em>digital</em>.',
     en: 'Digital<br /><em>in four steps</em>.',
@@ -141,14 +141,14 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'A walkthrough for your team — and we stay your point of contact.',
     tr: 'Ekibinize kullanım eğitimi — sonrasında muhatabınız olmaya devam ederiz.',
   },
-  'home.ref.label': { de: 'Referenzen', en: 'References', tr: 'Referanslar' },
+  'home.ref.label': { de: 'Webdesign-Referenzen', en: 'Web design references', tr: 'Web tasarım referansları' },
   'home.ref.title': {
     de: 'Websites, die im Betrieb<br /><em>wirklich arbeiten</em>.',
     en: 'Websites that really<br /><em>work for the business</em>.',
     tr: 'İşletmede gerçekten<br /><em>çalışan web siteleri</em>.',
   },
   'home.ref.all': { de: 'Alle Referenzen', en: 'All references', tr: 'Tüm referanslar' },
-  'home.region.label': { de: 'Region', en: 'Area', tr: 'Bölge' },
+  'home.region.label': { de: 'Webdesign in Freiburg & Südbaden', en: 'Web design in Freiburg & southern Baden', tr: 'Freiburg ve Güney Baden’de web tasarım' },
   'home.region.title': {
     de: 'Zuhause in Freiburg.<br /><em>Unterwegs in ganz Baden-Württemberg.</em>',
     en: 'Based in Freiburg.<br /><em>Working across Baden-Württemberg.</em>',
@@ -180,7 +180,7 @@ export const HOME_CONTENT: Record<string, Entry> = {
   'home.team.role': {
     de: 'Gründer · Fachinformatiker (IHK)', en: 'Founder · IT specialist (IHK)', tr: 'Kurucu · Bilişim uzmanı (IHK)',
   },
-  'home.faq.label': { de: 'Häufige Fragen', en: 'FAQ', tr: 'Sık sorulanlar' },
+  'home.faq.label': { de: 'Häufige Fragen zum Webdesign', en: 'Web design FAQ', tr: 'Web tasarım hakkında sık sorulanlar' },
   'home.faq.title': {
     de: 'Was Betriebe<br /><em>uns zuerst fragen</em>.',
     en: 'What businesses<br /><em>ask us first</em>.',
@@ -246,6 +246,11 @@ export const HOME_CONTENT: Record<string, Entry> = {
     de: 'Betriebe, für die wir gebaut haben',
     en: 'Businesses we have built for',
     tr: 'İçin geliştirdiğimiz işletmeler',
+  },
+  'home.prod.kw': {
+    de: 'Leistungen: Webdesign, Webentwicklung & SEO',
+    en: 'Services: web design, development & SEO',
+    tr: 'Hizmetler: web tasarım, geliştirme ve SEO',
   },
   'home.ref.live': {
     de: 'Live ansehen',
