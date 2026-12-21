@@ -114,6 +114,7 @@ export const TOWNS: Town[] = [
   },
   {
     slug: 'emmendingen',
+    h1: ['Webdesign Emmendingen', 'Websites & SEO für Betriebe im Landkreis'],
     districts: ['Kollmarsreute', 'Maleck', 'Mundingen', 'Wasser', 'Windenreute'],
     name: 'Emmendingen',
     short: 'Emmendingen',
@@ -126,7 +127,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Betriebe in Emmendingen und im Landkreis — von Freiburg aus in rund 20 Minuten bei Ihnen.',
     local:
-      'Emmendingen lebt vom Handel in der Innenstadt, von Handwerksbetrieben und Praxen, die ihre Kundschaft aus dem ganzen Landkreis holen — aus Teningen, Denzlingen, Kenzingen oder Herbolzheim. Wer dort sucht, tippt oft „in der Nähe" statt eines Ortsnamens. Damit Sie dann oben erscheinen, braucht es ein vollständiges Google-Profil, eine Website mit klaren Angaben zu Ort und Leistungen und regelmäßig neue Bewertungen.',
+      'Emmendingen ist die Kreisstadt zwischen Freiburg und Lahr, an der Elz und am Fuß der Hochburg. Der Handel rund um Marktplatz und Fußgängerzone, Handwerksbetriebe in den Gewerbegebieten, Arztpraxen, Pflege- und Gesundheitsbetriebe holen ihre Kundschaft aus dem ganzen Landkreis — aus Teningen, Denzlingen, Sexau, Freiamt, Kenzingen oder Herbolzheim. Wer dort sucht, tippt oft „Elektriker in der Nähe“ oder „Physiotherapie Emmendingen“ und entscheidet nach Karte, Bewertungen und der ersten Website, die auf dem Handy sauber lädt. Für diese Suchen bauen wir Websites: individuell programmiert statt Baukasten, mit eigenen Seiten für Ihre Leistungen und dem Einzugsgebiet, das Sie wirklich bedienen. Dazu gehört Local SEO — eine klare Seitenstruktur, Texte mit Ortsbezug und ein Google-Unternehmensprofil, das zu Ihrer Website passt. Und weil viele Emmendinger Betriebe schon eine ältere Seite haben, prüfen wir im Erstgespräch auch, ob ein Relaunch oder ein kleineres Update reicht.',
     focus: ['cards', 'web', 'abo', 'sh'],
     angles: {
       cards: 'Für Handwerker als Schlüsselanhänger: nach dem Auftrag kurz hinhalten, der Kunde bewertet direkt vor Ort.',
@@ -142,6 +143,14 @@ export const TOWNS: Town[] = [
       {
         q: 'Machen Sie auch SEO in Emmendingen?',
         a: 'Ja. Zu jeder Website gehört bei uns Local SEO: saubere Seitenstruktur, Texte mit Ortsbezug, schnelle Ladezeiten und ein gepflegtes Google-Unternehmensprofil. Im kostenlosen Erstgespräch schauen wir uns Ihre bestehende Website und Ihr Google-Profil an und sagen Ihnen, was zuerst lohnt.',
+      },
+      {
+        q: 'Was kostet es, eine Homepage in Emmendingen erstellen zu lassen?',
+        a: 'Eine Firmen-Website gibt es bei uns zum Festpreis, schriftlich vor Projektstart. Was hineingehört — Seitenzahl, Texte, Fotos, Kontaktformular, Online-Terminbuchung —, klären wir im kostenlosen Erstgespräch. Danach fallen nur Domain und Hosting an; Wartung bieten wir an, Pflicht ist sie nicht.',
+      },
+      {
+        q: 'Warum keine Website aus dem Baukasten?',
+        a: 'Baukästen sind günstig für den Anfang, laden aber oft viel unnötigen Code, binden Sie an einen Anbieter und lassen bei Seitenstruktur und Ladezeit wenig Spielraum — beides zählt für Google. Wir programmieren jede Seite selbst; Domain, Zugänge und Inhalte laufen auf Ihren Namen.',
       },
     ],
     near: ['freiburg', 'waldkirch', 'lahr'],
@@ -187,6 +196,7 @@ export const TOWNS: Town[] = [
   },
   {
     slug: 'breisach',
+    h1: ['Webdesign Breisach', 'Websites & SEO am Kaiserstuhl, auch auf Französisch'],
     districts: ['Gündlingen', 'Hochstetten', 'Niederrimsingen', 'Oberrimsingen'],
     name: 'Breisach am Rhein',
     short: 'Breisach',
@@ -199,7 +209,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Betriebe in Breisach und am Kaiserstuhl — mehrsprachig, damit auch Gäste aus Frankreich Sie finden.',
     local:
-      'Breisach liegt direkt an der Grenze, Colmar ist näher als Karlsruhe. Weingüter, Straußwirtschaften, Hotels und Läden rund um das Münster haben viele Gäste aus dem Elsass und aus der Schweiz. Wer seine Website auch auf Französisch anbietet und auf Google gute Bewertungen in mehreren Sprachen sammelt, gewinnt diese Gäste. Genau das richten wir ein — vom Weingut in Ihringen bis zur Pension in Vogtsburg.',
+      'Breisach liegt direkt am Rhein, gegenüber von Neuf-Brisach — Colmar ist näher als Karlsruhe. Weingüter und Winzergenossenschaften, Straußwirtschaften, Hotels, Radler-Pensionen und Läden rund um den Münsterberg leben von Gästen aus dem Elsass, der Schweiz und von Rhein-Radtouristen; in Gündlingen, Niederrimsingen und Oberrimsingen am Tuniberg kommen Handwerk und landwirtschaftliche Betriebe dazu. Diese Gäste suchen auf Französisch oder Deutsch, oft unterwegs auf dem Handy: „Weingut Kaiserstuhl“, „chambre d’hôte Breisach“, „Straußi geöffnet“. Wir bauen dafür mehrsprachige Websites mit eigener Adresse je Sprache, damit Google die französische Seite auch französischen Suchenden zeigt — mit Weinverkauf, Öffnungszeiten oder Zimmeranfrage, schnell auch bei schwachem Netz in den Reben. Dazu kommt Local SEO: Texte mit Ortsbezug von Ihringen über Merdingen bis Vogtsburg und ein Google-Unternehmensprofil, das mit der Website übereinstimmt.',
     focus: ['web', 'cards', 'abo', 'sh'],
     angles: {
       web: 'Website auf Deutsch und Französisch, mit Weinverkauf, Öffnungszeiten der Straußi oder Zimmeranfrage.',
@@ -216,11 +226,25 @@ export const TOWNS: Town[] = [
         q: 'Betreuen Sie Weingüter am ganzen Kaiserstuhl?',
         a: 'Ja, von Ihringen und Vogtsburg bis Endingen und Sasbach — Termine vor Ort sind kein Problem.',
       },
+      {
+        q: 'Machen Sie auch SEO in Breisach?',
+        a: 'Ja, Local SEO gehört zu jeder Website: saubere Seitenstruktur, schnelle Ladezeiten, Texte mit Ortsbezug und ein gepflegtes Google-Unternehmensprofil. Bei Betrieben am Kaiserstuhl richten wir die französische Version auf die Suchbegriffe aus, die Gäste aus dem Elsass tatsächlich verwenden.',
+      },
+      {
+        q: 'Was kostet eine Website für ein Weingut oder eine Pension in Breisach?',
+        a: 'Wir arbeiten zum Festpreis, schriftlich vor Projektstart. Zusätzliche Sprachen, ein Weinshop oder eine Zimmeranfrage werden im kostenlosen Erstgespräch besprochen und im Angebot einzeln ausgewiesen — Sie wissen vorher, was es kostet.',
+      },
+      {
+        q: 'Kümmern Sie sich auch um Hosting und Domain?',
+        a: 'Auf Wunsch ja: Domain, Hosting, Updates und Backups aus einer Hand. Domain und Zugänge laufen auf Ihren Namen, damit Sie jederzeit unabhängig bleiben.',
+      },
     ],
     near: ['freiburg', 'bad-krozingen', 'emmendingen'],
+    seoTitle: 'Webdesign Breisach & Kaiserstuhl – SEO | Breisgau Digital',
   },
   {
     slug: 'bad-krozingen',
+    h1: ['Webdesign Bad Krozingen', 'Websites & SEO für Praxen, Gastgeber und Handel'],
     districts: ['Biengen', 'Hausen an der Möhlin', 'Schlatt', 'Tunsel'],
     name: 'Bad Krozingen',
     short: 'Bad Krozingen',
@@ -233,7 +257,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Praxen, Kurbetriebe, Gastgeber und Handel in Bad Krozingen.',
     local:
-      'Als Kurort hat Bad Krozingen viele Praxen, Therapie- und Gesundheitsbetriebe, dazu Cafés, Hotels und Ferienwohnungen für Kurgäste. Wer neu in der Stadt ist, sucht auf dem Handy nach „Physiotherapie in der Nähe" oder „Café Bad Krozingen" und entscheidet nach Bewertungen. Eine klare Website mit Terminhinweisen und ein gepflegtes Google-Profil bringen hier direkt Anrufe.',
+      'Bad Krozingen ist Kur- und Gesundheitsstadt: Thermalbad, Kurpark, Reha-Kliniken und das Herzzentrum ziehen Patienten und Angehörige aus ganz Deutschland an. Davon leben viele Praxen, Physio- und Ergotherapie, Pflegedienste, Apotheken, dazu Cafés, Hotels und Ferienwohnungen. Wer für ein paar Wochen in der Stadt ist, kennt hier niemanden und sucht auf dem Handy: „Physiotherapie Bad Krozingen“, „Ferienwohnung Kurpark“, „Friseur in der Nähe“. Entscheidend sind dann eine Website, die Leistungen, Sprechzeiten und Anfahrt sofort zeigt, und ein Google-Profil mit aktuellen Angaben. Weil ein Teil der Kundschaft älter ist oder eingeschränkt sieht, achten wir besonders auf gut lesbare Schrift, klare Kontraste und Bedienbarkeit nach WCAG. Dazu kommt das Umland von Hartheim über Ehrenkirchen und Schallstadt bis Heitersheim, wo Handwerk und Weinbau den Ton angeben.',
     focus: ['cards', 'web', 'sh', 'abo'],
     angles: {
       cards: 'Karte am Empfang der Praxis — Patienten bewerten nach dem Termin, ohne zu suchen.',
@@ -246,11 +270,25 @@ export const TOWNS: Town[] = [
         q: 'Betreuen Sie auch Hartheim, Ehrenkirchen oder Heitersheim?',
         a: 'Ja, das ganze südliche Breisgau und das Markgräflerland gehören zu unserem Gebiet.',
       },
+      {
+        q: 'Machen Sie auch SEO in Bad Krozingen?',
+        a: 'Ja. Zu jeder Website gehört Local SEO: eigene Seiten für Ihre Leistungen, Texte mit Ortsbezug, schnelle Ladezeiten und ein Google-Unternehmensprofil, das zur Website passt. Gerade Kurgäste suchen mit „… Bad Krozingen“ oder „in der Nähe“ — genau darauf richten wir die Seiten aus.',
+      },
+      {
+        q: 'Bauen Sie barrierefreie Websites, zum Beispiel für Praxen?',
+        a: 'Ja. Wir bauen nach den Richtlinien der WCAG: ausreichende Kontraste, skalierbare Schrift, Bedienung per Tastatur, Alternativtexte für Bilder und eine saubere Struktur für Screenreader. Seit Juni 2025 gilt außerdem das Barrierefreiheitsstärkungsgesetz für bestimmte Online-Angebote; ob es Ihren Betrieb betrifft, sprechen wir im Erstgespräch an — eine Rechtsberatung ersetzt das nicht.',
+      },
+      {
+        q: 'Was kostet eine Website für eine Praxis in Bad Krozingen?',
+        a: 'Wir nennen einen Festpreis, schriftlich vor Projektstart. Online-Terminbuchung oder mehrere Sprachen kalkulieren wir nach dem kostenlosen Erstgespräch einzeln — Überraschungen auf der Rechnung gibt es nicht.',
+      },
     ],
     near: ['staufen', 'muellheim', 'freiburg', 'breisach'],
+    seoTitle: 'Webdesign Bad Krozingen – Website & SEO | Breisgau Digital',
   },
   {
     slug: 'staufen',
+    h1: ['Webdesign Staufen', 'Websites & SEO für Staufen und das Münstertal'],
     districts: ['Grunern', 'Wettelbrunn'],
     name: 'Staufen im Breisgau',
     short: 'Staufen',
@@ -263,7 +301,7 @@ export const TOWNS: Town[] = [
     intro:
       'Digitale Sichtbarkeit für Cafés, Weingüter, Läden und Gastgeber in Staufen und im Münstertal — Websites und lokale SEO aus einer Hand.',
     local:
-      'Die Fauststadt mit ihrer Altstadt und der Burgruine zieht Tagesgäste und Wanderer an, dazu kommen Weingüter und Gastgeber im Münstertal. Die meisten Besucher planen spontan auf dem Handy: Wo gibt es Kaffee, wo ist heute geöffnet, wo schmeckt es? Wer dort mit Fotos, Öffnungszeiten und vielen Bewertungen auftaucht, bekommt die Gäste.',
+      'Die Fauststadt mit ihrer Altstadt, der Burgruine über den Reben und den Töpfereien zieht Tagesgäste aus Freiburg, Basel und dem Elsass an; dahinter beginnt das Münstertal mit dem Belchen, Ferienwohnungen, Gasthäusern und Hofläden. Dazu kommen Weingüter am Schlossberg und in Grunern und Wettelbrunn, Handwerksbetriebe und kleine Läden in der Hauptstraße. Die meisten Besucher planen spontan auf dem Handy: Wo gibt es Kaffee, was hat heute geöffnet, wo kann ich übernachten? Gefunden wird, wer eine schlanke, schnelle Website mit Öffnungszeiten, Angebot und Anfahrt hat und bei Google mit Fotos und Bewertungen auftaucht. Wir bauen solche Websites individuell — auch mit Zimmeranfrage, Weinverkauf oder Kursbuchung für Werkstätten — und kümmern uns um Local SEO für Suchen wie „Café Staufen“ oder „Ferienwohnung Münstertal“. Für Betriebe in Sulzburg, Ballrechten-Dottingen oder Ehrenkirchen gilt dasselbe.',
     focus: ['cards', 'web', 'sh', 'abo'],
     angles: {
       cards: 'Tischaufsteller im Café oder Weinstube — Tagesgäste bewerten, bevor sie weiterziehen.',
@@ -280,11 +318,21 @@ export const TOWNS: Town[] = [
         q: 'Machen Sie auch SEO in Staufen?',
         a: 'Ja. Zu jeder Website gehört bei uns Local SEO: saubere Seitenstruktur, Texte mit Ortsbezug, schnelle Ladezeiten und ein gepflegtes Google-Unternehmensprofil. Im kostenlosen Erstgespräch schauen wir uns Ihre bestehende Website und Ihr Google-Profil an und sagen Ihnen, was zuerst lohnt.',
       },
+      {
+        q: 'Was kostet eine Website für ein Café oder eine Ferienwohnung in Staufen?',
+        a: 'Sie bekommen einen Festpreis, schriftlich vor Projektstart. Ob Speisekarte, Zimmeranfrage oder kleiner Shop dazugehören, besprechen wir im kostenlosen Erstgespräch — danach steht der Umfang fest.',
+      },
+      {
+        q: 'Kann ich Öffnungszeiten und Angebote selbst ändern?',
+        a: 'Ja. Wo es sinnvoll ist, bekommen Sie einen einfachen Zugang, über den Sie Öffnungszeiten, Tagesangebote oder Bilder selbst anpassen. Wer das nicht selbst machen möchte, gibt uns kurz Bescheid — im Wartungspaket sind kleine Änderungen enthalten.',
+      },
     ],
     near: ['bad-krozingen', 'muellheim', 'freiburg'],
+    seoTitle: 'Webdesign Staufen & Münstertal – SEO | Breisgau Digital',
   },
   {
     slug: 'muellheim',
+    h1: ['Webdesign Müllheim', 'Websites & SEO im Markgräflerland'],
     districts: ['Britzingen', 'Dattingen', 'Feldberg', 'Hügelheim', 'Niederweiler', 'Vögisheim', 'Zunzingen'],
     name: 'Müllheim',
     short: 'Müllheim',
@@ -297,7 +345,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Betriebe in Müllheim und im Markgräflerland — Weingüter, Handwerk, Praxen und Handel.',
     local:
-      'Das Markgräflerland ist Weinland, und Müllheim ist sein Mittelpunkt: Weingüter mit Hofverkauf, Gasthäuser, dazu Handwerk und Handel für die Orte ringsum bis Neuenburg am Rhein. Viele Kunden kommen aus der Schweiz und aus Frankreich. Eine Website mit Onlineshop oder Weinbestellung, mehrsprachig und mit klaren Öffnungszeiten, holt diese Kunden ab — ein gepflegtes Google-Profil und lokale SEO sorgen dafür, dass man Sie wiederfindet.',
+      'Das Markgräflerland ist Gutedel-Land, und Müllheim ist sein Mittelpunkt: Weingüter mit Hofverkauf in Britzingen, Zunzingen oder Hügelheim, Gasthäuser, dazu Handwerk, Handel und Dienstleister für die Orte ringsum — Neuenburg am Rhein, Auggen, Badenweiler, Sulzburg. Über die Rheinbrücke bei Neuenburg und die A5 kommen viele Kunden aus dem Elsass und aus der Region Basel. Für diese Betriebe bauen wir Websites mit Weinbestellung oder Onlineshop, auf Wunsch auf Französisch und Englisch, und mit Öffnungszeiten, die man nicht suchen muss. Kurgäste aus Badenweiler und Ausflügler auf der Badischen Weinstraße finden Sie dann über Google, wenn Website und Google-Unternehmensprofil dieselben Angaben machen und die Seiten auf Suchen wie „Weingut Müllheim“ oder „Handwerker Markgräflerland“ ausgerichtet sind — das ist Local SEO, und es gehört bei uns zu jeder Website.',
     focus: ['web', 'cards', 'abo', 'sh'],
     angles: {
       web: 'Website mit Weinbestellung oder Onlineshop, auf Wunsch auf Deutsch, Französisch und Englisch.',
@@ -314,11 +362,21 @@ export const TOWNS: Town[] = [
         q: 'Betreuen Sie auch Neuenburg, Auggen oder Badenweiler?',
         a: 'Ja, das ganze Markgräflerland gehört zu unserem Gebiet für Termine vor Ort.',
       },
+      {
+        q: 'Machen Sie auch SEO in Müllheim und Neuenburg?',
+        a: 'Ja. Jede Website bekommt Local SEO: Seitenstruktur, Ladezeit, Texte mit Ortsbezug und ein abgestimmtes Google-Unternehmensprofil. Für Kundschaft aus dem Elsass ergänzen wir auf Wunsch eine französische Version mit eigener Adresse, damit Google sie französischsprachigen Suchenden zeigt.',
+      },
+      {
+        q: 'Was kostet eine Website mit Weinshop?',
+        a: 'Festpreis, schriftlich vor Projektstart. Wie groß der Shop wird — Sortiment, Versand, Abholung, Bezahlarten —, klären wir im kostenlosen Erstgespräch; danach bekommen Sie ein Angebot, bei dem es bleibt.',
+      },
     ],
     near: ['bad-krozingen', 'staufen', 'loerrach'],
+    seoTitle: 'Webdesign & SEO Müllheim – Webagentur | Breisgau Digital',
   },
   {
     slug: 'loerrach',
+    h1: ['Webdesign Lörrach', 'Websites & SEO für Betriebe im Dreiländereck'],
     districts: ['Brombach', 'Haagen', 'Hauingen', 'Stetten', 'Tumringen', 'Tüllingen'],
     name: 'Lörrach',
     short: 'Lörrach',
@@ -331,7 +389,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Betriebe in Lörrach und im Dreiländereck — sichtbar für Kunden aus Deutschland, der Schweiz und Frankreich.',
     local:
-      'In Lörrach, Weil am Rhein und Rheinfelden kaufen viele Kunden aus Basel und dem Elsass ein. Sie suchen auf Google, oft auf Französisch oder Englisch, und vergleichen Bewertungen, Preise und Öffnungszeiten. Handel, Gastronomie und Dienstleister, die dort mehrsprachig und mit vielen guten Bewertungen auftauchen, holen sich diese Kunden. Termine in Lörrach machen wir gern vor Ort, alles Weitere läuft per Video und Telefon.',
+      'Lörrach liegt am Ausgang des Wiesentals, Basel und Riehen beginnen direkt hinter der Stadtgrenze. Die Innenstadt mit Fußgängerzone und Wochenmarkt lebt auch von Kundschaft aus der Schweiz und dem Elsass, dazu kommen Handwerk und Industrie im Wiesental bis Steinen und Schopfheim, Praxen und Dienstleister, die viele Grenzgänger zu ihren Kunden zählen. Gesucht wird hier in drei Sprachen — „Webdesign Lörrach“ ebenso wie „coiffeur Lörrach“ oder „dentist near Basel“ —, und verglichen werden Bewertungen, Öffnungszeiten und der erste Eindruck auf dem Handy. Wir bauen dafür individuelle Websites mit eigener Adresse je Sprache, damit Google jede Version den passenden Suchenden zeigt, und kümmern uns um Local SEO: eigene Seiten für Ihre Leistungen, Texte mit Bezug zu Lörrach, Weil am Rhein, Rheinfelden oder Grenzach-Wyhlen und ein Google-Unternehmensprofil, das zur Website passt. Erstgespräch und Start machen wir gern bei Ihnen vor Ort, die laufende Abstimmung meist per Video und Telefon.',
     focus: ['web', 'cards', 'abo', 'sh'],
     angles: {
       web: 'Mehrsprachige Website für Kunden aus drei Ländern, mit eigener Adresse je Sprache für Google.',
@@ -352,12 +410,21 @@ export const TOWNS: Town[] = [
         q: 'Machen Sie auch SEO in Lörrach?',
         a: 'Ja. Zu jeder Website gehört bei uns Local SEO: saubere Seitenstruktur, Texte mit Ortsbezug, schnelle Ladezeiten und ein gepflegtes Google-Unternehmensprofil. Wir denken dabei auch an Kundschaft aus dem Dreiländereck, etwa mit mehrsprachigen Seiten. Im kostenlosen Erstgespräch schauen wir uns Ihre bestehende Website und Ihr Google-Profil an und sagen Ihnen, was zuerst lohnt.',
       },
+      {
+        q: 'Was kostet Webdesign in Lörrach bei Ihnen?',
+        a: 'Wir arbeiten zum Festpreis, schriftlich vor Projektstart. Zusätzliche Sprachen, Online-Shop oder Terminbuchung weisen wir im Angebot einzeln aus, nachdem wir im kostenlosen Erstgespräch den Umfang geklärt haben.',
+      },
+      {
+        q: 'Bauen Sie mit WordPress oder einem Baukasten?',
+        a: 'Weder noch: Wir programmieren jede Website selbst. Sie lädt dadurch schnell, braucht keine ständigen Plugin-Updates und ist weniger anfällig für typische Sicherheitslücken. Wenn Sie Inhalte selbst pflegen möchten, bekommen Sie dafür einen einfachen Redaktionszugang.',
+      },
     ],
     near: ['muellheim', 'bad-krozingen'],
     seoTitle: 'Webdesign & SEO Lörrach – Webdesigner | Breisgau Digital',
   },
   {
     slug: 'offenburg',
+    h1: ['Webdesign Offenburg', 'Websites, Relaunch & SEO für die Ortenau'],
     districts: ['Bohlsbach', 'Bühl', 'Elgersweier', 'Fessenbach', 'Griesheim', 'Rammersweier', 'Waltersweier', 'Weier', 'Windschläg', 'Zell-Weierbach', 'Zunsweier'],
     name: 'Offenburg',
     short: 'Offenburg',
@@ -370,7 +437,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Mittelstand, Handwerk und Handel in Offenburg und Umgebung.',
     local:
-      'Offenburg ist stark im Mittelstand: Handwerksbetriebe, Dienstleister und Einzelhandel mit Kundschaft aus dem ganzen Kreis zwischen Kehl und Gengenbach. Viele haben eine Website, die seit Jahren nicht angepasst wurde, langsam lädt und auf dem Handy schwer zu bedienen ist. Ein Relaunch mit klaren Leistungen, Referenzen und Kontaktwegen bringt hier oft schnell mehr Anfragen.',
+      'Offenburg ist Kreisstadt der Ortenau und Messestadt an der Kinzig, mit Medien- und Industriebetrieben, einer Hochschule und einem breiten Mittelstand: Handwerk, Maschinenbau-Zulieferer, Steuerberater, Kanzleien, Autohäuser und Einzelhandel mit Kundschaft aus dem ganzen Kreis zwischen Kehl und Gengenbach. In den Weinorten Zell-Weierbach, Fessenbach und Rammersweier und im benachbarten Durbach kommen Weingüter, Gasthäuser und Gastgeber dazu. Viele dieser Betriebe haben eine Website, die seit Jahren nicht angepasst wurde, langsam lädt und auf dem Handy schwer zu bedienen ist — und landen bei Suchen wie „Elektriker Offenburg“ oder „Steuerberater Offenburg“ entsprechend weit hinten. Wir bauen neu oder machen einen Relaunch: individuell programmiert, mit klaren Leistungsseiten, Referenzen, Stellenangeboten und kurzen Kontaktwegen, und so umgezogen, dass bestehende Google-Platzierungen erhalten bleiben. Local SEO mit Ortsbezug für Offenburg, Ortenberg, Schutterwald, Appenweier oder Hohberg gehört dazu.',
     focus: ['web', 'cards', 'abo', 'sh'],
     angles: {
       web: 'Relaunch der bestehenden Website: moderner, schneller, mit Ihren Referenzen — ohne Ihre bisherigen Google-Platzierungen zu verlieren.',
@@ -395,12 +462,21 @@ export const TOWNS: Town[] = [
         q: 'Übernehmen Sie auch Hosting und Betreuung?',
         a: 'Ja, auf Wunsch. Domain, Hosting und laufende Pflege kommen aus einer Hand — Domain und Zugänge laufen aber auf Ihren Namen, damit Sie unabhängig bleiben.',
       },
+      {
+        q: 'Sind Sie eine Internetagentur aus Offenburg?',
+        a: 'Wir sitzen in Freiburg, rund 45 Minuten entfernt, und betreuen Betriebe in Offenburg und der ganzen Ortenau. Das Erstgespräch machen wir bei Ihnen vor Ort; danach stimmen wir uns meist per Video und Telefon ab und kommen vorbei, wenn es sinnvoll ist.',
+      },
+      {
+        q: 'Was kostet eine neue Website oder ein Relaunch in Offenburg?',
+        a: 'Beides zum Festpreis, schriftlich vor Projektstart. Für einen Relaunch schauen wir uns vorher Ihre bestehende Website an — Seitenzahl, Inhalte, Platzierungen bei Google — und sagen ehrlich, ob ein Neubau nötig ist oder ein kleineres Update reicht.',
+      },
     ],
     near: ['lahr', 'ortenau', 'emmendingen'],
     seoTitle: 'Webdesign & SEO Offenburg – Webagentur | Breisgau Digital',
   },
   {
     slug: 'lahr',
+    h1: ['Webdesign Lahr', 'Webagentur für Websites & SEO in der südlichen Ortenau'],
     districts: ['Hugsweier', 'Kippenheimweiler', 'Kuhbach', 'Langenwinkel', 'Mietersheim', 'Reichenbach', 'Sulz'],
     name: 'Lahr/Schwarzwald',
     short: 'Lahr',
@@ -413,7 +489,7 @@ export const TOWNS: Town[] = [
     intro:
       'Webdesign, Webentwicklung und SEO für Betriebe in Lahr und der südlichen Ortenau — persönlich betreut, auch vor Ort.',
     local:
-      'Lahr verbindet eine lebendige Innenstadt mit Handel und Gastronomie mit vielen Handwerks- und Dienstleistungsbetrieben im Umland, von Friesenheim bis Seelbach. Hier zählt, wer bei Google zuerst mit guten Bewertungen erscheint, und wer eine Website hat, die auf dem Handy in Sekunden die wichtigsten Fragen beantwortet: Was bieten Sie an, wann haben Sie geöffnet, wie erreicht man Sie?',
+      'Lahr liegt dort, wo das Schuttertal in die Rheinebene öffnet: eine lebendige Innenstadt mit Handel und Gastronomie, die zur Chrysanthema im Herbst voller Besucher ist, Gewerbe und Logistik auf dem früheren Flugplatzgelände und viele Handwerks- und Dienstleistungsbetriebe im Umland — von Friesenheim und Kippenheim bis Seelbach, Schuttertal und Ettenheim. Mit dem Europa-Park in der Nachbarschaft kommen Hotels, Pensionen und Ferienwohnungen dazu, deren Gäste meist übers Handy suchen. Hier zählt, wer bei Google zuerst mit guten Bewertungen erscheint und wessen Website in Sekunden die wichtigsten Fragen beantwortet: Was bieten Sie an, wann haben Sie geöffnet, wie erreicht man Sie? Wir bauen dafür keine Baukasten- oder WordPress-Vorlagen, sondern programmieren jede Website selbst — schnell, sicher und mit Seiten, die auf Suchen wie „Schreiner Lahr“ oder „Homepage erstellen lassen Lahr“ ausgerichtet sind. Hosting, Updates und kleine Änderungen übernehmen wir auf Wunsch gleich mit, damit Sie sich um nichts kümmern müssen.',
     focus: ['cards', 'web', 'abo', 'sh'],
     angles: {
       cards: 'Karte oder Aufkleber an der Kasse — so wachsen Ihre Google-Bewertungen ohne Nachfragen.',
@@ -437,6 +513,18 @@ export const TOWNS: Town[] = [
       {
         q: 'Übernehmen Sie auch Hosting und Betreuung?',
         a: 'Ja, auf Wunsch. Domain, Hosting und laufende Pflege kommen aus einer Hand — Domain und Zugänge laufen aber auf Ihren Namen, damit Sie unabhängig bleiben.',
+      },
+      {
+        q: 'Arbeiten Sie als WordPress-Agentur?',
+        a: 'Nein. Wir bauen keine WordPress-Seiten, sondern programmieren jede Website individuell. Das spart Plugin-Updates und typische Sicherheitslücken und macht die Seite schneller. Wenn Sie Texte, Bilder oder Öffnungszeiten selbst pflegen wollen, richten wir dafür einen einfachen Redaktionszugang ein. Eine bestehende WordPress-Seite können wir übernehmen und neu aufbauen; alte Adressen leiten wir sauber weiter, damit gut rankende Seiten ihre Platzierung behalten.',
+      },
+      {
+        q: 'Lohnt sich ein Website-Baukasten für meinen Betrieb in Lahr?',
+        a: 'Für einen ersten Auftritt kann ein Baukasten reichen. Wer aber bei Google vor der Konkurrenz aus Lahr und der Ortenau stehen will, stößt schnell an Grenzen: Ladezeit, Seitenstruktur und Ortsbezug lassen sich dort nur begrenzt steuern, und die Seite bleibt an den Anbieter gebunden. Im Erstgespräch sagen wir Ihnen ehrlich, was für Ihren Betrieb sinnvoll ist.',
+      },
+      {
+        q: 'Bauen Sie barrierefreie Websites?',
+        a: 'Ja. Wir bauen nach den WCAG-Richtlinien: gute Kontraste, skalierbare Schrift, Tastaturbedienung, Alternativtexte und eine saubere Struktur für Screenreader. Für Online-Shops und bestimmte digitale Dienstleistungen gilt seit Juni 2025 das Barrierefreiheitsstärkungsgesetz; ob und wie es Sie betrifft, besprechen wir im Erstgespräch — ohne Rechtsberatung zu ersetzen.',
       },
     ],
     near: ['offenburg', 'ortenau', 'emmendingen'],

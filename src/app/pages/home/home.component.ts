@@ -25,7 +25,6 @@ import {
   GOOGLE_RATING,
 } from '../../core/data/company.data';
 import reviewData from '../../core/data/reviews.json';
-import { fadeIn } from '../../core/animations/shared.animations';
 import { SeoService } from '../../core/seo/seo.service';
 import { breadcrumbSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
@@ -55,7 +54,8 @@ interface ReelTile {
   imports: [RouterLink, LocalizePipe, IconComponent, WartungBannerComponent, SpeisekarteTeaserComponent, ReviewsComponent, ScrollFxDirective],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
-  animations: [fadeIn],
+  // Angehalten gilt für alle Laufbänder der Seite (Hero, Kunden, Abschluss).
+  host: { '[class.motion-paused]': 'motionPaused()' },
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly seo = inject(SeoService);
@@ -201,6 +201,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly hscroll =
     this.isBrowser && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly faqs = [1, 2, 3, 4, 5, 6];
+
+  /**
+   * Knopf zum Anhalten der Laufbänder (WCAG 2.2.2): Anhalten beim Zeigen
+   * reicht nicht — auf dem Handy gibt es kein Zeigen. Der Zustand lebt nur
+   * hier; beim Vorrendern läuft alles, wie ohne Knopf.
+   */
+  readonly motionPaused = signal(false);
+  toggleMotion(): void {
+    this.motionPaused.update((v) => !v);
+  }
 
   constructor() {
     this.i18n.register(HOME_CONTENT);

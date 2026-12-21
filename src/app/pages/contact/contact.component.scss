@@ -219,3 +219,179 @@
   height: 1px;
   opacity: 0;
 }
+
+// ══════════════════════════════════════════════
+// SEITENKOPF — dunkle Bühne wie auf der Startseite
+// ══════════════════════════════════════════════
+// Die Bühne liegt eingelassen unter der hellen Kopfleiste; Schrift, Marke
+// und Knöpfe darin sind auf dunklen Grund gestellt.
+.page-hero {
+  padding: calc(72px + 0.5rem) clamp(0.5rem, 1.2vw, 1rem) 0;
+  background: $surface;
+
+  > .container {
+    max-width: none;
+    margin: 0;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2.25rem, 6vw, 4.5rem);
+    padding-inline: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 1320px) / 2 + 4rem));
+    border-radius: $radius-lg;
+    background: #141414;
+    color: $text-on-ink;
+  }
+
+  .crumbs {
+    color: #8f8f8f;
+
+    a {
+      color: #c9c9c9;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    .sep {
+      color: #666;
+    }
+
+    [aria-current] {
+      color: #fff;
+    }
+  }
+
+  .section-label {
+    color: #c9c9c9;
+  }
+
+  h1.section-title {
+    color: #fff;
+    font-size: clamp(2.2rem, 6.4vw, 5.2rem);
+    hyphens: auto;
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    // Hervorgehobener Teil als Konturschrift, wie in der Startseiten-Überschrift.
+    ::ng-deep em {
+      font-style: normal;
+      color: #8a8a8a;
+
+      @supports (-webkit-text-stroke: 1px #fff) {
+        color: transparent;
+        -webkit-text-stroke: 1.5px #d0d0d0;
+      }
+    }
+  }
+
+  .section-subtitle {
+    margin-top: 0.5rem;
+    color: #b9b9b9;
+
+    ::ng-deep strong {
+      color: #fff;
+    }
+  }
+
+  .media-frame {
+    background: #222;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+}
+
+// Abschnittsnummern (01), (02) … per CSS gezählt, wie auf der Startseite.
+:host {
+  counter-reset: sec;
+}
+
+.section-label {
+  counter-increment: sec;
+
+  &::before {
+    content: "(" counter(sec, decimal-leading-zero) ")";
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    font-family: $font-mono;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: $text-mute;
+  }
+}
+
+.page-hero .section-label::before {
+  color: #8f8f8f;
+}
+
+// ── Kontakt: Wege als helle Karten auf der Bühne ──
+.contact-hero {
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: end;
+}
+
+.contact-facts {
+  .chip {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: #d0d0d0;
+  }
+
+  app-icon {
+    color: #fff;
+  }
+}
+
+.channel {
+  border-color: transparent;
+  transition:
+    background $transition-fast,
+    transform $transition-fast;
+
+  &:hover {
+    background: #fff;
+    transform: translateY(-2px);
+  }
+}
+
+.ch-type {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.ch-value {
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.aside-label {
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: $text-mute;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+// Rasterspalten dürfen schmaler werden als ihr Inhalt — sonst schieben
+// die Kanal-Karten auf dem Handy über den Rand.
+.contact-hero > * {
+  min-width: 0;
+}

@@ -16,12 +16,12 @@
           <p class="section-subtitle">{{ i18n.ptx(p.slug, 'subtitle', p.subtitle) }}</p>
           <div class="page-hero-actions">
             @if (p.liveUrl) {
-              <a [href]="p.liveUrl" target="_blank" rel="noopener" class="btn btn-primary btn-large">
+              <a [href]="p.liveUrl" target="_blank" rel="noopener" class="btn btn-light btn-large">
                 {{ i18n.t('common.live') }}
                 <app-icon name="arrow" />
               </a>
             }
-            <a [routerLink]="'/projects' | localize" class="btn btn-secondary btn-large">
+            <a [routerLink]="'/projects' | localize" class="btn btn-outline-light btn-large">
               {{ i18n.t('pd.back') }}
             </a>
           </div>
@@ -113,7 +113,7 @@
   <section class="section">
     <div class="container">
       <p class="section-label">{{ i18n.t('nav.references') }}</p>
-      <ul class="chips">
+      <ul class="chips other-rail">
         @for (o of others(); track o.slug) {
           <li><a class="chip chip-outline" [routerLink]="'/projects/' + o.slug | localize">{{ o.title }}</a></li>
         }
@@ -151,7 +151,7 @@
       <h1 class="section-title" [innerHTML]="i18n.t('pd.nf.title')"></h1>
       <p class="section-subtitle">{{ i18n.t('pd.nf.text') }}</p>
       <div class="page-hero-actions">
-        <a [routerLink]="'/projects' | localize" class="btn btn-primary btn-large">
+        <a [routerLink]="'/projects' | localize" class="btn btn-light btn-large">
           {{ i18n.t('pd.nf.cta') }}
           <app-icon name="arrow" />
         </a>

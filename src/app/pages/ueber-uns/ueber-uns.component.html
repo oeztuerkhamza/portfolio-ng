@@ -12,11 +12,11 @@
         <h1 class="section-title" [innerHTML]="i18n.t('about.title')"></h1>
         <p class="section-subtitle" [innerHTML]="i18n.t('about.intro')"></p>
         <div class="page-hero-actions">
-          <a [routerLink]="'/contact' | localize" class="btn btn-primary btn-large">
+          <a [routerLink]="'/contact' | localize" class="btn btn-light btn-large">
             {{ i18n.t('cta.consult') }}
             <app-icon name="arrow" />
           </a>
-          <a [href]="company.phoneHref" class="btn btn-secondary btn-large">
+          <a [href]="company.phoneHref" class="btn btn-outline-light btn-large">
             <app-icon name="phone" /> {{ company.phoneDisplay }}
           </a>
         </div>

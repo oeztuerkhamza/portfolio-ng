@@ -188,3 +188,189 @@
 .abo {
   margin-top: 1.5rem;
 }
+
+// ══════════════════════════════════════════════
+// SEITENKOPF — dunkle Bühne wie auf der Startseite
+// ══════════════════════════════════════════════
+// Die Bühne liegt eingelassen unter der hellen Kopfleiste; Schrift, Marke
+// und Knöpfe darin sind auf dunklen Grund gestellt.
+.page-hero {
+  padding: calc(72px + 0.5rem) clamp(0.5rem, 1.2vw, 1rem) 0;
+  background: $surface;
+
+  > .container {
+    max-width: none;
+    margin: 0;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2.25rem, 6vw, 4.5rem);
+    padding-inline: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 1320px) / 2 + 4rem));
+    border-radius: $radius-lg;
+    background: #141414;
+    color: $text-on-ink;
+  }
+
+  .crumbs {
+    color: #8f8f8f;
+
+    a {
+      color: #c9c9c9;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    .sep {
+      color: #666;
+    }
+
+    [aria-current] {
+      color: #fff;
+    }
+  }
+
+  .section-label {
+    color: #c9c9c9;
+  }
+
+  h1.section-title {
+    color: #fff;
+    font-size: clamp(2.2rem, 6.4vw, 5.2rem);
+    hyphens: auto;
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    // Hervorgehobener Teil als Konturschrift, wie in der Startseiten-Überschrift.
+    ::ng-deep em {
+      font-style: normal;
+      color: #8a8a8a;
+
+      @supports (-webkit-text-stroke: 1px #fff) {
+        color: transparent;
+        -webkit-text-stroke: 1.5px #d0d0d0;
+      }
+    }
+  }
+
+  .section-subtitle {
+    margin-top: 0.5rem;
+    color: #b9b9b9;
+
+    ::ng-deep strong {
+      color: #fff;
+    }
+  }
+
+  .media-frame {
+    background: #222;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+}
+
+// Abschnittsnummern (01), (02) … per CSS gezählt, wie auf der Startseite.
+:host {
+  counter-reset: sec;
+}
+
+.section-label {
+  counter-increment: sec;
+
+  &::before {
+    content: "(" counter(sec, decimal-leading-zero) ")";
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    font-family: $font-mono;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: $text-mute;
+  }
+}
+
+.page-hero .section-label::before {
+  color: #8f8f8f;
+}
+
+// ── Leistungen: Rhythmus, Wischreihen, Überschriften ──
+.section-title {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.svc-title,
+.upd-name,
+.prod-link-title {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.upd-price {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.svc-card {
+  border-color: $rule-soft;
+}
+
+.prod-link {
+  overflow: hidden;
+
+  img {
+    transition: transform 0.9s $ease-editorial;
+  }
+
+  &:hover img {
+    transform: scale(1.04);
+  }
+}
+
+// Auf dem Handy: Pakete und Gründe als Wischreihe statt langem Stapel.
+.upd-grid,
+.why-grid {
+  @media (max-width: 767px) {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-top: 1rem;
+    padding-bottom: 0.75rem;
+    margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4rem));
+    padding-inline: clamp(1.25rem, 5vw, 4rem);
+    scroll-padding-inline: clamp(1.25rem, 5vw, 4rem);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > * {
+      flex: 0 0 82%;
+      max-width: 22rem;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+.upd-note {
+  text-align: left;
+  margin-left: 0;
+
+  @media (min-width: 768px) {
+    text-align: center;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prod-link img {
+    transition: none;
+  }
+  .prod-link:hover img {
+    transform: none;
+  }
+}

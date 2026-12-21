@@ -252,6 +252,7 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: '{p} Google reviews',
     tr: '{p} Google yorumu',
   },
+  'home.motion.pause': { de: 'Bewegung anhalten', en: 'Pause motion', tr: 'Hareketi durdur' },
   'home.prod.kw': {
     de: 'Leistungen: Webdesign, Webentwicklung & SEO',
     en: 'Services: web design, development & SEO',

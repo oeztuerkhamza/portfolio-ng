@@ -12,11 +12,11 @@
         <h1 class="section-title" [innerHTML]="i18n.t('leist.title')"></h1>
         <p class="section-subtitle" [innerHTML]="i18n.t('leist.intro')"></p>
         <div class="page-hero-actions">
-          <a [routerLink]="'/contact' | localize" class="btn btn-primary btn-large">
+          <a [routerLink]="'/contact' | localize" class="btn btn-light btn-large">
             {{ i18n.t('cta.consult') }}
             <app-icon name="arrow" />
           </a>
-          <a [href]="company.phoneHref" class="btn btn-secondary btn-large">
+          <a [href]="company.phoneHref" class="btn btn-outline-light btn-large">
             <app-icon name="phone" /> {{ i18n.t('cta.call') }}
           </a>
         </div>
@@ -134,7 +134,7 @@
       <p class="section-label">{{ i18n.t('leist.why.label') }}</p>
       <h2 class="section-title" [innerHTML]="i18n.t('leist.why.title')"></h2>
     </header>
-    <div class="grid grid-3">
+    <div class="grid grid-3 why-grid">
       @for (w of reasons; track w.n) {
         <div class="card feature">
           <span class="icon-badge"><app-icon [name]="w.icon" /></span>

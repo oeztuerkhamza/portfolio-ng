@@ -261,10 +261,62 @@
   }
 }
 
-// Läuft nicht, solange jemand darauf zeigt oder mit der Tastatur darin ist.
+// Läuft nicht, solange jemand darauf zeigt oder mit der Tastatur darin ist —
+// und gar nicht mehr, wenn jemand den Knopf gedrückt hat (gilt für alle
+// Laufbänder der Seite, siehe motionPaused in der Komponente).
 .hero-reel:hover .reel-col,
-.hero-reel:focus-within .reel-col {
+.hero-reel:focus-within .reel-col,
+:host(.motion-paused) .reel-col,
+:host(.motion-paused) .clients-band,
+:host(.motion-paused) .cta-marquee,
+:host(.motion-paused) .hero-eyebrow .dot {
   animation-play-state: paused;
+}
+
+// Anhalten/Weiter: klein, unbunt, oben rechts auf der Bühne. Mobil steht er
+// zwischen Text und Laufband.
+.motion-toggle {
+  z-index: 3;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 clamp(1.25rem, 5vw, 4rem) 0.75rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: $radius-sm;
+  background: rgba(20, 20, 20, 0.85);
+  color: #fff;
+  transition:
+    border-color $transition-fast,
+    background $transition-fast;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: #222;
+  }
+
+  @media (min-width: $bp-desktop) {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    margin: 0;
+  }
+
+  // Ohne Bewegung gibt es nichts anzuhalten.
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+// Fokusring auf dunklem Grund: der globale Ring ist Tinte (#222) und wäre
+// auf #141414 unsichtbar.
+.hero-stage,
+.cta-box {
+  a:focus-visible,
+  button:focus-visible {
+    outline-color: #fff;
+  }
 }
 
 .reel-track {
@@ -487,7 +539,9 @@
     font-weight: 650;
     letter-spacing: -0.04em;
     white-space: nowrap;
-    color: #b5b5b5;
+    // Große Schrift (ab 24 px, fett): 3:1 nötig. #858585 auf $surface = 3,2:1;
+    // das frühere #b5b5b5 lag bei 1,8:1.
+    color: #858585;
     transition: color $transition-fast;
 
     &:hover,

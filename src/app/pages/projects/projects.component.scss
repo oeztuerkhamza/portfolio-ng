@@ -22,3 +22,194 @@
 .refs-count {
   font-weight: 600;
 }
+
+// ══════════════════════════════════════════════
+// SEITENKOPF — dunkle Bühne wie auf der Startseite
+// ══════════════════════════════════════════════
+// Die Bühne liegt eingelassen unter der hellen Kopfleiste; Schrift, Marke
+// und Knöpfe darin sind auf dunklen Grund gestellt.
+.page-hero {
+  padding: calc(72px + 0.5rem) clamp(0.5rem, 1.2vw, 1rem) 0;
+  background: $surface;
+
+  > .container {
+    max-width: none;
+    margin: 0;
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(2.25rem, 6vw, 4.5rem);
+    padding-inline: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 1320px) / 2 + 4rem));
+    border-radius: $radius-lg;
+    background: #141414;
+    color: $text-on-ink;
+  }
+
+  .crumbs {
+    color: #8f8f8f;
+
+    a {
+      color: #c9c9c9;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    .sep {
+      color: #666;
+    }
+
+    [aria-current] {
+      color: #fff;
+    }
+  }
+
+  .section-label {
+    color: #c9c9c9;
+  }
+
+  h1.section-title {
+    color: #fff;
+    font-size: clamp(2.2rem, 6.4vw, 5.2rem);
+    hyphens: auto;
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    // Hervorgehobener Teil als Konturschrift, wie in der Startseiten-Überschrift.
+    ::ng-deep em {
+      font-style: normal;
+      color: #8a8a8a;
+
+      @supports (-webkit-text-stroke: 1px #fff) {
+        color: transparent;
+        -webkit-text-stroke: 1.5px #d0d0d0;
+      }
+    }
+  }
+
+  .section-subtitle {
+    margin-top: 0.5rem;
+    color: #b9b9b9;
+
+    ::ng-deep strong {
+      color: #fff;
+    }
+  }
+
+  .media-frame {
+    background: #222;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+}
+
+// Abschnittsnummern (01), (02) … per CSS gezählt, wie auf der Startseite.
+:host {
+  counter-reset: sec;
+}
+
+.section-label {
+  counter-increment: sec;
+
+  &::before {
+    content: "(" counter(sec, decimal-leading-zero) ")";
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    font-family: $font-mono;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: $text-mute;
+  }
+}
+
+.page-hero .section-label::before {
+  color: #8f8f8f;
+}
+
+.refs-head .refs-count {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #d0d0d0;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+}
+
+// ── Referenzkarten: große Bilder, Nummer und Kategorie in Mono ──
+.ref-grid {
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  counter-reset: ref;
+
+  @media (min-width: 700px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (min-width: $bp-mega) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  li {
+    counter-increment: ref;
+  }
+}
+
+.ref-card {
+  border: 1px solid $rule-soft;
+
+  &:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: $rule-strong;
+
+    .ref-media img {
+      transform: scale(1.05);
+    }
+  }
+}
+
+.ref-media img {
+  transition: transform 0.9s $ease-editorial;
+}
+
+.ref-body {
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+
+  h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+}
+
+.ref-cat {
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: $text-mute;
+
+  &::before {
+    content: "(" counter(ref, decimal-leading-zero) ")  ";
+    white-space: pre;
+    color: $text;
+  }
+}
+
+// Der Pfeil steht schon im Text (cta.read_case), kein zweiter per ::after.
+.ref-more {
+  padding-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-media img {
+    transition: none;
+  }
+  .ref-card:hover .ref-media img {
+    transform: none;
+  }
+}

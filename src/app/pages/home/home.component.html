@@ -6,7 +6,9 @@
      Kundenseiten gegeneinander — jede Kachel führt zur Fallstudie. -->
 <section class="hero" ivScroll="leave">
   <div class="hero-stage">
-    <div class="hero-copy" @fadeIn>
+    <!-- Ohne Einblend-Animation: das h1 ist das größte Element beim Laden (LCP)
+         und soll sofort stehen. -->
+    <div class="hero-copy">
       <!-- Eine Überschrift aus zwei Zeilen: die kleine nennt Leistung und Ort
            („Webdesign … Freiburg"), die große das Versprechen. -->
       <h1 class="hero-heading">
@@ -32,11 +34,29 @@
            führt zum Profil — Belege statt Behauptung. -->
       <a class="hero-rating" [href]="rating.url" target="_blank" rel="noopener">
         <span class="g" aria-hidden="true">G</span>
+        <!-- Das „G" ist nur Bild — der Linkname braucht das Wort, sonst heißt er nur „5,0 …". -->
+        <span class="visually-hidden">Google</span>
         <span class="stars" aria-hidden="true">★★★★★</span>
         <strong>{{ ratingLabel() }}</strong>
         <span class="rating-count">{{ i18n.tp('home.rating.count', rating.total) }}</span>
       </a>
     </div>
+
+    <!-- Vor den Spalten, damit die Tastatur ihn erreicht, bevor sie hineinläuft. -->
+    <button
+      type="button"
+      class="motion-toggle"
+      [attr.aria-pressed]="motionPaused()"
+      [attr.aria-label]="i18n.t('home.motion.pause')"
+      [title]="i18n.t('home.motion.pause')"
+      (click)="toggleMotion()"
+    >
+      @if (motionPaused()) {
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor" /></svg>
+      } @else {
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor" /></svg>
+      }
+    </button>
 
     <div class="hero-reel">
       @for (col of reel; track $index; let c = $index) {
