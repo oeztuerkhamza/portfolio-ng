@@ -1,7 +1,7 @@
 // ============================================
 // BREISGAU DIGITAL — DESIGN TOKENS
-// Galeriewand: helles Grau, fast schwarze Schrift, die Farbe kommt aus den
-// Kundenprojekten. Die Oberfläche selbst bleibt unbunt.
+// Galeriewand: helles Grau, fast schwarze Schrift. Farbe kommt aus dem Logo:
+// Blau → Lacivert für Bedienelemente, Orange als Akzent (Hamza, 21.12.2026).
 // ============================================
 //
 // Die Namen sagen die Rolle, nicht die Farbe: $surface ist der Grund,
@@ -15,7 +15,8 @@
 $surface:         #eeeeee;        // Seitengrund — Galeriewand
 $surface-2:       #ffffff;        // eingelassene helle Fläche, Karten
 $surface-3:       #e2e2e2;        // ruhige Zone, Tabellenkopf, Code
-$surface-ink:     #222222;        // dunkles Band (Abschluss-Box, Demo-Rahmen)
+$surface-ink:     #0c2340;        // dunkles Band (Abschluss-Box, Demo-Rahmen) — Logo-Lacivert, abgedunkelt
+$stage:           #0c2340;        // dunkle Bühne der Seitenköpfe; Weiß darauf 15,8:1
 $surface-overlay: rgba(0, 0, 0, 0.55);
 
 // --- Schrift ---
@@ -24,23 +25,29 @@ $text-soft:       #333333;        // 10,9:1
 $text-dim:        #555555;        // 6,3:1
 $text-mute:       #616161;        // 5,2:1 — kleinste Größe für Fließtext
 $text-faint:      #9a9a9a;        // 2,3:1 — NUR Dekor (Trennzeichen, Linien)
-$text-on-ink:     #f7f7f7;        // Schrift auf $surface-ink — 14,9:1
+$text-on-ink:     #f7f7f7;        // Schrift auf $surface-ink — 15,2:1
 
 // --- Akzent ---
-// Bewusst unbunt: Knöpfe, Links und Zahlen in Tinte. Farbe auf der Seite
-// liefern die Screenshots der Kundenprojekte, nicht die Bedienelemente.
-$brand:           #222222;        // 13,3:1 — Knöpfe, Links, Zahlen
-$brand-deep:      #000000;        // Hover, gedrückt
-$brand-light:     #d6d6d6;        // Hervorhebung auf dunklem Grund
+// Die Logofarben. Lacivert trägt Knöpfe, Links und Zahlen; Orange ist der
+// Akzent (Hauptknopf auf dunklem Grund, Konturschrift, Abschnittsnummern).
+// Orange auf Hell nur als Dekor oder in $accent-text — #f0762c hat dort 2,5:1.
+$brand:           #1a5c9e;        // 5,9:1 — Knöpfe, Links, Zahlen (Logo)
+$brand-deep:      #134577;        // 8,4:1 — Hover, gedrückt
+$brand-sky:       #1f8fd8;        // Logo-Blau — Verläufe, Dekor, nie Fließtext auf Hell
+$brand-light:     #6cb6ea;        // Hervorhebung auf dunklem Grund — 7,2:1 auf $stage
 $brand-pale:      #9a9a9a;        // Dekor auf Dunkel, nie für Text auf Hell
-$brand-glow:      rgba(0, 0, 0, 0.12);
-$brand-tint:      rgba(0, 0, 0, 0.05);
+$brand-glow:      rgba(26, 92, 158, 0.18);
+$brand-tint:      rgba(26, 92, 158, 0.06);
+$accent:          #f0762c;        // Logo-Orange — 5,5:1 auf $stage, auf Hell nur Dekor
+$accent-soft:     #ffbf5a;        // helles Logo-Orange — 9,7:1 auf $stage
+$accent-text:     #a84b12;        // Orange als Schrift auf Hell — 4,9:1
+$brand-gradient:  linear-gradient(135deg, $brand-sky 0%, $brand 55%, $accent 100%);
 
 // --- Haarlinien ---
 $rule-soft:       rgba(0, 0, 0, 0.07);
 $rule:            rgba(0, 0, 0, 0.12);
 $rule-strong:     rgba(0, 0, 0, 0.26);
-$rule-brand:      rgba(0, 0, 0, 0.4);
+$rule-brand:      rgba(26, 92, 158, 0.4);
 
 // --- Erhebung ---
 // Flächen liegen flach auf der Wand. Schatten gibt es nur als Hover-Hebung

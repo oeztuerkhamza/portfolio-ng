@@ -58,7 +58,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-radius: $radius-lg;
-  background: #141414;
+  background: $stage;
   color: $text-on-ink;
 
   @media (min-width: $bp-desktop) {
@@ -100,8 +100,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+    background: $accent;
+    box-shadow: 0 0 0 0 rgba(240, 118, 44, 0.55);
     animation: dot-pulse 2.4s ease-out infinite;
   }
 }
@@ -129,11 +129,11 @@
   ::ng-deep em {
     display: block;
     font-style: normal;
-    color: #8a8a8a;
+    color: $accent-soft;
 
     @supports (-webkit-text-stroke: 1px #fff) {
       color: transparent;
-      -webkit-text-stroke: 1.5px #d0d0d0;
+      -webkit-text-stroke: 1.5px $accent-soft;
     }
   }
 }
@@ -310,7 +310,7 @@
 }
 
 // Fokusring auf dunklem Grund: der globale Ring ist Tinte (#222) und wäre
-// auf #141414 unsichtbar.
+// auf der dunklen Bühne unsichtbar.
 .hero-stage,
 .cta-box {
   a:focus-visible,
@@ -432,7 +432,7 @@
     grid-column: 1 / -1;
     grid-template-columns: repeat(4, 1fr);
     // Liegt über dem unteren Ende der gekippten Spalten und braucht darum Grund.
-    background: #141414;
+    background: $stage;
   }
 
   li {
@@ -573,7 +573,7 @@
     font-family: $font-mono;
     font-weight: 500;
     letter-spacing: 0;
-    color: $text-mute;
+    color: $accent-text;
   }
 }
 

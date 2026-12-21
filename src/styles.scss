@@ -311,15 +311,17 @@ button {
   }
 
   // Auf dunklem Grund (Abschluss-CTA)
+  // Hauptknopf auf dunklem Grund: Logo-Orange, Schrift in Bühnen-Lacivert (5,5:1).
   &-light {
-    background: #fff;
-    color: $text-soft;
-    border-color: #fff;
+    background: $accent;
+    color: $stage;
+    border-color: $accent;
+    font-weight: 650;
 
     &:hover {
-      background: $surface;
-      border-color: $surface;
-      color: $text;
+      background: $accent-soft;
+      border-color: $accent-soft;
+      color: $stage;
     }
   }
 
