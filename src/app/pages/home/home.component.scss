@@ -40,28 +40,39 @@
 }
 
 // ══════════════════════════════════════════════
-// HERO — Galeriewand
+// HERO — dunkle Bühne mit laufenden Kundenseiten
 // ══════════════════════════════════════════════
-// Links eine große, eng gesetzte Aussage, rechts eine Collage aus echten
-// Kundenseiten in ungleichen Größen, die sich überlappen. Die Oberfläche
-// bleibt unbunt; die Farbe kommt aus den Projekten — Beweis statt Behauptung.
+// Die Seite bleibt hell. Die Bühne liegt eingelassen unter der Kopfleiste
+// (die Kopfleiste behält ihren hellen Grund), dunkel wie die Abschluss-Box.
+// Links die Aussage, rechts drei Spalten echter Kundenseiten, die
+// gegeneinander laufen; unten die vier Zusagen als Leiste.
 
 .hero {
-  padding: calc(72px + clamp(1.5rem, 4vw, 3rem)) 0 clamp(3rem, 7vw, 5rem);
+  padding: calc(72px + 0.5rem) clamp(0.5rem, 1.2vw, 1rem) 0;
   background: $surface;
 }
 
 .hero-stage {
   position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2.5rem, 5vw, 3.5rem);
+  border-radius: $radius-lg;
+  background: #141414;
+  color: $text-on-ink;
 
   @media (min-width: $bp-desktop) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: center;
-    gap: clamp(2rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-height: min(860px, calc(100svh - 72px - 1rem));
   }
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
 }
 
 // Das h1 selbst trägt keine Schrift: die beiden Zeilen darin bringen ihre eigene mit.
@@ -74,15 +85,31 @@
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 1.5rem;
-  color: $text-dim;
-  font-size: 0.86rem;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: $radius-sm;
+  color: #c9c9c9;
+  font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.4;
 
-  app-icon {
-    color: $text;
+  .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+    animation: dot-pulse 2.4s ease-out infinite;
+  }
+}
+
+@keyframes dot-pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
   }
 }
 
@@ -90,229 +117,400 @@
   display: block;
   font-family: $font-display;
   font-feature-settings: "ss01", "cv11";
-  font-size: clamp(2.75rem, 7.2vw, 5rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: $tracking-display;
-  margin-bottom: 1.5rem;
-  color: $text;
+  font-size: clamp(2.75rem, 5.8vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  margin-bottom: 1.75rem;
+  color: #fff;
 
-  // Zweite Zeile als Ganzes abgesetzt: dieselbe Schrift, eine Tonstufe heller.
+  // Zweite Zeile als Ganzes abgesetzt: dieselbe Schrift, ausgehöhlt —
+  // nur die Kontur steht, die Bühne scheint durch.
   ::ng-deep em {
     display: block;
     font-style: normal;
-    color: $text-dim;
+    color: #8a8a8a;
+
+    @supports (-webkit-text-stroke: 1px #fff) {
+      color: transparent;
+      -webkit-text-stroke: 1.5px #d0d0d0;
+    }
   }
 }
 
 .hero-lede {
-  font-size: clamp(1rem, 2.5vw, 1.12rem);
+  font-size: clamp(1rem, 2.4vw, 1.1rem);
   line-height: 1.65;
-  color: $text-dim;
-  max-width: 48ch;
+  color: #b8b8b8;
+  max-width: 50ch;
 }
 
 .hero-copy .page-hero-actions {
-  margin-top: 2rem;
+  margin-top: 2.25rem;
 }
 
-.hero-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem 1.25rem;
-  margin: 2rem 0 0;
-  padding: 1.4rem 0 0;
-  border-top: 1px solid $rule;
-  list-style: none;
-  max-width: 34rem;
-
-  li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    font-size: 0.9rem;
-    line-height: 1.4;
-    font-weight: 500;
-    color: $text-soft;
-  }
-
-  app-icon {
-    flex: none;
-    margin-top: 0.1rem;
-    color: $text;
-  }
-}
-
-// Die Collage. Mobil zwei Kacheln, ab Desktop fünf, frei übereinander.
-.hero-wall {
+// ── Die laufenden Spalten ────────────────────────
+// Mobil eine Reihe, die seitwärts läuft; ab Desktop drei Spalten, die
+// mittlere gegen die äußeren. Jede Spalte enthält ihre Kacheln zweimal,
+// verschoben wird um genau eine Hälfte — so läuft sie nahtlos.
+.hero-reel {
   position: relative;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 0.6rem;
-  align-items: start;
+  display: flex;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: 0 0 1.5rem;
+  // Weicher Rand, damit die Kacheln aus dem Dunkel kommen und darin verschwinden.
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 
   @media (min-width: $bp-desktop) {
-    display: block;
-    min-height: 34rem;
+    grid-row: 1;
+    grid-column: 2;
+    padding: 0 1rem 0 0;
+    // Ohne eigene Höhe: die Spalten sind endlos lang und dürfen die Bühne
+    // nicht strecken — die Höhe gibt der Text links vor.
+    contain: size;
+    mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    // Leicht gekippt: die Wand wirkt wie ein Schaufenster, nicht wie eine Tabelle.
+    transform: rotate(-4deg) scale(1.12);
+    transform-origin: 60% 50%;
   }
 }
 
-.wall-frame {
-  display: block;
-  overflow: hidden;
-  border-radius: $radius-sm;
-  background: $surface-2;
-  color: inherit;
-  // Ein Rand in Wandfarbe trennt die Kacheln, wo sie sich überlappen —
-  // wie ausgeschnittene Abzüge, nicht wie schwebende Fenster.
-  box-shadow: 0 0 0 4px $surface;
-  transition: transform $transition-normal;
+.reel-col {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+  width: max-content;
+  animation: reel-x 60s linear infinite;
 
-  img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  &.wf-2 {
-    margin-top: 2.5rem;
-    border-radius: $radius;
-  }
-
-  &.wf-3,
-  &.wf-4,
-  &.wf-5 {
+  &.rc-2,
+  &.rc-3 {
     display: none;
   }
 
   @media (min-width: $bp-desktop) {
-    position: absolute;
-    margin: 0;
-    animation: wall-in 0.9s $ease-editorial backwards;
+    flex: 1 1 0;
+    flex-direction: column;
+    width: auto;
+    min-width: 0;
+    animation: reel-y 48s linear infinite;
 
-    &.wf-1 {
-      left: 0;
-      top: 8%;
-      width: 64%;
-      z-index: 2;
-      animation-delay: 0.05s;
+    &.rc-2,
+    &.rc-3 {
+      display: flex;
     }
 
-    &.wf-2 {
-      margin: 0;
-      right: 0;
-      top: 0;
-      width: 44%;
-      z-index: 1;
-      animation-delay: 0.2s;
-
-      img { aspect-ratio: 4 / 3; }
+    &.rc-2 {
+      animation-name: reel-y-rev;
+      animation-duration: 56s;
     }
 
-    &.wf-3 {
-      display: block;
-      right: 3%;
-      top: 44%;
-      width: 52%;
-      z-index: 3;
-      animation-delay: 0.35s;
-    }
-
-    &.wf-4 {
-      display: block;
-      left: 6%;
-      bottom: 0;
-      width: 36%;
-      z-index: 4;
-      border-radius: $radius;
-      animation-delay: 0.5s;
-
-      img { aspect-ratio: 1 / 1; }
-    }
-
-    &.wf-5 {
-      display: block;
-      right: 0;
-      bottom: -2%;
-      width: 26%;
-      z-index: 4;
-      border-radius: $radius;
-      animation-delay: 0.65s;
-
-      img { aspect-ratio: 3 / 4; }
-    }
-
-    &:hover,
-    &:focus-visible {
-      transform: translateY(-6px);
-      z-index: 5;
+    &.rc-3 {
+      animation-duration: 64s;
     }
   }
 }
 
-@keyframes wall-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
+// Läuft nicht, solange jemand darauf zeigt oder mit der Tastatur darin ist.
+.hero-reel:hover .reel-col,
+.hero-reel:focus-within .reel-col {
+  animation-play-state: paused;
+}
+
+.reel-track {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $bp-desktop) {
+    flex-direction: column;
   }
+}
+
+.reel-tile {
+  position: relative;
+  display: block;
+  width: min(72vw, 340px);
+  overflow: hidden;
+  border-radius: $radius-sm;
+  background: #222;
+  outline-offset: 3px;
+
+  @media (min-width: $bp-desktop) {
+    width: 100%;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    transition:
+      transform $transition-slow,
+      filter $transition-normal;
+    filter: saturate(0.92);
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    transform: scale(1.04);
+    filter: none;
+  }
+}
+
+.reel-cap {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  max-width: calc(100% - 1rem);
+  overflow: hidden;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #f2f2f2;
+  font-family: $font-mono;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  // Erst beim Zeigen: die Wand bleibt ruhig, der Name kommt auf Nachfrage.
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity $transition-fast,
+    translate $transition-fast;
+
+  .reel-tile:hover &,
+  .reel-tile:focus-visible & {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes reel-x {
+  to { transform: translateX(calc(-50% - 0.375rem)); }
+}
+
+@keyframes reel-y {
+  to { transform: translateY(calc(-50% - 0.375rem)); }
+}
+
+@keyframes reel-y-rev {
+  from { transform: translateY(calc(-50% - 0.375rem)); }
+  to { transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall-frame {
+  .reel-col {
     animation: none;
-    transition: none;
+  }
+
+  .hero-eyebrow .dot {
+    animation: none;
   }
 }
 
-.hero-chip {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
-  border-radius: $radius;
-  background: $surface-2;
-  line-height: 1.25;
-  color: $text;
+// ── Zusagen-Leiste unten auf der Bühne ───────────
+.hero-facts {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 
-  strong {
-    display: block;
-    font-size: 0.86rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  @media (min-width: $bp-desktop) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 1fr);
+    // Liegt über dem unteren Ende der gekippten Spalten und braucht darum Grund.
+    background: #141414;
   }
 
-  small {
-    display: block;
-    font-size: 0.75rem;
-    color: $text-mute;
+  li {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem clamp(1.25rem, 3vw, 1.5rem) 1.25rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #e6e6e6;
 
-    // Nur am Desktop in einer Zeile — mobil darf der Preis umbrechen.
+    & + li {
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    // Mobil zwei mal zwei: die dritte beginnt eine neue Zeile.
+    @media (max-width: $bp-desktop - 1) {
+      &:nth-child(3) {
+        border-left: 0;
+      }
+
+      &:nth-child(n + 3) {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
     @media (min-width: $bp-desktop) {
-      white-space: nowrap;
+      padding-inline: clamp(1.25rem, 2.2vw, 2rem);
+
+      &:first-child {
+        padding-left: clamp(1.25rem, 5vw, 4rem);
+      }
+    }
+  }
+}
+
+.fact-n {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  color: #8a8a8a;
+}
+
+// ══════════════════════════════════════════════
+// KUNDEN — Namen echter Betriebe als Laufband
+// ══════════════════════════════════════════════
+.clients {
+  padding: clamp(2.5rem, 6vw, 4rem) 0 clamp(1rem, 3vw, 2rem);
+  background: $surface;
+  overflow: hidden;
+}
+
+.clients-label {
+  @include container;
+  margin-bottom: 1.25rem;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $text-mute;
+}
+
+.clients-band {
+  display: flex;
+  width: max-content;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  animation: reel-x 40s linear infinite;
+
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+.clients-row {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+
+    // Trennpunkt zwischen den Namen, auch zwischen den beiden Hälften.
+    &::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin: 0 clamp(1.25rem, 3vw, 2.25rem);
+      border-radius: 50%;
+      background: $text-faint;
     }
   }
 
-  .chip-icon {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: $radius-sm;
-    background: $brand;
-    color: #fff;
-    flex: none;
-  }
+  a {
+    font-family: $font-display;
+    font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #b5b5b5;
+    transition: color $transition-fast;
 
-  @media (min-width: $bp-desktop) {
-    position: absolute;
-    left: 46%;
-    bottom: 4%;
-    z-index: 6;
-    box-shadow: 0 0 0 4px $surface;
+    &:hover,
+    &:focus-visible {
+      color: $text;
+    }
   }
+}
+
+// ══════════════════════════════════════════════
+// ABSCHNITTSNUMMERN
+// ══════════════════════════════════════════════
+// Jede Abschnittsmarke der Startseite trägt ihre Nummer, (01) bis (nn) —
+// die Seite liest sich wie ein Katalog. Die Zählung macht CSS; im Text
+// steht keine Nummer, die beim Umstellen falsch werden könnte.
+:host {
+  counter-reset: home-sec;
+}
+
+.section-label {
+  counter-increment: home-sec;
+
+  &::before {
+    content: "(" counter(home-sec, decimal-leading-zero) ")";
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    font-family: $font-mono;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: $text-mute;
+  }
+}
+
+// ══════════════════════════════════════════════
+// ABSCHLUSS — großes Laufband über der Box
+// ══════════════════════════════════════════════
+.cta-marquee {
+  display: flex;
+  width: max-content;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  animation: reel-x 30s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.cta-marquee-row {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  white-space: nowrap;
+  font-family: $font-display;
+  font-size: clamp(3rem, 11vw, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: $text;
+
+  span {
+    padding-right: 0.3em;
+  }
+}
+
+.cta-marquee-sep {
+  font-size: 0.45em;
+  color: $text-faint;
+}
+
+.final-cta {
+  overflow: hidden;
 }
 
 // ══════════════════════════════════════════════
@@ -928,24 +1126,9 @@
 // Ersatzwert in var(--p, …) — und der ist immer der ruhige Zustand.
 // Bewegt wird nur über translate/scale, nie über Layout-Eigenschaften.
 
-// 1. Collage: beim Wegscrollen driften die Kacheln auseinander, jede in
-//    ihre Richtung und mit eigenem Zoom. Fortschritt misst der ganze Hero.
+// 1. Hero: beim Wegscrollen hebt sich die Aussage leicht an.
+//    Fortschritt misst der ganze Hero.
 @media (min-width: $bp-desktop) {
-  .hero-wall .wall-frame {
-    translate: calc(var(--p, 0) * var(--dx, 0px)) calc(var(--p, 0) * var(--dy, 0px));
-    scale: calc(1 + var(--p, 0) * var(--ds, 0));
-  }
-
-  .wall-frame.wf-1 { --dx: -70px; --dy: -50px; --ds: 0.06; }
-  .wall-frame.wf-2 { --dx: 80px;  --dy: -130px; --ds: 0.1; }
-  .wall-frame.wf-3 { --dx: 110px; --dy: 20px;  --ds: 0.04; }
-  .wall-frame.wf-4 { --dx: -90px; --dy: 110px; --ds: 0.12; }
-  .wall-frame.wf-5 { --dx: 70px;  --dy: 160px; --ds: 0.08; }
-
-  .hero-wall .hero-chip {
-    translate: 0 calc(var(--p, 0) * 70px);
-  }
-
   .hero-copy {
     translate: 0 calc(var(--p, 0) * -40px);
   }

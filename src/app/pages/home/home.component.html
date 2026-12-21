@@ -1,60 +1,93 @@
 <!-- ────────────────────────────────────────────── -->
-<!-- HERO: helle Wand, echte Kundenseiten als Collage -->
+<!-- HERO: dunkle Bühne, echte Kundenseiten laufen durch -->
 <!-- ────────────────────────────────────────────── -->
+<!-- Die Seite bleibt hell; nur die Bühne ist dunkel und liegt eingelassen
+     unter der Kopfleiste. Rechts laufen drei Spalten mit Screenshots echter
+     Kundenseiten gegeneinander — jede Kachel führt zur Fallstudie. -->
 <section class="hero" ivScroll="leave">
-  <div class="container">
-    <div class="hero-stage">
-      <div class="hero-copy" @fadeIn>
-        <!-- Eine Überschrift aus zwei Zeilen: die kleine nennt Leistung und Ort
-             („Webdesign … Freiburg"), die große das Versprechen. -->
-        <h1 class="hero-heading">
-          <span class="hero-eyebrow">
-            <app-icon name="pin" />
-            {{ i18n.t('home.hero.eyebrow') }}
-          </span>
-          <span class="hero-title" [innerHTML]="i18n.t('home.hero.title')"></span>
-        </h1>
-        <p class="hero-lede">{{ i18n.t('home.hero.lede') }}</p>
+  <div class="hero-stage">
+    <div class="hero-copy" @fadeIn>
+      <!-- Eine Überschrift aus zwei Zeilen: die kleine nennt Leistung und Ort
+           („Webdesign … Freiburg"), die große das Versprechen. -->
+      <h1 class="hero-heading">
+        <span class="hero-eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          {{ i18n.t('home.hero.eyebrow') }}
+        </span>
+        <span class="hero-title" [innerHTML]="i18n.t('home.hero.title')"></span>
+      </h1>
+      <p class="hero-lede">{{ i18n.t('home.hero.lede') }}</p>
 
-        <div class="page-hero-actions">
-          <a [routerLink]="'/contact' | localize" class="btn btn-primary btn-large">
-            {{ i18n.t('cta.consult') }}
-            <app-icon name="arrow" />
-          </a>
-          <a [routerLink]="'/projects' | localize" class="btn btn-secondary btn-large">
-            {{ i18n.t('home.hero.cta2') }}
-          </a>
-        </div>
-
-        <ul class="hero-facts">
-          @for (key of trust; track key) {
-            <li><app-icon name="check" [stroke]="2.2" />{{ i18n.t(key) }}</li>
-          }
-        </ul>
-      </div>
-
-      <div class="hero-wall">
-        @for (p of wall; track p.slug; let i = $index) {
-          <a class="wall-frame" [class]="'wall-frame wf-' + (i + 1)" [routerLink]="['/projects', p.slug] | localize" [attr.aria-label]="p.title">
-            <img
-              [src]="p.image"
-              width="1440"
-              height="900"
-              [alt]="p.title"
-              [attr.fetchpriority]="i === 0 ? 'high' : null"
-              [attr.loading]="i === 0 ? null : 'lazy'"
-            />
-          </a>
-        }
-        <p class="hero-chip">
-          <span class="chip-icon"><app-icon name="monitor" [stroke]="2" /></span>
-          <span>
-            <strong>{{ i18n.t('home.hero.badge') }}</strong>
-            <small>{{ i18n.t('home.prod.web.title') }} · {{ i18n.tp('price.from', products[0].priceFrom) }}</small>
-          </span>
-        </p>
+      <div class="page-hero-actions">
+        <a [routerLink]="'/contact' | localize" class="btn btn-light btn-large">
+          {{ i18n.t('cta.consult') }}
+          <app-icon name="arrow" />
+        </a>
+        <a [routerLink]="'/projects' | localize" class="btn btn-outline-light btn-large">
+          {{ i18n.t('home.hero.cta2') }}
+        </a>
       </div>
     </div>
+
+    <div class="hero-reel">
+      @for (col of reel; track $index; let c = $index) {
+        <div class="reel-col" [class]="'reel-col rc-' + (c + 1)">
+          <!-- Zwei gleiche Hälften, damit die Spalte nahtlos weiterläuft.
+               Die zweite ist nur Bild — für Screenreader und Tastatur zählt die erste. -->
+          @for (half of [0, 1]; track half) {
+            <ul class="reel-track" [attr.aria-hidden]="half === 1 ? 'true' : null">
+              @for (t of col; track t.src) {
+                <li>
+                  <a
+                    class="reel-tile"
+                    [routerLink]="['/projects', t.slug] | localize"
+                    [attr.tabindex]="half === 1 ? -1 : null"
+                  >
+                    <img
+                      [src]="t.src"
+                      width="1440"
+                      height="900"
+                      [alt]="half === 1 ? '' : t.title"
+                      [attr.fetchpriority]="half === 0 && c === 1 && $first ? 'high' : null"
+                      [attr.loading]="half === 0 && $first ? null : 'lazy'"
+                    />
+                    <span class="reel-cap">{{ t.title }} · {{ i18n.ptx(t.slug, 'category', t.category) }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+
+    <ul class="hero-facts">
+      @for (key of trust; track key; let i = $index) {
+        <li>
+          <span class="fact-n">0{{ i + 1 }}</span>
+          {{ i18n.t(key) }}
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+
+<!-- ────────────────────────────────────────────── -->
+<!-- KUNDEN: die Namen echter Betriebe als Laufband -->
+<!-- ────────────────────────────────────────────── -->
+<section class="clients" [attr.aria-label]="i18n.t('home.clients.label')">
+  <p class="clients-label">{{ i18n.t('home.clients.label') }}</p>
+  <div class="clients-band">
+    @for (half of [0, 1]; track half) {
+      <ul class="clients-row" [attr.aria-hidden]="half === 1 ? 'true' : null">
+        @for (p of clients; track p.slug) {
+          <li>
+            <a [routerLink]="['/projects', p.slug] | localize" [attr.tabindex]="half === 1 ? -1 : null">{{ p.title }}</a>
+          </li>
+        }
+      </ul>
+    }
   </div>
 </section>
 
@@ -418,6 +451,17 @@
 <!-- ABSCHLUSS                                      -->
 <!-- ────────────────────────────────────────────── -->
 <section class="final-cta">
+  <!-- Großes Laufband über der Abschluss-Box — reine Dekoration,
+       derselbe Aufruf steht darunter als Knopf. -->
+  <div class="cta-marquee" aria-hidden="true">
+    @for (half of [0, 1]; track half) {
+      <p class="cta-marquee-row">
+        @for (n of [1, 2, 3]; track n) {
+          <span>{{ i18n.t('cta.consult') }}</span><span class="cta-marquee-sep">✦</span>
+        }
+      </p>
+    }
+  </div>
   <div class="container">
     <div class="cta-box">
       <div>

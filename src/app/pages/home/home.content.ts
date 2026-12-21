@@ -242,6 +242,11 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'See all packages',
     tr: 'Tüm paketleri gör',
   },
+  'home.clients.label': {
+    de: 'Betriebe, für die wir gebaut haben',
+    en: 'Businesses we have built for',
+    tr: 'İçin geliştirdiğimiz işletmeler',
+  },
   'home.ref.live': {
     de: 'Live ansehen',
     en: 'View live',

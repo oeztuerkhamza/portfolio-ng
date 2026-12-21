@@ -39,6 +39,14 @@ import { ReviewsComponent } from '../../shared/reviews/reviews.component';
 // die Bewegung steht im CSS. Ohne Skript bleibt die Seite im Endzustand.
 import { ScrollFxDirective } from '../../einladung/scroll-fx.directive';
 
+/** Eine Kachel im laufenden Hero: Screenshot einer echten Kundenseite. */
+interface ReelTile {
+  slug: string;
+  title: string;
+  category: string;
+  src: string;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -68,13 +76,45 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     .map((slug) => PROJECTS.find((p) => p.slug === slug))
     .filter((p): p is Project => !!p);
   /**
-   * Fünf echte Seiten als Collage im Kopf der Startseite — jede führt zur
-   * Fallstudie. Die Farbe der Startseite kommt aus diesen Bildern; die
-   * Oberfläche drumherum bleibt unbunt.
+   * Drei Spalten echter Kundenseiten, die im Hero gegeneinander laufen — jede
+   * Kachel führt zur Fallstudie. Die Farbe der Startseite kommt aus diesen
+   * Bildern; die Oberfläche drumherum bleibt unbunt.
    */
-  readonly wall = ['zerin-gold', 'praxis-gueltekin', 'bikehaus-freiburg', 'karaarslan-bike', 'dj-veys']
-    .map((slug) => PROJECTS.find((p) => p.slug === slug))
-    .filter((p): p is Project => !!p);
+  readonly reel: ReelTile[][] = ([
+    [
+      ['zerin-gold', 1],
+      ['praxis-gueltekin', 2],
+      ['bikehaus-freiburg', 3],
+      ['dj-veys', 1],
+      ['seelenfreunde-coaching', 2],
+    ],
+    [
+      ['bikehaus-freiburg', 1],
+      ['karaarslan-bike', 2],
+      ['zerin-gold', 3],
+      ['gkn-portraits', 1],
+      ['benlirad', 2],
+    ],
+    [
+      ['praxis-gueltekin', 1],
+      ['dj-veys', 2],
+      ['kulturplattform-freiburg', 1],
+      ['karaarslan-bike', 1],
+      ['gkn-portraits', 3],
+    ],
+  ] as [string, number][][]).map((col) =>
+    col
+      .map(([slug, n]) => {
+        const p = PROJECTS.find((x) => x.slug === slug);
+        if (!p) return undefined;
+        // Bild 1 ist p.image, die Varianten heißen …-2.webp / …-3.webp daneben.
+        const src = n === 1 ? p.image : p.image.replace(/\.webp$/, `-${n}.webp`);
+        return { slug: p.slug, title: p.title, category: p.category, src };
+      })
+      .filter((t): t is ReelTile => !!t),
+  );
+  /** Alle Kundenbetriebe mit eigener Live-Seite — Namen fürs Laufband unter dem Hero. */
+  readonly clients = PROJECTS.filter((p) => !!p.liveUrl);
   readonly updates = UPDATE_PACKAGES;
   readonly updateFrom = UPDATE_PRICE_FROM;
   /** Betrag im Zahlenformat der Sprache: 1690 → „1.690“. */
