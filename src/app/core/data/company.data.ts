@@ -20,6 +20,19 @@ export const COMPANY = {
 } as const;
 
 /**
+ * Google-Bewertungen laut Unternehmensprofil, abgelesen am 21.12.2026 bei
+ * Google Maps: 5,0 Sterne aus 20 Bewertungen. Beim nächsten Stand hier
+ * nachziehen — die Zahl steht sichtbar auf der Seite und muss stimmen.
+ * Liefert der Build frischere Werte (reviews.json, scripts/fetch-reviews.mjs),
+ * gehen die vor.
+ */
+export const GOOGLE_RATING = {
+  rating: 5.0,
+  total: 20,
+  url: 'https://www.google.com/maps?cid=14816308450386982705',
+} as const;
+
+/**
  * Erreichbarkeit. Muss Wort für Wort zu den Öffnungszeiten im
  * Google-Unternehmensprofil passen — weichen beide ab, glaubt Google keinem.
  * Die Anzeige steht in den Übersetzungen (`company.hours`), das Schema liest

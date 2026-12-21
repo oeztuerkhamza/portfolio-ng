@@ -247,6 +247,11 @@ export const HOME_CONTENT: Record<string, Entry> = {
     en: 'Businesses we have built for',
     tr: 'İçin geliştirdiğimiz işletmeler',
   },
+  'home.rating.count': {
+    de: '{p} Google-Bewertungen',
+    en: '{p} Google reviews',
+    tr: '{p} Google yorumu',
+  },
   'home.prod.kw': {
     de: 'Leistungen: Webdesign, Webentwicklung & SEO',
     en: 'Services: web design, development & SEO',

@@ -78,3 +78,13 @@
   padding: 0;
   a { text-decoration: none; }
 }
+
+// Google-Bewertung als Chip im Kopf — die Sterne in Googles Gelb.
+.town-rating {
+  color: inherit;
+
+  .stars {
+    color: #e8a600;
+    letter-spacing: 0.06em;
+  }
+}

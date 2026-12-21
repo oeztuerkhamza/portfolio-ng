@@ -27,6 +27,15 @@
           {{ i18n.t('home.hero.cta2') }}
         </a>
       </div>
+
+      <!-- Echte Zahl aus dem Google-Unternehmensprofil (GOOGLE_RATING),
+           führt zum Profil — Belege statt Behauptung. -->
+      <a class="hero-rating" [href]="rating.url" target="_blank" rel="noopener">
+        <span class="g" aria-hidden="true">G</span>
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        <strong>{{ ratingLabel() }}</strong>
+        <span class="rating-count">{{ i18n.tp('home.rating.count', rating.total) }}</span>
+      </a>
     </div>
 
     <div class="hero-reel">

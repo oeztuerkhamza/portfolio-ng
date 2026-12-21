@@ -42,6 +42,8 @@ export interface Town {
   near: string[];
   /** Regionsseite (Landkreis) statt einer einzelnen Stadt. */
   isRegion?: boolean;
+  /** Ausdehnung der Region für den Hinweis im Kopf, z. B. „Von Kehl bis Hausach". */
+  span?: string;
   /** Eigener <title>, wo die Suchanfragen von der Vorlage abweichen (Agentur, Region …). */
   seoTitle?: string;
 }
@@ -442,6 +444,7 @@ export const TOWNS: Town[] = [
   },
   {
     slug: 'titisee-neustadt',
+    h1: ['Webdesigner Titisee-Neustadt', 'Websites für Gastgeber im Hochschwarzwald'],
     districts: ['Langenordnach', 'Rudenberg', 'Schwärzenbach', 'Waldau'],
     name: 'Titisee-Neustadt',
     short: 'Titisee-Neustadt',
@@ -471,9 +474,61 @@ export const TOWNS: Town[] = [
         q: 'Betreuen Sie auch Hinterzarten, Schluchsee oder Lenzkirch?',
         a: 'Ja, der Hochschwarzwald gehört zu unserem Gebiet für Termine vor Ort.',
       },
+      {
+        q: 'Was kostet eine Website für eine Ferienwohnung oder ein Gasthaus im Hochschwarzwald?',
+        a: 'Eine Firmen-Website gibt es bei uns zum Festpreis, schriftlich vor Projektstart — mit Zimmern oder Speisekarte, Bildern, Anfahrt und Direktanfrage. Mehrsprachig für Gäste aus der Schweiz, Frankreich und den Niederlanden kalkulieren wir im kostenlosen Erstgespräch.',
+      },
+      {
+        q: 'Machen Sie auch SEO in Titisee-Neustadt?',
+        a: 'Ja. Zu jeder Website gehört bei uns Local SEO: saubere Seitenstruktur, Texte mit Ortsbezug, schnelle Ladezeiten und ein gepflegtes Google-Unternehmensprofil. Gesucht wird hier oft „Ferienwohnung Titisee“ oder „Restaurant Hinterzarten“ — genau darauf richten wir die Seiten aus.',
+      },
     ],
-    near: ['waldkirch', 'staufen'],
+    near: ['schwarzwald', 'waldkirch', 'staufen'],
     seoTitle: 'Webdesigner Titisee-Neustadt & Hochschwarzwald | Breisgau Digital',
+  },
+  {
+    slug: 'schwarzwald',
+    name: 'Schwarzwald',
+    short: 'Schwarzwald',
+    district: 'Hochschwarzwald & Schwarzwald-Baar',
+    region: 'Südbaden',
+    isRegion: true,
+    span: 'Von Titisee bis St. Georgen',
+    h1: ['Webagentur Schwarzwald', 'Webdesign von Titisee bis St. Georgen'],
+    km: 45,
+    minutes: 45,
+    lat: 48.02,
+    lng: 8.25,
+    intro:
+      'Webdesign, Webentwicklung und SEO für Gastgeber, Handwerk und Industrie im Schwarzwald — vom Hochschwarzwald bis Furtwangen, Triberg, St. Georgen und Königsfeld. Individuell programmiert statt Baukasten, zum Festpreis.',
+    local:
+      'Im Schwarzwald leben viele Betriebe von zwei Dingen: Gästen und Präzision. Hotels, Ferienwohnungen und Gasthäuser rund um Titisee, Schluchsee und Triberg werden auf dem Handy gefunden, verglichen und gebucht — wer eine eigene Website mit Direktanfrage hat, zahlt weniger Provision an Portale. Und zwischen Furtwangen, St. Georgen und Schramberg sitzen Feinmechanik, Uhren- und Zulieferbetriebe, die Fachkräfte und Kunden weit über die Region hinaus erreichen müssen: mit einer Website, die Leistungen, Referenzen und Stellenangebote klar zeigt. Im Hochschwarzwald kommen wir persönlich vorbei; im Schwarzwald-Baar-Kreis starten wir meist per Video und kommen zu Terminen, wenn es sinnvoll ist.',
+    focus: ['web', 'abo', 'cards'],
+    angles: {
+      web: 'Website, Relaunch oder Online-Shop — mehrsprachig für Gäste oder mit Karriereseite für Fachkräfte, gebaut für die Suchbegriffe Ihrer Region.',
+      abo: 'Hosting, Updates, Backups und kleine Änderungen zum festen Monatspreis — Ihre Website bleibt aktuell und sicher.',
+      cards: 'Bewertungskarten für Rezeption, Tisch oder Theke: Gäste bewerten noch während des Aufenthalts.',
+    },
+    faqs: [
+      {
+        q: 'Sind Sie eine Webagentur für den Schwarzwald?',
+        a: 'Wir sind ein kleines Team aus Freiburg. Im Hochschwarzwald — Titisee-Neustadt, Hinterzarten, Schluchsee, Lenzkirch — machen wir Termine vor Ort. Betriebe in Furtwangen, Triberg, St. Georgen, Königsfeld, Donaueschingen oder Blumberg betreuen wir per Video und kommen nach Absprache vorbei.',
+      },
+      {
+        q: 'Was kostet eine Website im Schwarzwald?',
+        a: 'Eine Firmen-Website gibt es bei uns zum Festpreis, schriftlich vor Projektstart. Mehrsprachigkeit, Buchungsanfrage oder Online-Shop kalkulieren wir nach dem kostenlosen Erstgespräch — ebenfalls schriftlich und bevor wir anfangen.',
+      },
+      {
+        q: 'Machen Sie auch SEO im Schwarzwald?',
+        a: 'Ja. Zu jeder Website gehört bei uns Local SEO: saubere Seitenstruktur, Texte mit Ortsbezug, schnelle Ladezeiten und ein gepflegtes Google-Unternehmensprofil. Gesucht wird meist mit Ortsnamen — „Ferienwohnung Triberg“, „Schreinerei St. Georgen“ — genau darauf bauen wir die Seiten.',
+      },
+      {
+        q: 'Können Sie eine bestehende Website modernisieren?',
+        a: 'Ja. Viele Seiten im Schwarzwald sind zehn Jahre alt und auf dem Handy kaum lesbar. Je nach Zustand reicht ein Homepage-Update zum Festpreis, oder wir bauen neu — das sagen wir Ihnen ehrlich im Erstgespräch.',
+      },
+    ],
+    near: ['titisee-neustadt', 'waldkirch', 'ortenau'],
+    seoTitle: 'Webagentur Schwarzwald – Webdesign & SEO | Breisgau Digital',
   },
   {
     slug: 'ortenau',
@@ -482,6 +537,7 @@ export const TOWNS: Town[] = [
     district: 'Ortenaukreis',
     region: 'Mittelbaden',
     isRegion: true,
+    span: 'Von Kehl bis Hausach',
     km: 60,
     minutes: 40,
     lat: 48.4,

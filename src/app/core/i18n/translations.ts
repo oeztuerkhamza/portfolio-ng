@@ -398,12 +398,12 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
 
   // ---- SEO meta (per page, per locale) -------------------------------------
   'seo.home.title': {
-    de: 'Webdesign & Webentwicklung Freiburg | IT-Agentur Breisgau Digital',
+    de: 'Webagentur Freiburg & Südbaden | IT-Agentur Breisgau Digital',
     en: 'Breisgau Digital — web design & development in Freiburg',
     tr: 'Breisgau Digital — Freiburg’da web tasarım ve geliştirme',
   },
   'seo.home.desc': {
-    de: 'Webdesign, Webentwicklung & SEO für Betriebe in Freiburg, der Ortenau und Südbaden: individuelle Websites, Shops und Web-Apps zum Festpreis. Persönlich vor Ort.',
+    de: 'Webagentur aus Freiburg: Webdesign, Webentwicklung & SEO für Betriebe in Südbaden, der Ortenau und im Schwarzwald. Festpreis, persönlich vor Ort — 5,0 ★ bei Google.',
     en: 'Web design, development and SEO for businesses in Freiburg, the Ortenau and southern Baden: custom websites, shops and web apps at a fixed price. In person.',
     tr: 'Freiburg, Ortenau ve Güney Baden’deki işletmeler için web tasarım, geliştirme ve SEO: özel web siteleri, mağazalar ve web uygulamaları, sabit fiyat. Yerinde hizmet.',
   },

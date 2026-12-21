@@ -22,7 +22,9 @@ import {
   formatAmount,
   whatsappUrl,
   SMART_HOME_ENABLED,
+  GOOGLE_RATING,
 } from '../../core/data/company.data';
+import reviewData from '../../core/data/reviews.json';
 import { fadeIn } from '../../core/animations/shared.animations';
 import { SeoService } from '../../core/seo/seo.service';
 import { breadcrumbSchema } from '../../core/seo/structured-data';
@@ -62,6 +64,22 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
 
   readonly company = COMPANY;
+  /**
+   * Google-Bewertung im Hero: frische Werte aus dem Build (reviews.json),
+   * sonst der von Hand gepflegte Stand in GOOGLE_RATING.
+   */
+  readonly rating = {
+    rating: reviewData.rating ?? GOOGLE_RATING.rating,
+    total: reviewData.total ?? GOOGLE_RATING.total,
+    url: GOOGLE_RATING.url,
+  };
+  /** „5,0" auf Deutsch und Türkisch, „5.0" auf Englisch. */
+  readonly ratingLabel = computed(() =>
+    this.rating.rating.toLocaleString(this.i18n.lang() === 'en' ? 'en-GB' : 'de-DE', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+  );
   readonly whatsapp = whatsappUrl();
   readonly products = PRODUCTS;
   readonly stats = STATS;

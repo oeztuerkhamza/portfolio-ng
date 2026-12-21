@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
 import { breadcrumbSchema } from '../../core/seo/structured-data';
-import { COMPANY, PRODUCTS, WEBSITE_PRICE_FROM, whatsappUrl, REVIEW_CARDS_ENABLED, SMART_HOME_ENABLED } from '../../core/data/company.data';
+import { COMPANY, PRODUCTS, WEBSITE_PRICE_FROM, whatsappUrl, REVIEW_CARDS_ENABLED, SMART_HOME_ENABLED, GOOGLE_RATING } from '../../core/data/company.data';
 import { MAINTENANCE_PRICE_FROM } from '../../core/data/maintenance.data';
 import { UPDATE_PACKAGES } from '../../core/data/homepage-update.data';
 import { PROJECTS } from '../../core/data/project.data';
@@ -77,10 +77,15 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
             <p class="section-subtitle">{{ t.intro }}</p>
             <ul class="chips town-facts">
               <li class="chip chip-outline"><app-icon name="pin" />
-                @if (t.isRegion) { Von Kehl bis Hausach } @else if (t.km) { rund {{ t.km }} km · ca. {{ t.minutes }} Min. ab Freiburg } @else { Unser Standort }
+                @if (t.isRegion) { {{ t.span }} } @else if (t.km) { rund {{ t.km }} km · ca. {{ t.minutes }} Min. ab Freiburg } @else { Unser Standort }
               </li>
               <li class="chip chip-outline"><app-icon name="user" /> Termine vor Ort</li>
               <li class="chip chip-outline"><app-icon name="euro" /> Festpreis, Wartung monatlich kündbar</li>
+              <li class="chip chip-outline">
+                <a class="town-rating" [href]="rating.url" target="_blank" rel="noopener">
+                  <span class="stars" aria-hidden="true">★★★★★</span> {{ ratingText }} · {{ rating.total }} Google-Bewertungen
+                </a>
+              </li>
             </ul>
             <div class="page-hero-actions">
               <a routerLink="/de/contact" fragment="anfrage" class="btn btn-primary btn-large">
@@ -263,6 +268,9 @@ export class TownComponent implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
   readonly company = COMPANY;
+  /** Google-Bewertung aus dem Unternehmensprofil — siehe GOOGLE_RATING. */
+  readonly rating = GOOGLE_RATING;
+  readonly ratingText = GOOGLE_RATING.rating.toLocaleString('de-DE', { minimumFractionDigits: 1 });
   readonly whatsapp = whatsappUrl();
   readonly town: Town | undefined = townBySlug(inject(ActivatedRoute).snapshot.paramMap.get('town') ?? '');
   readonly cards: Card[] = [...(this.town?.focus ?? [])]

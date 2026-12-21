@@ -149,6 +149,56 @@
   margin-top: 2.25rem;
 }
 
+// Google-Bewertung unter den Knöpfen: klein, aber mit echter Zahl.
+.hero-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0.85rem 0.5rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: $radius-sm;
+  color: #e6e6e6;
+  font-size: 0.86rem;
+  line-height: 1;
+  transition:
+    border-color $transition-fast,
+    background $transition-fast;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .g {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    color: #141414;
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+
+  .stars {
+    // Die einzige Farbe der Bühne: Googles Sterne sind gelb, so erkennt man sie.
+    color: #fbbc04;
+    letter-spacing: 0.08em;
+  }
+
+  strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .rating-count {
+    color: #b8b8b8;
+  }
+}
+
 // ── Die laufenden Spalten ────────────────────────
 // Mobil eine Reihe, die seitwärts läuft; ab Desktop drei Spalten, die
 // mittlere gegen die äußeren. Jede Spalte enthält ihre Kacheln zweimal,
