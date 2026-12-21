@@ -93,16 +93,16 @@ export function professionalServiceSchema(): Record<string, unknown> {
     ],
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Bissierstr. 16',
+      streetAddress: 'René-Schickele-Str. 34',
       addressLocality: 'Freiburg im Breisgau',
       addressRegion: 'Baden-Württemberg',
-      postalCode: '79114',
+      postalCode: '79117',
       addressCountry: 'DE',
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 47.999,
-      longitude: 7.842,
+      latitude: 47.9858,
+      longitude: 7.8986,
     },
     telephone: '+49 155 66859378',
     openingHoursSpecification: {

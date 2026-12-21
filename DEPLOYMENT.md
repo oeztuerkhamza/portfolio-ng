@@ -59,7 +59,7 @@ CMD ["node", "dist/breisgau-digital/server/server.mjs"]
    - Sitemap einreichen: `https://breisgau-digital.de/sitemap.xml`
 2. **Google Business Profil** anlegen (Webentwickler, Freiburg) — stärkster Hebel
    für lokale Sichtbarkeit. Adresse identisch zur Footer-/Schema-Adresse halten
-   (NAP-Konsistenz!): *Bissierstr. 16, 79114 Freiburg*.
+   (NAP-Konsistenz!): *René-Schickele-Str. 34, 79117 Freiburg*.
 3. **Rich Results Test**: https://search.google.com/test/rich-results
    → URL prüfen; `Person`, `ProfessionalService`, `BreadcrumbList`, `FAQPage`
    sollten erkannt werden.
