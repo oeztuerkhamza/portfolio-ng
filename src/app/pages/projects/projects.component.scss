@@ -213,3 +213,22 @@
     transform: none;
   }
 }
+
+// Auf dem Handy trägt die dünne Kontur nicht — die Zeile wird dort voll
+// gesetzt, im Orange-Verlauf des Logos.
+@media (max-width: 699.98px) {
+  .page-hero h1.section-title ::ng-deep em {
+    color: $accent-soft;
+    -webkit-text-stroke: 0;
+
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      background: linear-gradient(100deg, $accent-soft 0%, $accent 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      // Platz für Unterlängen (g, p), sonst schneidet der Verlauf sie ab.
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
+    }
+  }
+}
