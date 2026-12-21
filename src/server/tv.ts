@@ -1188,12 +1188,12 @@ function start(){if(started)return;started=true;slides.forEach(function(sl){if(s
 var fonts=document.fonts;if(fonts&&fonts.load)Promise.all([fonts.load('900 40px TVSans'),fonts.load('500 20px TVSans')]).then(start,start);
 setTimeout(start,3000);
 // Musik im Hintergrund: Titel der Reihe nach, jeder ganz geladen (der Service Worker hebt ihn auf), leise unter den Folien
-var M=T.m,au=null,mk=0,mfail=0,mblob='';
+var MU=T.m,au=null,mk=0,mfail=0,mblob='';
 function mwait(){['click','keydown','touchstart'].forEach(function(n){document.addEventListener(n,function g(){document.removeEventListener(n,g);if(au&&au.paused)au.play()})})}
-function mplay(){fetch(M.u[mk%M.u.length],{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+function mplay(){fetch(MU.u[mk%MU.u.length],{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
 if(mblob)URL.revokeObjectURL(mblob);mblob=URL.createObjectURL(b);au.src=mblob;mfail=0;var p=au.play();if(p&&p.catch)p.catch(mwait)})
-.catch(function(){mfail++;mk++;setTimeout(mplay,mfail<M.u.length?2000:60000)})}
-if(M&&M.u&&M.u.length&&window.fetch&&window.URL){au=new Audio();au.volume=M.v;au.onended=function(){mk++;mplay()};mplay()}
+.catch(function(){mfail++;mk++;setTimeout(mplay,mfail<MU.u.length?2000:60000)})}
+if(MU&&MU.u&&MU.u.length&&window.fetch&&window.URL){au=new Audio();au.volume=MU.v;au.onended=function(){mk++;mplay()};mplay()}
 // Abgleich: neuer Stempel → neu laden; ohne Netz bleibt alles, wie es ist, und ein Punkt unten rechts leuchtet
 var off=document.getElementById('off'),born=Date.now();
 function check(){var x=new XMLHttpRequest();x.open('GET','/api/tv/'+T.slug);x.timeout=15000;
