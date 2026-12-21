@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, test } from 'node:test';
+import ts from 'typescript';
 import { localize, type MenuData } from './menus';
 import { VIDEO_PATH, VIDEO_TYPES } from './storage';
 import { mediaList, mergeItems, mergeOffers, mergePlaylists } from './tv-api';
@@ -112,6 +113,53 @@ describe('Fotos und Videos mit Zeit auf dem Bildschirm', () => {
   });
   test('Video mit Sekunden trägt data-s', () => {
     assert.ok(html.includes('<section class="slide video" data-i="1" data-s="12"><video'));
+  });
+});
+
+/**
+ * Skript der Tafel: alle Teile stehen in einer Funktion. Hieß eine Variable zweimal gleich (var M = Rand und
+ * var M = Musik), überschrieb die zweite die erste, und ohne Musik liefen die Palace-Tafeln aus dem Bildschirm
+ * (21.12.2026). Darum: in keinem Gültigkeitsbereich darf ein Name doppelt vergeben sein.
+ */
+describe('Skript der Tafel', () => {
+  const html = renderTvScreen({ slug: 'palace', name: 'Palace', n: 1, stamp: 'x', cfg: tvConfig({ screens: [{}] }), menu: null, videos: [] });
+  const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).join('\n');
+
+  /** Namen aus var und function je Funktion (wie JavaScript sie hochzieht), ohne die inneren Funktionen. */
+  function duplicates(src: string): string[] {
+    const file = ts.createSourceFile('tafel.js', src, ts.ScriptTarget.ES2015, true, ts.ScriptKind.JS);
+    const found: string[] = [];
+    const scope = (body: ts.Node): void => {
+      const seen = new Map<string, string>();
+      const add = (name: string, kind: string): void => {
+        const before = seen.get(name);
+        // var x zweimal mit Wert, oder var x neben function x: der spätere überschreibt den früheren
+        if (before) found.push(`${name} (${before} + ${kind})`);
+        seen.set(name, kind);
+      };
+      const walk = (n: ts.Node): void => {
+        if (ts.isFunctionDeclaration(n)) {
+          if (n.name) add(n.name.text, 'function');
+          scope(n);
+          return;
+        }
+        if (ts.isFunctionExpression(n) || ts.isArrowFunction(n)) return scope(n);
+        if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && (n.parent.flags & ts.NodeFlags.BlockScoped) === 0) add(n.name.text, 'var');
+        ts.forEachChild(n, walk);
+      };
+      ts.forEachChild(body === file ? file : (body as ts.FunctionLikeDeclaration).body ?? body, walk);
+    };
+    scope(file);
+    return found;
+  }
+
+  test('kein Name doppelt in einem Gültigkeitsbereich', () => {
+    assert.ok(code.includes('function layout('), 'Skript gefunden');
+    assert.deepEqual(duplicates(code), []);
+  });
+
+  test('der Test erkennt den Fehler vom 21.12.2026', () => {
+    assert.deepEqual(duplicates('(function(){var M=40;function f(){return M}var M=T.m})()'), ['M (var + var)']);
   });
 });
 
@@ -625,7 +673,7 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum
     assert.ok(dunkel.includes('<div class="logo"><img src="https://x.de/logo.webp" alt=""></div>'), 'Antrazit zeigt nur das Zeichen wie bisher');
   });
 
-  test('Stempel: nur Bildschirme mit goldenen Seiten tragen die Fassung der Gestaltung', () => {
+  test('Stempel: jeder Bildschirm trägt die Fassung des Codes, goldene die der Gestaltung', () => {
     const items = [{ page: 'm' }];
     const mk = (look: string) => tvConfig({ pages: [{ id: 'm', look, cols: [[0]] }], screens: [{ items }] });
     const stamp = (look: string): string => screenStamp(mk(look), 0, 'm', []);
@@ -637,8 +685,10 @@ describe('Seitenart „gold" (Divan): schwarz, Gold, Rot, wechselnde Fotos, kaum
         .digest('hex')
         .slice(0, 16);
     };
-    assert.equal(stamp('dark'), manual('dark'), 'ohne goldene Seiten bleibt der Stempel wie vor der Fassung');
+    // Seit 21.12.2026 auch ohne goldene Seiten: sonst erreicht eine Korrektur im Skript die Fernseher nie
+    assert.notEqual(stamp('dark'), manual('dark'), 'ohne goldene Seiten geht die Fassung des Codes ein');
     assert.notEqual(stamp('gold'), manual('gold'), 'mit goldenen Seiten geht die Fassung ein');
+    assert.notEqual(stamp('dark'), stamp('gold'));
   });
 
   test('Stempel: prices ein- oder ausschalten lädt den Fernseher neu', () => {
