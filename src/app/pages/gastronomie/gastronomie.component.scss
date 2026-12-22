@@ -203,13 +203,9 @@
   gap: 2rem 1.5rem;
   list-style: none;
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (min-width: $bp-desktop) {
-    grid-template-columns: repeat(4, 1fr);
-  }
+  // Eine Referenz: schmal und mittig statt halbe Breite links.
+  grid-template-columns: minmax(0, 360px);
+  justify-content: center;
 }
 
 .ga-ref {
@@ -277,35 +273,6 @@
   margin-top: 0.75rem;
   font-weight: 600;
   font-size: 0.92rem;
-}
-
-// ── Druck ─────────────────────────────────────────────────
-
-.ga-print-head {
-  margin-top: clamp(4rem, 8vw, 6rem);
-}
-
-.ga-prints {
-  display: grid;
-  gap: 2rem 1.5rem;
-  list-style: none;
-
-  @media (min-width: $bp-desktop) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.ga-print-shot {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid $rule-soft;
-  border-radius: $radius;
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
 }
 
 // ── Nutzen ────────────────────────────────────────────────
@@ -613,7 +580,6 @@
   margin: 0 auto;
 }
 
-.ga-tv,
 .ga-phone {
   position: absolute;
   margin: 0;
@@ -630,19 +596,9 @@
   }
 }
 
-.ga-tv {
-  top: 0;
-  right: 0;
-  width: 54%;
-  aspect-ratio: 9 / 16;
-  border: 10px solid #1d1d1f;
-  border-radius: 10px;
-  transform: rotate(2deg);
-}
-
 .ga-phone {
   bottom: 0;
-  left: 6%;
+  left: 30%;
   width: 40%;
   aspect-ratio: 1 / 2;
   border: 8px solid #0b0b0c;
@@ -664,13 +620,8 @@
 .ga-dish-1 {
   top: 4%;
   left: 0;
+  width: 44%;
   transform: rotate(-7deg);
-}
-
-.ga-dish-2 {
-  bottom: 6%;
-  right: 4%;
-  transform: rotate(6deg);
 }
 
 .ga-bubble {
@@ -694,17 +645,17 @@
 }
 
 .ga-bubble-1 {
-  top: 42%;
-  left: 30%;
+  top: 24%;
+  right: 0;
 }
 
 .ga-bubble-2 {
   bottom: 0;
-  right: 22%;
+  right: 8%;
 }
 
-// Schmale Bildschirme: nur Handy, zwei Gerichte und der Bewertungs-Hinweis –
-// Menüboard und Sprach-Hinweis würden das Handy verdecken.
+// Schmale Bildschirme: nur Handy, ein Gericht und der Bewertungs-Hinweis –
+// der Sprach-Hinweis würde das Handy verdecken.
 @media (max-width: #{$bp-tablet - 1px}) {
   .ga-stage {
     height: auto;
@@ -712,7 +663,6 @@
     max-width: 420px;
   }
 
-  .ga-tv,
   .ga-bubble-1 {
     display: none;
   }
@@ -734,11 +684,6 @@
     left: -2%;
   }
 
-  .ga-dish-2 {
-    bottom: 16%;
-    right: -2%;
-  }
-
   .ga-bubble {
     font-size: 0.8rem;
   }
@@ -758,7 +703,6 @@
     animation: ga-float 7s ease-in-out infinite;
   }
 
-  .ga-dish-2,
   .ga-bubble-2 {
     animation-delay: -3.5s;
   }

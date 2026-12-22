@@ -11,9 +11,8 @@ import { GASTRONOMIE_CONTENT } from './gastronomie.content';
 
 /**
  * Seite /gastronomie: QR-Speisekarte, TV-Menüboard, Druckkarte und Website für
- * Restaurants und Imbisse als drei Pakete mit Preisen, dazu Referenzen aus
- * Freiburg. Die Bilder liegen unter assets/images/gastro/ (Palace-Bildschirm,
- * Sichelschmiede, Druckkarte Freiburger Kebap) und assets/images/speisekarte/.
+ * Restaurants und Imbisse als drei Pakete mit Preisen, dazu die Referenz aus
+ * Freiburg. Die Bilder liegen unter assets/images/gastro/ und assets/images/speisekarte/.
  */
 @Component({
   selector: 'app-gastronomie',
@@ -31,12 +30,12 @@ export class GastronomieComponent implements OnInit {
   readonly plans = GASTRO_PLANS;
   readonly extras = GASTRO_EXTRAS;
 
-  /** Nutzen für den Wirt; Bilder unter assets/images/gastro/nutzen-*.webp, 600 × 300 (Ausschnitte aus Divan und Palace). */
+  /** Nutzen für den Wirt; Bilder unter assets/images/gastro/ (Divan). */
   readonly gains: { id: string; icon: string; img: string; w: number; h: number }[] = [
     { id: 'find', icon: 'search', img: 'nutzen-finden-foto.webp', w: 800, h: 400 },
     { id: 'happy', icon: 'chat', img: 'nutzen-sicher-foto.webp', w: 800, h: 400 },
     { id: 'reviews', icon: 'star', img: 'nutzen-bewertung-foto.webp', w: 800, h: 400 },
-    { id: 'queue', icon: 'clock', img: 'nutzen-theke-foto.webp', w: 800, h: 400 },
+    { id: 'queue', icon: 'clock', img: 'hero-grill.webp', w: 480, h: 360 },
   ];
 
   /**
@@ -78,15 +77,6 @@ export class GastronomieComponent implements OnInit {
    */
   readonly refs: { id: string; img: string; w: number; h: number; menu: string; site?: string }[] = [
     { id: 'divan', img: 'gastro/divan-website.webp', w: 600, h: 800, menu: 'divan', site: 'https://www.divan-freiburg.de/' },
-    { id: 'palace', img: 'gastro/palace-tv.webp', w: 540, h: 960, menu: 'palace' },
-    { id: 'fk', img: 'gastro/freiburger-kebap-druck.webp', w: 720, h: 1021, menu: 'freiburger-kebap' },
-    { id: 'sichel', img: 'gastro/sichelschmiede.webp', w: 540, h: 1168, menu: 'sichelschmiede' },
-  ];
-  /** Druckarbeiten; Bilder unter assets/images/gastro/druck-<img>.webp (1200 × 900). */
-  readonly prints = [
-    { id: 'fk', img: 'freiburger-kebap' },
-    { id: 'palace', img: 'palace' },
-    { id: 'sichel', img: 'sichelschmiede' },
   ];
   readonly origin = SeoService.ORIGIN;
 

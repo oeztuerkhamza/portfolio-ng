@@ -157,9 +157,9 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
     tr: 'Divan’da meze tabağı, yanında QR menüden açıklama, alerjen ve katkı maddeleriyle 14 numaralı yemek',
   },
   'ga.gain.queue.alt': {
-    de: 'Kebap-Bowl von Freiburger Kebap, dazu ein Ausschnitt aus dem TV-Menüboard von Palace Food mit Preisen',
-    en: 'Kebab bowl from Freiburger Kebap, with a detail of Palace Food’s TV menu board with prices',
-    tr: 'Freiburger Kebap’tan kebap kâsesi, yanında Palace Food’un TV menü panosundan fiyatlı bir kesit',
+    de: 'Gemischte Grillplatte im Divan mit Salaten und Soße auf rot gestreifter Tischdecke',
+    en: 'Mixed grill platter at Divan with salads and sauce on a red striped tablecloth',
+    tr: 'Divan’da kırmızı çizgili örtü üstünde salata ve sosla karışık ızgara tabağı',
   },
   'ga.gain.queue.t': { de: 'Schneller an der Theke', en: 'Faster at the counter', tr: 'Tezgâhta daha hızlı' },
   'ga.gain.queue.d': {
@@ -339,58 +339,6 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
     en: 'The homepage in 15 languages, with fire effects and the restaurant’s own photos – plus the QR menu with more than 200 dishes and drinks.',
     tr: '15 dilde, ateş efektli ve restoranın kendi fotoğraflarıyla web sitesi – ayrıca 200’den fazla yemek ve içecekli QR menü.',
   },
-  'ga.ref.palace.t': { de: 'Palace Food', en: 'Palace Food', tr: 'Palace Food' },
-  'ga.ref.palace.tag': { de: 'TV-Menüboard · QR-Speisekarte', en: 'TV menu board · QR menu', tr: 'TV menü panosu · QR menü' },
-  'ga.ref.palace.d': {
-    de: 'Hochkant-Bildschirme über der Theke und die QR-Karte am Tisch – aus denselben Daten.',
-    en: 'Portrait screens above the counter and the QR menu on the table – from the same data.',
-    tr: 'Tezgâhın üstünde dikey ekranlar ve masada QR menü – aynı veriden.',
-  },
-  'ga.ref.fk.t': { de: 'Freiburger Kebap', en: 'Freiburger Kebap', tr: 'Freiburger Kebap' },
-  'ga.ref.fk.tag': { de: 'Druckkarte · TV · QR-Speisekarte', en: 'Printed menu · TV · QR menu', tr: 'Basılı menü · TV · QR menü' },
-  'ga.ref.fk.d': {
-    de: 'Die Papierkarte neu gesetzt, dazu Menüvideos für die Bildschirme und die QR-Karte.',
-    en: 'The paper menu redesigned, plus menu videos for the screens and the QR menu.',
-    tr: 'Kâğıt menü yeniden düzenlendi; ekranlar için menü videoları ve QR menü.',
-  },
-  'ga.ref.sichel.t': { de: 'Sichelschmiede', en: 'Sichelschmiede', tr: 'Sichelschmiede' },
-  'ga.ref.sichel.tag': { de: 'QR-Speisekarte im Stil des Hauses', en: 'QR menu in the house style', tr: 'Mekânın tarzında QR menü' },
-  'ga.ref.sichel.d': {
-    de: 'Hotel und Restaurant in der Altstadt: Hauskarte, Herbst- und Wildkarte mit den Nummern der Papierkarte.',
-    en: 'Hotel and restaurant in the old town: house menu, autumn and game menus with the paper menu’s numbers.',
-    tr: 'Eski şehirde otel ve restoran: kâğıt menünün numaralarıyla ev menüsü, sonbahar ve av menüsü.',
-  },
-
-  'ga.print.label': { de: 'Druck', en: 'Print', tr: 'Baskı' },
-  'ga.print.title': {
-    de: 'Auch auf Papier,<br /><em>passend zur QR-Karte</em>.',
-    en: 'On paper too,<br /><em>matching the QR menu</em>.',
-    tr: 'Kâğıtta da,<br /><em>QR menüyle uyumlu</em>.',
-  },
-  'ga.print.sub': {
-    de: 'Speisekarten und QR-Karten für den Tisch im Stil des Hauses – mit denselben Gerichten, Nummern und Preisen wie die digitale Karte. Sie erhalten druckfertige A4-PDFs innerhalb von 2 Wochen; den Druck berechnen wir nach Auflage und Qualität.',
-    en: 'Menus and QR table cards in the house style – with the same dishes, numbers and prices as the digital menu. You receive print-ready A4 PDFs within 2 weeks; printing is priced by quantity and quality.',
-    tr: 'Mekânın tarzında menüler ve masa için QR kartları – dijital menüyle aynı yemekler, numaralar ve fiyatlar. 2 hafta içinde baskıya hazır A4 PDF olarak teslim edilir; baskı ücreti adet ve kaliteye göre hesaplanır.',
-  },
-  'ga.print.fk.tag': { de: 'Speisekarte · QR-Karte', en: 'Menu · QR card', tr: 'Menü · QR kartı' },
-  'ga.print.fk.d': {
-    de: 'Die ganze Karte auf drei Seiten mit Fotos, dazu eine QR-Karte im Visitenkartenformat für die Tische.',
-    en: 'The whole menu on three pages with photos, plus a business-card-sized QR card for the tables.',
-    tr: 'Tüm menü fotoğraflarla üç sayfada; masalar için kartvizit boyutunda bir QR kartı.',
-  },
-  'ga.print.palace.tag': { de: 'QR-Karte · 15 Sprachen', en: 'QR card · 15 languages', tr: 'QR kartı · 15 dil' },
-  'ga.print.palace.d': {
-    de: 'Tischkarte in Anthrazit und Grün: QR-Code zur Speisekarte, alle 15 Sprachen auf einen Blick.',
-    en: 'Table card in charcoal and green: QR code to the menu, all 15 languages at a glance.',
-    tr: 'Antrasit ve yeşil masa kartı: menüye giden QR kod, 15 dil bir bakışta.',
-  },
-  'ga.print.sichel.tag': { de: 'Speisekarte A4 · 12 Seiten', en: 'A4 menu · 12 pages', tr: 'A4 menü · 12 sayfa' },
-  'ga.print.sichel.d': {
-    de: 'Herbst- und Wildkarte, Hauskarte, Weine und Getränke im Stil des Hauses – mit Allergenen und QR-Code zur Karte in 15 Sprachen.',
-    en: 'Autumn and game menus, house menu, wines and drinks in the house style – with allergens and a QR code to the menu in 15 languages.',
-    tr: 'Mekânın tarzında sonbahar ve av menüsü, ev menüsü, şaraplar ve içecekler – alerjen bilgisi ve 15 dilde menüye giden QR kodla.',
-  },
-
   'ga.steps.label': { de: 'Ablauf', en: 'How it works', tr: 'Süreç' },
   'ga.steps.title': { de: 'Von der Papierkarte<br /><em>auf alle Kanäle</em>.', en: 'From the paper menu<br /><em>to every channel</em>.', tr: 'Kâğıt menüden<br /><em>tüm kanallara</em>.' },
   'ga.step1.t': { de: 'Karte schicken', en: 'Send your menu', tr: 'Menünüzü gönderin' },

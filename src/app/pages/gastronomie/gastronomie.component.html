@@ -27,14 +27,10 @@
     </div>
 
     <div class="ga-stage" aria-hidden="true">
-      <figure class="ga-tv">
-        <img src="/assets/images/gastro/hero-tv.webp" width="405" height="720" alt="" fetchpriority="high" />
-      </figure>
       <figure class="ga-phone">
         <img src="/assets/images/gastro/hero-handy.webp" width="390" height="780" alt="" fetchpriority="high" />
       </figure>
       <img class="ga-dish ga-dish-1" src="/assets/images/gastro/hero-grill.webp" width="480" height="360" alt="" />
-      <img class="ga-dish ga-dish-2" src="/assets/images/gastro/hero-box.webp" width="480" height="360" alt="" />
       <span class="ga-bubble ga-bubble-1">Français · 中文 · <bdi lang="ar">العربية</bdi> · +12</span>
       <span class="ga-bubble ga-bubble-2"><app-icon name="star" /> {{ i18n.t('ga.bubble.review') }}</span>
     </div>
@@ -47,9 +43,6 @@
     <p>{{ i18n.t('ga.proof') }}</p>
     <ul>
       <li>Divan Ocakbaşı</li>
-      <li>Palace Food</li>
-      <li>Freiburger Kebap</li>
-      <li>Sichelschmiede</li>
     </ul>
   </div>
 </section>
@@ -364,31 +357,6 @@
               {{ i18n.t('ga.ref.open') }} <app-icon name="arrow" />
             </a>
           </p>
-        </li>
-      }
-    </ul>
-
-    <header class="sec-head sec-head-center ga-print-head">
-      <p class="section-label">{{ i18n.t('ga.print.label') }}</p>
-      <h2 class="section-title" [innerHTML]="i18n.t('ga.print.title')"></h2>
-      <p class="section-subtitle">{{ i18n.t('ga.print.sub') }}</p>
-    </header>
-    <ul class="ga-prints">
-      @for (d of prints; track d.id) {
-        <li class="ga-ref">
-          <figure class="ga-print-shot">
-            <img
-              [src]="'/assets/images/gastro/druck-' + d.img + '.webp'"
-              width="1200"
-              height="900"
-              loading="lazy"
-              decoding="async"
-              [alt]="i18n.t('ga.ref.' + d.id + '.t') + ' – ' + i18n.t('ga.print.' + d.id + '.tag')"
-            />
-          </figure>
-          <p class="ga-ref-tag">{{ i18n.t('ga.print.' + d.id + '.tag') }}</p>
-          <h3 class="ga-ref-name">{{ i18n.t('ga.ref.' + d.id + '.t') }}</h3>
-          <p class="ga-ref-text">{{ i18n.t('ga.print.' + d.id + '.d') }}</p>
         </li>
       }
     </ul>
