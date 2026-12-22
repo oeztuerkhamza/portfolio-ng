@@ -50,10 +50,12 @@
         <p class="fact-k">{{ i18n.t('common.role') }}</p>
         <p class="fact-v">{{ i18n.ptx(p.slug, 'role', p.role) }}</p>
       </div>
-      <div>
-        <p class="fact-k">{{ i18n.t('common.period') }}</p>
-        <p class="fact-v">{{ p.duration }}</p>
-      </div>
+      @if (p.duration) {
+        <div>
+          <p class="fact-k">{{ i18n.t('common.period') }}</p>
+          <p class="fact-v">{{ p.duration }}</p>
+        </div>
+      }
       @if (p.liveUrl) {
         <a [href]="p.liveUrl" target="_blank" rel="noopener" class="btn btn-secondary">
           {{ i18n.t('common.live') }} <app-icon name="arrow" />

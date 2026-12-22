@@ -398,7 +398,7 @@ Das Ergebnis ist sichtbar: Die Seite gilt als Referenz für den Betrieb, und Zer
       '/assets/images/zerin-gold-3.webp',
     ],
     role: 'Solo Developer & Designer',
-    duration: '2025 – Heute',
+    duration: '',
     demo: {
       type: 'image',
       url: 'https://zerin-gold.de',

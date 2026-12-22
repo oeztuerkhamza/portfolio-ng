@@ -396,7 +396,7 @@ figure.case-visual {
     }
 
     .btn {
-      grid-column: auto;
+      grid-column: 4; // bleibt rechts, auch ohne Zeitraum
       margin: 0;
     }
   }
