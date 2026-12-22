@@ -120,7 +120,6 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
   // ---- Common (extra) ------------------------------------------------------
   'common.live': { de: 'Live ansehen', en: 'View live', tr: 'Canlı gör' },
   'common.role': { de: 'Rolle', en: 'Role', tr: 'Rol' },
-  'common.period': { de: 'Zeitraum', en: 'Period', tr: 'Süre' },
 
   // ---- Projects list -------------------------------------------------------
   'projects.label': {

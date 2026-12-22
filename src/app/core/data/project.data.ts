@@ -30,7 +30,6 @@ export interface Project {
   techStack: { name: string; icon: string }[];
   screenshots: string[];
   role: string;
-  duration: string;
   /** Drives the interactive browser/phone-frame demo. */
   demo?: ProjectDemo;
 }
@@ -80,7 +79,6 @@ Dazu kommt, was ein Laden sonst von Hand erledigt: Alle vier Stunden gleicht ein
       '/assets/images/bikehaus-3.webp',
     ],
     role: 'Full-Stack Developer & Architekt',
-    duration: '2026/3 – Heute',
     demo: {
       type: 'image',
       url: 'https://bikehausfreiburg.com',
@@ -130,7 +128,6 @@ Rund um den Showroom steht, was Vertrauen schafft: der Reparatur-Service mit Ter
       '/assets/images/benlirad-3.webp',
     ],
     role: 'Konzept, Entwicklung & Betrieb',
-    duration: '2025 – Heute',
     demo: {
       type: 'image',
       url: 'https://benlirad.de',
@@ -186,7 +183,6 @@ Das Besondere an diesem Projekt: Es ist die Probe aufs Exempel. Dieselbe Plattfo
       '/assets/images/karaarslan-bike-3.webp',
     ],
     role: 'Full-Stack Developer & Architekt',
-    duration: '2026 – Heute',
     demo: {
       type: 'image',
       url: 'https://karaarslan-bike.de',
@@ -235,7 +231,6 @@ Was bei solcher Software den Unterschied macht, liegt unter der Oberfläche: Ein
     ],
     screenshots: ['/assets/images/diflux-1.png'],
     role: 'Full-Stack Developer',
-    duration: '2025 – 2026',
     demo: {
       type: 'image',
       screens: ['/assets/images/diflux-1.png'],
@@ -286,7 +281,6 @@ Das Ergebnis: weniger Telefon, keine Doppelbuchungen, und eine Seite, die in der
       '/assets/images/gkn-portraits-3.webp',
     ],
     role: 'Full-Stack Developer & Designer',
-    duration: '2026 – Heute',
     demo: {
       type: 'image',
       url: 'https://gknportraits.de',
@@ -342,7 +336,6 @@ Betrieben wird die Seite auf einem eigenen Server mit automatisch erneuertem Zer
       '/assets/images/dj-veys-3.webp',
     ],
     role: 'Full-Stack Developer & Designer',
-    duration: '2026',
     demo: {
       type: 'image',
       url: 'https://dj-veys.de',
@@ -398,7 +391,6 @@ Das Ergebnis ist sichtbar: Die Seite gilt als Referenz für den Betrieb, und Zer
       '/assets/images/zerin-gold-3.webp',
     ],
     role: 'Solo Developer & Designer',
-    duration: '',
     demo: {
       type: 'image',
       url: 'https://zerin-gold.de',
@@ -450,7 +442,6 @@ Ergebnis: 93 auffindbare Seiten, die Ärztin, Praxis und Sprechzeiten für Suchm
       '/assets/images/praxis-gueltekin-3.webp',
     ],
     role: 'Full-Stack Developer & Designer',
-    duration: '2026',
     demo: {
       type: 'image',
       url: 'https://www.praxis-gueltekin.de',
@@ -500,7 +491,6 @@ Jedes Angebot hat seine eigene Seite mit genau einem nächsten Schritt. Die Term
       '/assets/images/seelenfreunde-coaching-3.webp',
     ],
     role: 'Konzept, Design & Umsetzung',
-    duration: '2026',
     demo: {
       type: 'image',
       url: 'https://seelenfreunde-coaching.de',
@@ -556,7 +546,6 @@ Weil ein Verein auf Jahre plant, ist die Technik darunter auf Wartbarkeit gebaut
       '/assets/images/kulturplattform-3.webp',
     ],
     role: 'Full-Stack Developer',
-    duration: '2025 – Heute',
     demo: {
       type: 'image',
       url: 'https://kulturplattformfreiburg.org',
