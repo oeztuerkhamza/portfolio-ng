@@ -85,6 +85,10 @@ export class LeistungenComponent implements OnInit {
     { qKey: 'leist.faq3.q', aKey: 'leist.faq3.a' },
     { qKey: 'leist.faq4.q', aKey: 'leist.faq4.a' },
     { qKey: 'leist.faq5.q', aKey: 'leist.faq5.a' },
+    { qKey: 'leist.faq6.q', aKey: 'leist.faq6.a' },
+    { qKey: 'leist.faq7.q', aKey: 'leist.faq7.a' },
+    { qKey: 'leist.faq8.q', aKey: 'leist.faq8.a' },
+    { qKey: 'leist.faq9.q', aKey: 'leist.faq9.a' },
   ];
 
   constructor() {

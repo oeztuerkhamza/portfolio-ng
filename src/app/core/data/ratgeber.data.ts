@@ -403,21 +403,22 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Schritt 2: Das Angebot mit Festpreis',
         p: [
           'Nach dem Gespräch bekommen Sie ein schriftliches Angebot. Darin steht, welche Seiten entstehen, welche Funktionen dazugehören, was Sie liefern und was wir liefern — und ein fester Preis. Dabei bleibt es, auch wenn wir länger brauchen als geplant.',
-          `Eine neue Firmen-Website beginnt bei uns bei ${eur(WEBSITE_PRICE_FROM)}. Was den Preis nach oben bewegt, sind selten die Seiten selbst, sondern Funktionen wie Terminbuchung oder Shop, weitere Sprachen und Texte, die noch geschrieben werden müssen. Im Angebot steht auch ein Zieltermin für den Start. Er hängt vor allem davon ab, wie schnell Inhalte vorliegen.`,
+          `Eine neue Firmen-Website beginnt bei uns bei ${eur(WEBSITE_PRICE_FROM)}. Was den Preis nach oben bewegt, sind selten die Seiten selbst, sondern Funktionen wie Terminbuchung oder Shop und weitere Sprachen. Im Angebot steht auch ein Zieltermin für den Start. Er hängt vor allem davon ab, wie schnell Inhalte vorliegen.`,
+          'Bezahlt wird in zwei Teilen: 50 % bei Auftrag, 50 %, wenn die Website online ist.',
         ],
       },
       {
         h: 'Schritt 3: Struktur und Inhalte',
         p: [
           'Bevor gestaltet wird, legen wir fest, welche Seiten es gibt und was auf jeder steht. Für die meisten kleinen Betriebe reichen wenige Seiten: Start, Leistungen, über uns, Kontakt, dazu Impressum und Datenschutz. Wer in mehreren Orten gefunden werden will oder sehr unterschiedliche Leistungen anbietet, bekommt dafür eigene Seiten — mit eigenem Text, nicht mit kopiertem.',
-          'An dieser Stelle hängen die meisten Projekte, und zwar nicht an der Technik, sondern an den Texten. Deshalb fragen wir früh danach. Sie müssen keine fertigen Texte schreiben. Stichpunkte reichen, oder wir führen ein kurzes Gespräch und schreiben daraus. Wichtig ist nur, dass die Inhalte von Ihnen kommen: Niemand kennt Ihren Betrieb besser.',
+          'An dieser Stelle hängen die meisten Projekte, und zwar nicht an der Technik, sondern an den Texten. Deshalb fragen wir früh danach. Sie müssen keine fertigen Texte schreiben. Stichpunkte reichen, oder wir führen ein kurzes Gespräch und schreiben daraus. Bei einer neuen Website ist das im Festpreis enthalten, bei den Update-Paketen kostet es einen Aufpreis, den wir vorher nennen. Wichtig ist nur, dass die Inhalte von Ihnen kommen: Niemand kennt Ihren Betrieb besser.',
         ],
       },
       {
         h: 'Schritt 4: Entwurf und Korrekturen',
         p: [
           'Sie sehen den Entwurf nicht als Bild, sondern als echte Seite unter einer Vorschau-Adresse. So prüfen Sie ihn gleich auf dem eigenen Handy, dort, wo die meisten Ihrer Kunden die Seite später öffnen.',
-          'Korrekturen sammeln Sie am besten in einer Nachricht statt in zehn einzelnen. Wie viele Korrekturrunden enthalten sind, steht im Angebot. Größere Änderungen am Umfang — etwa eine zusätzliche Funktion — besprechen wir vorher, damit der Festpreis ein Festpreis bleibt.',
+          'Korrekturen sammeln Sie am besten in einer Nachricht statt in zehn einzelnen. Bei einer neuen Website sind zwei Korrekturrunden enthalten. Größere Änderungen am Umfang — etwa eine zusätzliche Funktion — besprechen wir vorher, damit der Festpreis ein Festpreis bleibt.',
         ],
       },
       {
@@ -462,7 +463,7 @@ export const RATGEBER: RatgeberArticle[] = [
       {
         h: 'Häufige Fragen',
         p: [
-          'Muss ich die Texte selbst schreiben? Nein. Stichpunkte oder ein Gespräch genügen, daraus schreiben wir. Sie lesen am Ende gegen und geben frei.',
+          'Muss ich die Texte selbst schreiben? Nein. Stichpunkte oder ein Gespräch genügen, daraus schreiben wir: bei einer neuen Website im Festpreis, bei den Update-Paketen gegen Aufpreis. Sie lesen am Ende gegen und geben frei.',
           'Kann ich die Seite später selbst ändern? Das klären wir vorher. Für Inhalte, die sich oft ändern — Speisekarte, Angebote, Termine — bauen wir einen einfachen Bereich zum Selbstpflegen. Für den Rest gibt es die Wartung, monatlich kündbar.',
           'Kommen Sie auch außerhalb von Freiburg vorbei? Ja, in Südbaden: im Breisgau, in der Ortenau und im Schwarzwald.',
         ],

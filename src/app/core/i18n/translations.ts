@@ -383,6 +383,46 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
     en: 'On request we build in a simple content management system so you can update text, images and content yourself — without technical knowledge and without having to call us.',
     tr: 'İsterseniz basit bir içerik yönetim sistemi (CMS) ekliyoruz; metinleri, görselleri ve içerikleri kendiniz güncelleyebilirsiniz — teknik bilgi gerekmeden ve bizi aramadan.',
   },
+  'leist.faq6.q': {
+    de: 'Wer schreibt die Texte?',
+    en: 'Who writes the copy?',
+    tr: 'Metinleri kim yazıyor?',
+  },
+  'leist.faq6.a': {
+    de: 'Bei einer neuen Website wir, im Festpreis enthalten. Stichpunkte oder ein kurzes Gespräch genügen, Sie lesen gegen und geben frei. Bei den Update-Paketen schreiben wir Texte auf Wunsch gegen Aufpreis, den wir Ihnen vorher nennen.',
+    en: 'For a new website we do, included in the fixed price. Bullet points or a short conversation are enough; you proofread and approve. For the update packages we write copy on request for an extra fee, which we tell you in advance.',
+    tr: 'Yeni bir web sitesinde biz yazıyoruz, sabit fiyata dahil. Birkaç madde ya da kısa bir görüşme yeterli; siz okuyup onaylıyorsunuz. Güncelleme paketlerinde metin yazımı isteğe bağlı ve ek ücretli; tutarı önceden söylüyoruz.',
+  },
+  'leist.faq7.q': {
+    de: 'Wann muss ich zahlen?',
+    en: 'When do I pay?',
+    tr: 'Ödemeyi ne zaman yapıyorum?',
+  },
+  'leist.faq7.a': {
+    de: 'Bei neuen Websites und Update-Paketen zahlen Sie 50 % bei Auftrag und 50 %, wenn die Website online ist.',
+    en: 'For new websites and update packages you pay 50% when you place the order and 50% once the website is online.',
+    tr: 'Yeni web sitelerinde ve güncelleme paketlerinde %50 siparişte, %50 site yayına girince ödenir.',
+  },
+  'leist.faq8.q': {
+    de: 'Wie viele Korrekturrunden sind enthalten?',
+    en: 'How many revision rounds are included?',
+    tr: 'Kaç düzeltme turu dahil?',
+  },
+  'leist.faq8.a': {
+    de: 'Bei einer neuen Website und beim Update Standard zwei. Größere Änderungen am Umfang besprechen wir vorher, damit der Festpreis ein Festpreis bleibt.',
+    en: 'Two for a new website and for Update Standard. We discuss larger changes in scope beforehand, so the fixed price stays fixed.',
+    tr: 'Yeni bir web sitesinde ve Update Standard paketinde iki tur. Kapsamı büyüten değişiklikleri önceden konuşuyoruz; böylece sabit fiyat sabit kalıyor.',
+  },
+  'leist.faq9.q': {
+    de: 'Was kosten Domain und Hosting?',
+    en: 'What do the domain and hosting cost?',
+    tr: 'Alan adı ve sunucu ne kadar tutuyor?',
+  },
+  'leist.faq9.a': {
+    de: 'Beides kommt zum Festpreis dazu. Die Domain läuft auf Ihren Namen und kostet meist 10 bis 20 € im Jahr. Das Hosting können Sie selbst buchen, meist für wenige Euro im Monat, oder uns überlassen: ab 25 € im Monat mit SSL, täglichen Backups und Updates, monatlich kündbar.',
+    en: 'Both come on top of the fixed price. The domain is registered in your name and usually costs €10 to €20 a year. You can book hosting yourself, usually for a few euros a month, or leave it to us: from €25 a month including SSL, daily backups and updates, cancellable monthly.',
+    tr: 'İkisi de sabit fiyata ek olarak ödenir. Alan adı sizin adınıza kayıtlıdır ve genelde yılda 10–20 € tutar. Sunucuyu ayda genelde birkaç euroya kendiniz alabilir ya da bize bırakabilirsiniz: SSL, günlük yedek ve güncellemeler dahil ayda 25 €’dan, aylık iptal edilebilir.',
+  },
   // cta
   'leist.cta.title': {
     de: 'Lassen Sie uns Ihr Projekt<br /><em>besprechen.</em>',
