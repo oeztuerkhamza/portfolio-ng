@@ -269,7 +269,7 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
   'ga.price': { de: '{p} €', en: '€{p}', tr: '{p} €' },
   'ga.once': { de: 'einmalig', en: 'one-off', tr: 'tek seferlik' },
   'ga.monthly': { de: 'danach {p} € im Monat', en: 'then €{p} a month', tr: 'sonra aylık {p} €' },
-  'ga.term': { de: 'Monatlich kündbar', en: 'Cancel monthly', tr: 'Her ay iptal edilebilir' },
+  'ga.term': { de: 'Laufzeit 12 Monate', en: '12-month term', tr: 'Sözleşme süresi 12 ay' },
   'ga.nomonthly': { de: 'Keine Monatsgebühr', en: 'No monthly fee', tr: 'Aylık ücret yok' },
   'ga.cta.request': { de: 'Paket anfragen', en: 'Request this package', tr: 'Paketi talep et' },
 

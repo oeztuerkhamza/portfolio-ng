@@ -80,7 +80,7 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
                 @if (t.isRegion) { {{ t.span }} } @else if (t.km) { rund {{ t.km }} km · ca. {{ t.minutes }} Min. ab Freiburg } @else { Unser Standort }
               </li>
               <li class="chip chip-outline"><app-icon name="user" /> Termine vor Ort</li>
-              <li class="chip chip-outline"><app-icon name="euro" /> Festpreis, Wartung monatlich kündbar</li>
+              <li class="chip chip-outline"><app-icon name="euro" /> Festpreis, Wartung auf Wunsch</li>
               <li class="chip chip-outline">
                 <a class="town-rating" [href]="rating.url" target="_blank" rel="noopener">
                   <span class="stars" aria-hidden="true">★★★★★</span> {{ ratingText }} · {{ rating.total }} Google-Bewertungen
@@ -166,7 +166,7 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
                 @for (u of updates; track u.name) {
                   <li>Homepage-Update {{ u.name }}: {{ u.price }} €, fertig in {{ u.days }} Werktagen</li>
                 }
-                <li>Wartung und Pflege: ab {{ priceCare }} € im Monat, monatlich kündbar</li>
+                <li>Wartung und Pflege: ab {{ priceCare }} € im Monat, Laufzeit 12 Monate</li>
               </ul>
               <p class="town-text">Shop, Online-Buchung oder mehrere Sprachen kalkulieren wir nach dem Erstgespräch einzeln. Wovon der Preis abhängt, steht im Ratgeber: <a routerLink="/de/ratgeber/website-kosten-freiburg">Was kostet eine Website für einen kleinen Betrieb in Freiburg?</a></p>
             </div>

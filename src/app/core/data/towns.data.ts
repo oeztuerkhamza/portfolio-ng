@@ -500,7 +500,7 @@ export const TOWNS: Town[] = [
     faqs: [
       {
         q: 'Wie viel kostet eine Website für einen kleinen Betrieb in Lahr?',
-        a: 'Eine Firmen-Website gibt es bei uns zum Festpreis, schriftlich vor Projektstart. Hosting, Updates und kleine Änderungen übernehmen wir danach auf Wunsch zum festen Monatspreis — monatlich kündbar.',
+        a: 'Eine Firmen-Website gibt es bei uns zum Festpreis, schriftlich vor Projektstart. Hosting, Updates und kleine Änderungen übernehmen wir danach auf Wunsch zum festen Monatspreis, Laufzeit 12 Monate.',
       },
       {
         q: 'Machen Sie Termine vor Ort in Lahr?',
