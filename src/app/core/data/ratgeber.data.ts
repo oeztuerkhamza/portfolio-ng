@@ -107,17 +107,17 @@ export const RATGEBER: RatgeberArticle[] = [
   },
   {
     slug: 'fallstudie-bikehaus-freiburg',
-    title: 'Bikehaus Freiburg: von 30 auf 210 Google-Bewertungen — und ein Verleih, der online läuft',
+    title: 'Bikehaus Freiburg: von 30 auf über 250 Google-Bewertungen — und ein Verleih, der online läuft',
     seoTitle: 'Fallstudie Bikehaus Freiburg: Website, Verleih & Warenwirtschaft',
     description:
-      'Wie ein Freiburger Fahrradgeschäft Ankauf, Verkauf und Verleih in einer Plattform bündelt — mit öffentlicher Website in zwölf Sprachen, Online-Buchung und inzwischen 210 Google-Bewertungen.',
+      'Wie ein Freiburger Fahrradgeschäft Ankauf, Verkauf und Verleih in einer Plattform bündelt — mit öffentlicher Website in zwölf Sprachen, Online-Buchung und inzwischen über 250 Google-Bewertungen.',
     published: '2026-10-23',
     minutes: 5,
     image: '/assets/images/bikehaus.webp',
     project: 'bikehaus-freiburg',
     town: 'freiburg',
     lead:
-      'Bikehaus Freiburg kauft gebrauchte Räder an, macht sie fertig, verkauft und vermietet sie. Für all das gibt es heute eine eigene Plattform. Seit Projektstart ist die Zahl der Google-Bewertungen von 30 auf 210 gestiegen — und der Verleih wird online gebucht und bezahlt.',
+      'Bikehaus Freiburg kauft gebrauchte Räder an, macht sie fertig, verkauft und vermietet sie. Für all das gibt es heute eine eigene Plattform. Seit Projektstart ist die Zahl der Google-Bewertungen von 30 auf über 250 gestiegen — und der Verleih wird online gebucht und bezahlt.',
     sections: [
       {
         h: 'Die Ausgangslage',
@@ -138,10 +138,10 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
       {
-        h: 'Von 30 auf 210 Bewertungen',
+        h: 'Von 30 auf über 250 Bewertungen',
         p: [
           'Bewertungen kommen nicht von der Website allein. Sie kommen von zufriedenen Kunden, die im richtigen Moment gefragt werden — und die den Weg zum Google-Profil schnell finden. Beides lässt sich unterstützen: mit einem gepflegten Profil, mit einer Website, die auf das Profil verweist, und mit Abläufen, in denen die Frage nach der Bewertung nicht vergessen wird.',
-          'Heute steht Bikehaus Freiburg mit 210 Bewertungen bei Google. Für einen einzelnen Laden ist das ein Vorsprung, den die Konkurrenz in der Karte sieht — und den Kunden sehen, bevor sie anrufen.',
+          'Heute steht Bikehaus Freiburg mit über 250 Bewertungen bei Google. Für einen einzelnen Laden ist das ein Vorsprung, den die Konkurrenz in der Karte sieht — und den Kunden sehen, bevor sie anrufen.',
         ],
       },
       {
@@ -596,7 +596,7 @@ export const RATGEBER: RatgeberArticle[] = [
         p: [
           'Bewertungen sind das, was Suchende zuerst sehen und was Google in die Bekanntheit einrechnet. Gekaufte oder selbst geschriebene Bewertungen sind keine Abkürzung: Sie verstoßen gegen die Richtlinien von Google und gegen das Wettbewerbsrecht, und Google löscht sie. Auch Belohnungen für Bewertungen sind nach den Google-Richtlinien nicht erlaubt.',
           'Erlaubt und wirksam ist, zufriedene Kunden im richtigen Moment zu fragen — und ihnen den Weg leicht zu machen. Ein direkter Link zum Bewertungsformular, ein QR-Code an der Kasse oder in der Rechnung, eine kurze Nachricht nach dem Auftrag. Wichtig ist, alle zu fragen und nicht nur die, von denen man ein gutes Urteil erwartet.',
-          'Wie viel das ausmachen kann, zeigt Bikehaus Freiburg: Seit Projektstart ist die Zahl der Google-Bewertungen dort von 30 auf 210 gestiegen. Nicht durch einen Trick, sondern weil die Frage nach der Bewertung fester Teil der Abläufe wurde.',
+          'Wie viel das ausmachen kann, zeigt Bikehaus Freiburg: Seit Projektstart ist die Zahl der Google-Bewertungen dort von 30 auf über 250 gestiegen. Nicht durch einen Trick, sondern weil die Frage nach der Bewertung fester Teil der Abläufe wurde.',
           'Antworten Sie auf Bewertungen, kurz und persönlich. Bei Kritik sachlich bleiben, nicht rechtfertigen und, wenn es passt, ein Gespräch anbieten. Mitlesende Kunden achten mehr auf die Antwort als auf die Kritik.',
         ],
       },
