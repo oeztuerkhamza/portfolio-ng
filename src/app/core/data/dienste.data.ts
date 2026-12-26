@@ -160,7 +160,7 @@ export const DIENSTE: Dienst[] = [
         h: 'Was es kostet',
         p: [
           `Eine kompakte Firmen-Website beginnt bei ${eur(WEBSITE_PRICE_FROM)} zum Festpreis. Ein Shop, eine Buchung oder ein Verleih ist darüber hinaus eigene Software, deren Umfang sehr verschieden sein kann. Deshalb kalkulieren wir ihn erst nach dem kostenlosen Erstgespräch einzeln — schriftlich und bevor wir anfangen.`,
-          'Danach fallen Domain und Hosting an, meist wenige Euro im Monat. Wartung gibt es auf Wunsch als Monatspaket, monatlich kündbar.',
+          'Danach fallen Domain und Hosting an, meist wenige Euro im Monat. Wartung gibt es auf Wunsch zum festen Monatspreis, Laufzeit 12 Monate.',
         ],
       },
     ],
@@ -259,7 +259,7 @@ export const DIENSTE: Dienst[] = [
       },
       {
         q: 'Übernehmen Sie auch Hosting und Betreuung nach dem Relaunch?',
-        a: `Auf Wunsch ja, ab ${eur(wart('basis').monthly)} im Monat, monatlich kündbar. Pflicht ist das nicht.`,
+        a: `Auf Wunsch ja, ab ${eur(wart('basis').monthly)} im Monat, Laufzeit 12 Monate. Pflicht ist das nicht.`,
       },
     ],
     articles: ['homepage-update-oder-neue-website', 'wordpress-baukasten-oder-individuell', 'homepage-erstellen-lassen-ablauf'],

@@ -148,7 +148,7 @@ export function professionalServiceSchema(): Record<string, unknown> {
         ...(SMART_HOME_ENABLED
           ? [offer('Smart Home & Automatisierung', 'Heizung, Licht und Zutritt für Läden, Praxen, Büros und Ferienwohnungen — funkbasiert und lokal gesteuert.')]
           : []),
-        offer('Website-Wartung', 'Hosting, Updates, Backups und kleine Änderungen zum festen Monatspreis, monatlich kündbar.', MAINTENANCE_PRICE_FROM, 'MON'),
+        offer('Website-Wartung', 'Hosting, Updates, Backups und kleine Änderungen zum festen Monatspreis, Laufzeit 12 Monate.', MAINTENANCE_PRICE_FROM, 'MON'),
       ],
     },
   };

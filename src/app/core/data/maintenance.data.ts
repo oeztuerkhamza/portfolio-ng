@@ -1,7 +1,7 @@
 import { price } from './catalog';
 
 /**
- * Website-Wartung — drei Pakete zum Monatspreis, monatlich kündbar.
+ * Website-Wartung — drei Pakete zum Monatspreis, Laufzeit 12 Monate.
  *
  * Preise kommen aus catalog.json (Schlüssel `wart.*`, im Admin-Portal unter
  * „Fiyatlar“ pflegbar). Texte: `wart.plan.<id>.name` / `.for` / `.p1`…`.pN`
