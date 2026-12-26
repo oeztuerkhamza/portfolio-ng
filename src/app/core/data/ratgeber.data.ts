@@ -67,7 +67,7 @@ export const RATGEBER: RatgeberArticle[] = [
           `Homepage-Update Start (bis zu 3 Seiten aktualisiert, Handy-Ansicht, Impressum und Datenschutz auf Stand): ${eur(upd('start').price)}, fertig in ${upd('start').days} Werktagen`,
           `Homepage-Update Standard (bis zu 5 Seiten neu gestaltet, Basis-SEO, Google-Profil geprüft): ${eur(upd('standard').price)}, fertig in ${upd('standard').days} Werktagen`,
           `Homepage-Update Komplett (Relaunch mit bis zu 10 Seiten, Ratgeber-Bereich und zwei Ortsseiten): ${eur(upd('komplett').price)}, fertig in ${upd('komplett').days} Werktagen`,
-          `Wartung und Pflege: ${eur(wart('basis').monthly)}, ${eur(wart('pflege').monthly)} oder ${eur(wart('plus').monthly)} im Monat, monatlich kündbar`,
+          `Wartung und Pflege: ${eur(wart('basis').monthly)}, ${eur(wart('pflege').monthly)} oder ${eur(wart('plus').monthly)} im Monat, Laufzeit 12 Monate`,
         ],
       },
       {
@@ -233,7 +233,7 @@ export const RATGEBER: RatgeberArticle[] = [
       },
       {
         h: 'Was es bei uns kostet',
-        p: ['Drei Pakete, monatlich kündbar, ohne Einrichtungsgebühr:'],
+        p: ['Drei Pakete, Laufzeit 12 Monate, ohne Einrichtungsgebühr:'],
         list: [
           `Basis, ${eur(wart('basis').monthly)} im Monat: Hosting auf deutschem Server mit SSL, tägliche Backups, Sicherheits- und Software-Updates, Überwachung mit Alarm. Für alle, die ihre Inhalte selbst pflegen.`,
           `Pflege, ${eur(wart('pflege').monthly)} im Monat: alles aus Basis, dazu bis zu 30 Minuten Änderungen im Monat, ein monatlicher Bericht zu Besuchern und Suchanfragen und Antwort innerhalb eines Werktags.`,
@@ -464,7 +464,7 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Häufige Fragen',
         p: [
           'Muss ich die Texte selbst schreiben? Nein. Stichpunkte oder ein Gespräch genügen, daraus schreiben wir: bei einer neuen Website im Festpreis, bei den Update-Paketen gegen Aufpreis. Sie lesen am Ende gegen und geben frei.',
-          'Kann ich die Seite später selbst ändern? Das klären wir vorher. Für Inhalte, die sich oft ändern — Speisekarte, Angebote, Termine — bauen wir einen einfachen Bereich zum Selbstpflegen. Für den Rest gibt es die Wartung, monatlich kündbar.',
+          'Kann ich die Seite später selbst ändern? Das klären wir vorher. Für Inhalte, die sich oft ändern — Speisekarte, Angebote, Termine — bauen wir einen einfachen Bereich zum Selbstpflegen. Für den Rest gibt es die Wartung, Laufzeit 12 Monate.',
           'Kommen Sie auch außerhalb von Freiburg vorbei? Ja, in Südbaden: im Breisgau, in der Ortenau und im Schwarzwald.',
         ],
       },
@@ -536,7 +536,7 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Was auf Dauer anfällt',
         p: [
           'Vergleichen Sie nicht nur den Preis zum Start, sondern die ersten drei bis fünf Jahre. Beim Baukasten zahlen Sie laufend die Miete, und wer mehr Funktionen will, landet schnell im teureren Tarif. Bei WordPress kommen Hosting, gegebenenfalls kostenpflichtige Plugins und Themes und vor allem die Zeit für Updates dazu — Ihre eigene oder die eines Dienstleisters.',
-          'Bei einer programmierten Seite ist der Start meist teurer, die laufenden Kosten sind dafür überschaubar: Hosting, Domain und, wenn gewünscht, eine Wartung. Unsere Wartung ist monatlich kündbar. Welche Rechnung für Ihren Betrieb aufgeht, lässt sich im Erstgespräch ehrlich durchrechnen.',
+          'Bei einer programmierten Seite ist der Start meist teurer, die laufenden Kosten sind dafür überschaubar: Hosting, Domain und, wenn gewünscht, eine Wartung. Unsere Wartung hat eine Laufzeit von 12 Monaten. Welche Rechnung für Ihren Betrieb aufgeht, lässt sich im Erstgespräch ehrlich durchrechnen.',
         ],
       },
       {

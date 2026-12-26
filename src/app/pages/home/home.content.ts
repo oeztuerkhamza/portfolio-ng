@@ -194,9 +194,9 @@ export const HOME_CONTENT: Record<string, Entry> = {
   },
   'home.faq2.q': { de: 'Muss ich monatlich etwas zahlen?', en: 'Do I have to pay monthly?', tr: 'Aylık ödeme yapmam gerekiyor mu?' },
   'home.faq2.a': {
-    de: 'Nach dem Festpreis fallen bei einer Website nur Domain und Hosting an, meist wenige Euro im Monat. Wartung und Änderungen gibt es auf Wunsch als Monatspaket, monatlich kündbar — Pflicht ist das nicht.',
-    en: 'After the fixed price, a website only adds domain and hosting, usually a few euros a month. Maintenance and changes are available as a monthly plan you can cancel any month — nothing mandatory.',
-    tr: 'Sabit fiyattan sonra web sitesinde yalnızca alan adı ve barındırma eklenir, genellikle ayda birkaç euro. Bakım ve değişiklikler her ay iptal edilebilen aylık paket olarak sunulur — zorunlu değildir.',
+    de: 'Nach dem Festpreis fallen bei einer Website nur Domain und Hosting an, meist wenige Euro im Monat. Wartung und Änderungen gibt es auf Wunsch zum festen Monatspreis, Laufzeit 12 Monate. Pflicht ist das nicht.',
+    en: 'After the fixed price, a website only adds domain and hosting, usually a few euros a month. Maintenance and changes are available at a fixed monthly price with a 12-month term. They are optional.',
+    tr: 'Sabit fiyattan sonra web sitesinde yalnızca alan adı ve barındırma eklenir, genellikle ayda birkaç euro. Bakım ve değişiklikler isteğe bağlı olarak sabit aylık fiyatla sunulur, sözleşme süresi 12 aydır. Zorunlu değildir.',
   },
   'home.faq3.q': { de: 'Wie schnell geht das?', en: 'How long does it take?', tr: 'Ne kadar sürer?' },
   'home.faq3.a': {
