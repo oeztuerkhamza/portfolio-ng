@@ -419,9 +419,9 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
     tr: 'Alan adı ve sunucu ne kadar tutuyor?',
   },
   'leist.faq9.a': {
-    de: 'Beides kommt zum Festpreis dazu. Die Domain läuft auf Ihren Namen und kostet meist 10 bis 20 € im Jahr. Das Hosting können Sie selbst buchen, meist für wenige Euro im Monat, oder uns überlassen: ab 25 € im Monat mit SSL, täglichen Backups und Updates, monatlich kündbar.',
-    en: 'Both come on top of the fixed price. The domain is registered in your name and usually costs €10 to €20 a year. You can book hosting yourself, usually for a few euros a month, or leave it to us: from €25 a month including SSL, daily backups and updates, cancellable monthly.',
-    tr: 'İkisi de sabit fiyata ek olarak ödenir. Alan adı sizin adınıza kayıtlıdır ve genelde yılda 10–20 € tutar. Sunucuyu ayda genelde birkaç euroya kendiniz alabilir ya da bize bırakabilirsiniz: SSL, günlük yedek ve güncellemeler dahil ayda 25 €’dan, aylık iptal edilebilir.',
+    de: 'Beides kommt zum Festpreis dazu. Die Domain läuft auf Ihren Namen und kostet meist 10 bis 20 € im Jahr. Das Hosting können Sie selbst buchen, meist für wenige Euro im Monat, oder uns überlassen: ab 25 € im Monat mit SSL, täglichen Backups und Updates, Laufzeit 12 Monate.',
+    en: 'Both come on top of the fixed price. The domain is registered in your name and usually costs €10 to €20 a year. You can book hosting yourself, usually for a few euros a month, or leave it to us: from €25 a month including SSL, daily backups and updates, 12-month term.',
+    tr: 'İkisi de sabit fiyata ek olarak ödenir. Alan adı sizin adınıza kayıtlıdır ve genelde yılda 10–20 € tutar. Sunucuyu ayda genelde birkaç euroya kendiniz alabilir ya da bize bırakabilirsiniz: SSL, günlük yedek ve güncellemeler dahil ayda 25 €’dan, sözleşme süresi 12 ay.',
   },
   // cta
   'leist.cta.title': {

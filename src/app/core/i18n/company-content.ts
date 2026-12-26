@@ -33,9 +33,9 @@ export const COMPANY_TRANSLATIONS: Record<string, Entry> = {
     tr: 'Web siteniz sürekli bakımda mı?',
   },
   'wart.banner.text': {
-    de: 'Hosting, Updates, Backups und kleine Änderungen — ab {p} € im Monat, monatlich kündbar.',
-    en: 'Hosting, updates, backups and small changes — from €{p} a month, cancel monthly.',
-    tr: 'Barındırma, güncellemeler, yedekler ve küçük değişiklikler — aylık {p} €’dan, her ay iptal edilebilir.',
+    de: 'Hosting, Updates, Backups und kleine Änderungen — ab {p} € im Monat, Laufzeit 12 Monate.',
+    en: 'Hosting, updates, backups and small changes — from €{p} a month, 12-month term.',
+    tr: 'Barındırma, güncellemeler, yedekler ve küçük değişiklikler — aylık {p} €’dan, sözleşme süresi 12 ay.',
   },
   'wart.cta.view': {
     de: 'Wartung ansehen',
