@@ -109,7 +109,7 @@ export const DIENSTE: Dienst[] = [
       },
       {
         q: 'Schreiben Sie auch die Texte?',
-        a: 'Auf Wunsch gegen Aufpreis. Gute Texte kommen aber meist von Ihnen: Sie kennen Ihre Kundschaft. Wir bringen sie in die Form, die bei Google und auf dem Handy funktioniert.',
+        a: 'Ja. Bei einer neuen Website ist das im Festpreis enthalten, bei den Update-Paketen kostet es einen Aufpreis, den wir vorher nennen. Die Inhalte kommen von Ihnen, denn Sie kennen Ihre Kundschaft: Stichpunkte genügen. Wir bringen sie in die Form, die bei Google und auf dem Handy funktioniert.',
       },
     ],
     articles: ['local-seo-suedbaden', 'website-kosten-freiburg', 'fallstudie-bikehaus-freiburg'],
