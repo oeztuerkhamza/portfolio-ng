@@ -73,12 +73,12 @@ export const RATGEBER: RatgeberArticle[] = [
       {
         h: 'Wovon der Preis abhängt',
         p: [
-          'Die Zahl der Seiten ist selten der große Posten. Teurer wird eine Website durch Funktionen, die mit Ihrem Betrieb zusammenarbeiten müssen — und durch Inhalte, die noch niemand geschrieben hat.',
+          'Die Zahl der Seiten ist selten der große Posten. Teurer wird eine Website durch Funktionen, die mit Ihrem Betrieb zusammenarbeiten müssen, und durch weitere Sprachen.',
         ],
         list: [
           'Funktionen: Online-Terminbuchung, Shop, Verleih oder ein Kundenbereich sind eigene Software, kein Baustein. Das kalkulieren wir nach dem Erstgespräch einzeln.',
           'Sprachen: Jede weitere Sprache braucht eigene Adressen und übersetzte Texte, damit sie bei Google auch gefunden wird.',
-          'Texte und Fotos: Liegen sie vor, geht es schnell. Schreiben oder fotografieren wir, kommt das als eigener Posten dazu.',
+          'Texte und Fotos: Liegen sie vor, geht es schnell. Bei einer neuen Website schreiben wir die Texte im Festpreis, Stichpunkte von Ihnen genügen. Bei den Update-Paketen kosten Texte einen Aufpreis. Fotografieren wir, kommt das als eigener Posten dazu.',
           'Anbindungen: Warenwirtschaft, Kalender, Zahlungsanbieter oder Kleinanzeigen — alles, was Daten mit einem anderen System austauscht.',
         ],
       },
