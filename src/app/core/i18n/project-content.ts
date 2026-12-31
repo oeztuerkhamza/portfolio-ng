@@ -112,56 +112,6 @@ Böyle yazılımlarda farkı yaratan şey yüzeyin altında: yanlış hesaplayan
       ],
     },
   },
-  'gkn-portraits': {
-    en: {
-      subtitle: 'A photo studio that no longer negotiates its appointments on the phone',
-      category: 'Website & booking system',
-      description:
-        'A job-application photo studio in Freiburg now books its clients in three clicks — in 15 languages, with a calendar in which an appointment is never given out twice.',
-      role: 'Full-stack developer & designer',
-      long: `GKN Portraits is a photo studio in Freiburg specialising in application and business portraits. Such shoots are short — which is exactly why finding appointments by phone and message eats a disproportionate amount of time: when does it suit, who comes when, has anyone cancelled? What was needed was a website that is less an image brochure than a booking counter: choose a package, click a free slot, enter contact details, done.
-
-That is exactly how it works today. Three steps, confirmation by e-mail, a cancellation link for anyone who has to reschedule. Prices come in two lists — private and business — because what differs is not the effort but how the image is used. Anyone who needs an application photo in Freiburg does not only speak German: the site exists in 15 languages with translated addresses, Arabic with right-to-left layout. A guide on clothing, process and picking images takes away the uncertainty before the first appointment, and pages for the towns around Freiburg provide visibility in the region.
-
-The real challenge lay behind the scenes: the studio has one room and one schedule, and with short shoots minutes matter. Booking therefore checks every slot against the calendar, and it is technically ruled out that the same slot is confirmed twice — even if two requests arrive at the same moment. Everything is managed in one place, with a sign-in by one-time link instead of a password that nobody can forget or pass on.
-
-The result: less phone, no double bookings, and a site that is found in the region — with around 285 indexable addresses.`,
-      features: [
-        'Booking in three steps with confirmation e-mail and cancellation link',
-        'Studio calendar with free slots — double booking technically ruled out',
-        '15 languages with translated addresses, Arabic with right-to-left layout',
-        'Two price lists (private and business) with three packages',
-        'Guide on clothing, process and picking images',
-        'Pages for the towns around Freiburg',
-        'Passwordless sign-in by one-time link for the back office',
-        'Around 285 findable addresses with clean search-engine markup',
-      ],
-    },
-    tr: {
-      subtitle: 'Randevularını artık telefonda pazarlık etmeyen bir fotoğraf stüdyosu',
-      category: 'Web sitesi & randevu sistemi',
-      description:
-        'Freiburg’daki bir başvuru fotoğrafı stüdyosu artık müşterilerini üç tıkla randevuya alıyor — 15 dilde, hiçbir randevunun iki kez verilmediği bir takvimle.',
-      role: 'Full-stack geliştirici & tasarımcı',
-      long: `GKN Portraits, Freiburg’da başvuru ve iş portrelerinde uzmanlaşmış bir fotoğraf stüdyosu. Bu çekimler kısa sürüyor — tam da bu yüzden telefon ve mesajla randevu bulmak orantısız çok zaman yiyor: ne zaman uygun, kim ne zaman geliyor, biri iptal etti mi? İhtiyaç, bir imaj broşüründen çok bir rezervasyon gişesi olan bir siteydi: paketi seç, boş saati tıkla, iletişim bilgilerini gir, bitti.
-
-Bugün tam olarak böyle işliyor. Üç adım, e-postayla onay, ertelemek zorunda kalanlar için bir iptal bağlantısı. Fiyatlar iki listede — özel ve ticari — çünkü fark emek değil, görüntünün kullanımı. Freiburg’da başvuru fotoğrafı isteyen herkes yalnızca Almanca konuşmuyor: site 15 dilde, çevrilmiş adreslerle, Arapça sağdan sola düzenle. Kıyafet, süreç ve fotoğraf seçimi üzerine bir rehber ilk randevudan önceki tereddüdü alıyor, Freiburg çevresindeki şehirler için sayfalar bölgede görünürlük sağlıyor.
-
-Asıl zorluk perde arkasındaydı: stüdyonun tek bir odası ve tek bir takvimi var, kısa çekimlerde de dakikalar önemli. Rezervasyon bu yüzden her saati takvime karşı kontrol ediyor ve aynı zaman diliminin iki kez onaylanması — iki talep aynı anda gelse bile — teknik olarak imkânsız. Her şey tek yerden yönetiliyor, unutulabilecek ya da başkasına verilebilecek bir parola yerine tek kullanımlık bağlantıyla girişle.
-
-Sonuç: daha az telefon, çift rezervasyon yok ve bölgede bulunan bir site — yaklaşık 285 dizinlenebilir adresle.`,
-      features: [
-        'Onay e-postası ve iptal bağlantısıyla üç adımda rezervasyon',
-        'Boş saatli stüdyo takvimi — çift rezervasyon teknik olarak imkânsız',
-        'Çevrilmiş adreslerle 15 dil, Arapça sağdan sola düzenle',
-        'Üç paketli iki fiyat listesi (özel ve ticari)',
-        'Kıyafet, süreç ve fotoğraf seçimi üzerine rehber',
-        'Freiburg çevresindeki şehirler için sayfalar',
-        'Yönetim için tek kullanımlık bağlantıyla parolasız giriş',
-        'Temiz arama motoru işaretlemesiyle yaklaşık 285 bulunabilir adres',
-      ],
-    },
-  },
   'dj-veys': {
     en: {
       subtitle: 'A wedding DJ gets found in a competitive market — and maintains the site himself',
@@ -259,52 +209,6 @@ Sonuç görünür: site işletme için bir referans ve hem Zerin Gold hem Bikeha
         'Güçlü parola koruması ve ikinci faktörlü korumalı yönetim bölümü',
         'Resim bulmacaları yerine görünmez spam korumalı formlar',
         'Sektörün arama terimleri için yaklaşık 290 sayfa, her değişiklikten önce test edilir',
-      ],
-    },
-  },
-  'benlirad': {
-    en: {
-      subtitle: 'A bicycle shop in Lahr whose stock goes online with no detours',
-      category: 'Website & inventory system',
-      description:
-        'A family business in Lahr: whatever is booked in at the shop appears in the online showroom with no extra step. Plus repair appointments, warranty, four languages and a clearly named catchment area.',
-      role: 'Concept, development & operation',
-      long: `Benlirad is a family business in Lahr in the Black Forest, selling new and checked used bicycles since 2021. The shop had a problem many small retailers know: bikes come and go every day, and a website that has to be updated by hand is always a few days behind. What was needed was an online presence as current as the shop floor — without anyone keeping a second list on the side.
-
-Our answer: the inventory system and the website are connected. When a bike is booked in at the shop, it shows up in the showroom with photos, price and a counter of how many bikes are available right now. When it is sold, it disappears again. Customers filter by condition, category and tyre size and find their bike without having to call first. The groundwork was laid at Bikehaus Freiburg; for Lahr we tailored it to a shop that sells and repairs rather than rents.
-
-Around the showroom sits what builds trust: the repair service with appointment requests, a page of its own for the warranty, the bike buy-back offer, opening hours, WhatsApp contact and a clear statement of who the shop serves — from Lahr to Offenburg. The site comes in German, English, French and Turkish, so customers who prefer to read in their own language find their way around.`,
-      features: [
-        'Online showroom with the real stock: photos, prices and a counter of available bikes',
-        'No double entry: booked in at the shop means visible online, sold means gone',
-        'Finding the right bike: filters for condition, category and tyre size',
-        'Repair service with appointment request right on the home page',
-        'A warranty page of its own — clear on what applies to new and used bikes',
-        'Bike buy-back as an offer of its own, contact via WhatsApp too',
-        'Four languages: German, English, French, Turkish',
-        'Catchment area from Lahr to Offenburg named so the shop is found locally',
-      ],
-    },
-    tr: {
-      subtitle: 'Lahr’daki bir bisiklet dükkânı: stok, dolambaçsız çevrimiçi',
-      category: 'Web sitesi & stok sistemi',
-      description:
-        'Lahr’da bir aile işletmesi: dükkâna girilen her bisiklet ek bir adım olmadan çevrimiçi showroom’da görünür. Ayrıca tamir randevusu, garanti, dört dil ve net tanımlı hizmet bölgesi.',
-      role: 'Konsept, geliştirme & işletme',
-      long: `Benlirad, Kara Orman’daki Lahr’da 2021’den beri yeni ve kontrol edilmiş ikinci el bisiklet satan bir aile işletmesi. Dükkânın birçok küçük esnafın bildiği bir sorunu vardı: bisikletler her gün gelip gidiyor ve elle güncellenmesi gereken bir web sitesi hep birkaç gün geride kalıyor. İhtiyaç, tezgâh kadar güncel bir çevrimiçi görünümdü — kimsenin yanında ikinci bir liste tutmasına gerek kalmadan.
-
-Cevabımız: stok sistemi ile web sitesini birbirine bağladık. Dükkânda bir bisiklet kaydedilince fotoğrafları, fiyatı ve şu an kaç bisiklet müsait olduğunu gösteren bir sayaçla showroom’da görünüyor. Satılınca yeniden kayboluyor. Müşteriler duruma, kategoriye ve lastik ölçüsüne göre filtreleyip önce aramak zorunda kalmadan bisikletini buluyor. Temeli Bikehaus Freiburg’da atılmıştı; Lahr için kiralayan değil satan ve tamir eden bir dükkâna göre uyarladık.
-
-Showroom’un çevresinde güven veren şeyler duruyor: randevu talepli tamir servisi, garanti için ayrı bir sayfa, bisiklet alım teklifi, çalışma saatleri, WhatsApp iletişimi ve dükkânın kime hizmet verdiğinin net bir ifadesi — Lahr’dan Offenburg’a kadar. Site Almanca, İngilizce, Fransızca ve Türkçe; kendi dilinde okumayı tercih eden müşteriler de yolunu bulsun diye.`,
-      features: [
-        'Gerçek stokla çevrimiçi showroom: fotoğraf, fiyat ve müsait bisiklet sayacı',
-        'Çift kayıt yok: dükkânda kaydedilen çevrimiçi görünür, satılan kaybolur',
-        'Doğru bisikleti bulmak: durum, kategori ve lastik ölçüsü filtreleri',
-        'Ana sayfada doğrudan randevu talepli tamir servisi',
-        'Ayrı bir garanti sayfası — yeni ve ikinci el bisikletlerde neyin geçerli olduğu net',
-        'Ayrı bir teklif olarak bisiklet alımı, WhatsApp ile de iletişim',
-        'Dört dil: Almanca, İngilizce, Fransızca, Türkçe',
-        'Dükkânın bölgesel olarak bulunması için Lahr’dan Offenburg’a hizmet bölgesi',
       ],
     },
   },

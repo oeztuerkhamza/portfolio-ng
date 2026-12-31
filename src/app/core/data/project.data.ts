@@ -91,55 +91,6 @@ Dazu kommt, was ein Laden sonst von Hand erledigt: Alle vier Stunden gleicht ein
     },
   },
   {
-    slug: 'benlirad',
-    title: 'Benlirad',
-    subtitle: 'Ein Fahrradladen in Lahr, dessen Bestand ohne Umwege online steht',
-    category: 'Website & Warenwirtschaft',
-    tags: ['Fahrradhandel', 'Live-Bestand', 'Reparatur-Termin', '4 Sprachen'],
-    image: '/assets/images/benlirad.webp',
-    liveUrl: 'https://benlirad.de',
-    githubUrl: 'https://github.com/oeztuerkhamza',
-    description:
-      'Familienbetrieb in Lahr: Was im Laden eingebucht wird, steht ohne Zwischenschritt im Online-Showroom. Dazu Reparatur-Termine, Garantie, vier Sprachen und ein klar benanntes Einzugsgebiet.',
-    longDescription: `Benlirad ist ein Familienbetrieb in Lahr im Schwarzwald, seit 2021 mit neuen und geprüften gebrauchten Fahrrädern. Der Laden hatte ein Problem, das viele kleine Händler kennen: Räder kommen und gehen jeden Tag, und eine Website, die von Hand nachgepflegt werden muss, ist immer ein paar Tage hinterher. Gebraucht wurde ein Online-Auftritt, der so aktuell ist wie die Ladenfläche — ohne dass jemand nebenbei eine zweite Liste führt.
-
-Unsere Antwort: Warenwirtschaft und Website sind miteinander verbunden. Wird im Laden ein Rad eingebucht, steht es im Showroom, mit Fotos, Preis und einem Zähler, wie viele Räder gerade verfügbar sind. Wird es verkauft, verschwindet es wieder. Kundinnen und Kunden filtern nach Zustand, Kategorie und Reifengröße und finden ihr Rad, ohne vorher anrufen zu müssen. Die Grundlage dafür entstand bei Bikehaus Freiburg; für Lahr haben wir sie auf einen Laden zugeschnitten, der verkauft und repariert statt vermietet.
-
-Rund um den Showroom steht, was Vertrauen schafft: der Reparatur-Service mit Terminanfrage, eine eigene Seite zur Garantie, das Angebot für den Fahrradankauf, Öffnungszeiten, WhatsApp-Kontakt und eine klare Aussage, für wen der Laden da ist — von Lahr bis Offenburg. Die Seite gibt es auf Deutsch, Englisch, Französisch und Türkisch, damit auch Kundschaft, die lieber in ihrer Sprache liest, sich zurechtfindet.`,
-    features: [
-      'Online-Showroom mit dem echten Bestand: Fotos, Preise und ein Zähler der verfügbaren Räder',
-      'Kein doppeltes Pflegen: eingebucht im Laden heißt sichtbar im Netz, verkauft heißt verschwunden',
-      'Passendes Rad finden: Filter nach Zustand, Kategorie und Reifengröße',
-      'Reparatur-Service mit Terminanfrage direkt auf der Startseite',
-      'Eigene Garantie-Seite — klar, was bei neuen und gebrauchten Rädern gilt',
-      'Fahrradankauf als eigenes Angebot, Kontakt auch per WhatsApp',
-      'Vier Sprachen: Deutsch, Englisch, Französisch, Türkisch',
-      'Einzugsgebiet von Lahr bis Offenburg benannt, damit der Laden regional gefunden wird',
-    ],
-    techStack: [
-      { name: 'Eigene Warenwirtschaft', icon: '🗃️' },
-      { name: 'Live-Bestand', icon: '⚡' },
-      { name: 'Angular', icon: '🅰️' },
-      { name: '.NET', icon: '🔷' },
-    ],
-    screenshots: [
-      '/assets/images/benlirad.webp',
-      '/assets/images/benlirad-2.webp',
-      '/assets/images/benlirad-3.webp',
-    ],
-    role: 'Konzept, Entwicklung & Betrieb',
-    demo: {
-      type: 'image',
-      url: 'https://benlirad.de',
-      screens: [
-        '/assets/images/benlirad.webp',
-        '/assets/images/benlirad-2.webp',
-        '/assets/images/benlirad-3.webp',
-      ],
-      note: 'Live-System — Einbettung serverseitig gesperrt, daher Screenshots',
-    },
-  },
-  {
     slug: 'karaarslan-bike',
     title: 'Karaarslan Bike',
     subtitle: 'Ein Familienbetrieb in Lünen stellt sein Rad-Lager ins Schaufenster des Internets',
@@ -235,61 +186,6 @@ Was bei solcher Software den Unterschied macht, liegt unter der Oberfläche: Ein
       type: 'image',
       screens: ['/assets/images/diflux-1.png'],
       note: 'Internes Enterprise-System — Screenshot der Live-Anwendung',
-    },
-  },
-  {
-    slug: 'gkn-portraits',
-    title: 'GKN Portraits',
-    subtitle: 'Ein Fotostudio, das seine Termine nicht mehr am Telefon verhandelt',
-    category: 'Website & Buchungssystem',
-    tags: ['Next.js 16', 'React 19', 'Buchungssystem', '15 Sprachen', 'Local SEO'],
-    image: '/assets/images/gkn-portraits.webp',
-    liveUrl: 'https://gknportraits.de',
-    githubUrl: 'https://github.com/oeztuerkhamza',
-    description:
-      'Ein Bewerbungsfoto-Studio in Freiburg bucht seine Kundschaft heute in drei Klicks — in 15 Sprachen, mit einem Kalender, in dem nie ein Termin doppelt vergeben wird.',
-    longDescription: `GKN Portraits ist ein Fotostudio in Freiburg, spezialisiert auf Bewerbungs- und Businessporträts. Solche Shootings sind kurz — und genau deshalb frisst die Terminfindung per Telefon und Nachricht überproportional viel Zeit: Wann passt es, wer kommt wann, hat jemand abgesagt? Gebraucht wurde eine Website, die weniger Imagebroschüre ist als Buchungsschalter: Paket wählen, freien Termin anklicken, Kontaktdaten eintragen, fertig.
-
-Genau so läuft es heute. Drei Schritte, Bestätigung per E-Mail, ein Stornolink für alle, die doch verschieben müssen. Preise gibt es in zwei Listen — privat und geschäftlich —, weil sich nicht der Aufwand unterscheidet, sondern die Nutzung des Bildes. Wer in Freiburg ein Bewerbungsfoto braucht, spricht nicht nur Deutsch: Die Seite gibt es in 15 Sprachen mit übersetzten Adressen, Arabisch mit Rechts-nach-links-Layout. Ein Ratgeber zu Kleidung, Ablauf und Bildauswahl nimmt die Unsicherheit vor dem ersten Termin, und Seiten für die Städte rund um Freiburg sorgen für Sichtbarkeit in der Region.
-
-Die eigentliche Herausforderung lag hinter den Kulissen: Das Studio hat einen Raum und einen Terminplan, und bei kurzen Shootings entscheiden Minuten. Die Buchung prüft deshalb jeden Termin gegen den Kalender, und technisch ist ausgeschlossen, dass derselbe Zeitraum zweimal bestätigt wird — auch wenn zwei Anfragen im selben Moment eingehen. Verwaltet wird alles an einer Stelle, mit einem Login per Einmal-Link statt Passwort, das niemand vergessen oder weitergeben kann.
-
-Das Ergebnis: weniger Telefon, keine Doppelbuchungen, und eine Seite, die in der Region gefunden wird — mit rund 285 indexierbaren Adressen.`,
-    features: [
-      'Buchung in drei Schritten mit Bestätigungsmail und Stornolink',
-      'Studiokalender mit freien Terminen — doppelte Buchung technisch ausgeschlossen',
-      '15 Sprachen mit übersetzten Adressen, Arabisch mit Rechts-nach-links-Layout',
-      'Zwei Preislisten (privat und geschäftlich) mit drei Paketen',
-      'Ratgeber zu Kleidung, Ablauf und Bildauswahl',
-      'Seiten für die Städte rund um Freiburg',
-      'Login ohne Passwort per Einmal-Link für die Verwaltung',
-      'Rund 285 auffindbare Adressen mit sauberer Suchmaschinen-Auszeichnung',
-    ],
-    techStack: [
-      { name: 'Next.js 16', icon: '▲' },
-      { name: 'React 19', icon: '⚛️' },
-      { name: 'Tailwind 4', icon: '💨' },
-      { name: 'next-intl', icon: '🌍' },
-      { name: 'PostgreSQL', icon: '🐘' },
-      { name: 'Drizzle ORM', icon: '🌧️' },
-      { name: 'TypeScript', icon: '📘' },
-      { name: 'Docker', icon: '🐳' },
-    ],
-    screenshots: [
-      '/assets/images/gkn-portraits.webp',
-      '/assets/images/gkn-portraits-2.webp',
-      '/assets/images/gkn-portraits-3.webp',
-    ],
-    role: 'Full-Stack Developer & Designer',
-    demo: {
-      type: 'image',
-      url: 'https://gknportraits.de',
-      screens: [
-        '/assets/images/gkn-portraits.webp',
-        '/assets/images/gkn-portraits-2.webp',
-        '/assets/images/gkn-portraits-3.webp',
-      ],
-      note: 'Live-System — Einbettung serverseitig gesperrt, daher Screenshots',
     },
   },
   {

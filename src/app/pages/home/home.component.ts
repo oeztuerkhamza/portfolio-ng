@@ -110,15 +110,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       ['bikehaus-freiburg', 1],
       ['karaarslan-bike', 2],
       ['zerin-gold', 3],
-      ['gkn-portraits', 1],
-      ['benlirad', 2],
+      ['dj-veys', 3],
+      ['seelenfreunde-coaching', 1],
     ],
     [
       ['praxis-gueltekin', 1],
       ['dj-veys', 2],
       ['kulturplattform-freiburg', 1],
       ['karaarslan-bike', 1],
-      ['gkn-portraits', 3],
+      ['seelenfreunde-coaching', 3],
     ],
   ] as [string, number][][]).map((col) =>
     col

@@ -137,6 +137,16 @@
       "permanent": true
     },
     {
+      "source": "/:locale(de|en|tr)/projects/benlirad",
+      "destination": "/:locale/projects",
+      "permanent": true
+    },
+    {
+      "source": "/:locale(de|en|tr)/projects/gkn-portraits",
+      "destination": "/:locale/projects",
+      "permanent": true
+    },
+    {
       "source": "/:card((?!hamza)[Hh][Aa][Mm][Zz][Aa])",
       "destination": "/hamza",
       "permanent": true

@@ -132,10 +132,10 @@ export const DIENSTE: Dienst[] = [
           'Nicht jeder Betrieb will online verkaufen. Manche wollen zeigen, was da ist, und im Laden verkaufen. Andere wollen Termine oder Mieten online annehmen. Wir fangen mit der Frage an, was der Kunde am Ende tun soll:',
         ],
         list: [
-          'Online-Showroom: Der echte Bestand steht ohne Zwischenschritt online. Was im Laden eingebucht wird, ist auf der Website zu sehen — so bei Benlirad in Lahr und Karaarslan Bike in Lünen.',
+          'Online-Showroom: Der echte Bestand steht ohne Zwischenschritt online. Was im Laden eingebucht wird, ist auf der Website zu sehen — so bei Karaarslan Bike in Lünen.',
           'Shop mit Bezahlung: Kunden bestellen und zahlen online, Sie liefern oder halten zur Abholung bereit.',
           'Buchung und Verleih: Verfügbarkeit prüfen, Zubehör wählen, online bezahlen. Die Buchung landet in Ihrer Verwaltung zur Freigabe — so beim Online-Verleih von Bikehaus Freiburg.',
-          'Termine: ein Kalender, in dem nie ein Termin doppelt vergeben wird, wie beim Fotostudio GKN Portraits.',
+          'Termine: ein Kalender, in dem nie ein Termin doppelt vergeben wird.',
         ],
       },
       {
@@ -187,7 +187,7 @@ export const DIENSTE: Dienst[] = [
       },
     ],
     articles: ['fallstudie-bikehaus-freiburg', 'barrierefreie-website-freiburg', 'website-kosten-freiburg'],
-    projects: ['bikehaus-freiburg', 'benlirad', 'karaarslan-bike', 'gkn-portraits'],
+    projects: ['bikehaus-freiburg', 'karaarslan-bike'],
     keywords: ['Online-Shop erstellen lassen Freiburg', 'Shop erstellen Freiburg', 'Online-Verleih Website', 'Webshop Freiburg', 'Buchungssystem Website'],
   },
   {

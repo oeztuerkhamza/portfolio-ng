@@ -462,9 +462,9 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
     tr: 'Müşteri projeleri — Güney Baden referansları | Breisgau Digital',
   },
   'seo.projects.desc': {
-    de: 'Fahrradgeschäfte, Hotel, Fotostudio, Hochzeits-DJ, Kulturverein: Was wir für kleine und mittlere Betriebe gebaut haben — mit Technik, Zahlen und Live-Links.',
-    en: 'Bicycle shops, a hotel, a photo studio, a wedding DJ, a cultural association: what we built for small and medium businesses — tech, numbers and live links.',
-    tr: 'Bisiklet mağazaları, otel, fotoğraf stüdyosu, düğün DJ’i, kültür derneği: KOBİ’ler için ne yaptık — teknik detay, rakamlar ve canlı bağlantılar.',
+    de: 'Fahrradgeschäfte, Hotel, Hochzeits-DJ, Kulturverein: Was wir für kleine und mittlere Betriebe gebaut haben — mit Technik, Zahlen und Live-Links.',
+    en: 'Bicycle shops, a hotel, a wedding DJ, a cultural association: what we built for small and medium businesses — tech, numbers and live links.',
+    tr: 'Bisiklet mağazaları, otel, düğün DJ’i, kültür derneği: KOBİ’ler için ne yaptık — teknik detay, rakamlar ve canlı bağlantılar.',
   },
   'seo.contact.title': {
     de: 'Kontakt — Breisgau Digital, Freiburg im Breisgau',

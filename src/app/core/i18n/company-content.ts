@@ -105,9 +105,9 @@ export const COMPANY_TRANSLATIONS: Record<string, Entry> = {
   },
   'home.prod.web.cta': { de: 'Leistungen ansehen', en: 'View services', tr: 'Hizmetleri gör' },
   'home.prod.web.alt': {
-    de: 'Kundenwebsite von Zerin Gold auf einem Laptop und die mobile Website von GKN Bewerbungsfoto auf einem Smartphone',
-    en: 'Client website for Zerin Gold on a laptop and the mobile site of GKN Bewerbungsfoto on a smartphone',
-    tr: 'Dizüstü bilgisayarda müşterimiz Zerin Gold’un sitesi, akıllı telefonda GKN Bewerbungsfoto’nun mobil sitesi',
+    de: 'Kundenwebsite von Zerin Gold auf einem Laptop und die mobile Website von Bike Haus Freiburg auf einem Smartphone',
+    en: 'Client website for Zerin Gold on a laptop and the mobile site of Bike Haus Freiburg on a smartphone',
+    tr: 'Dizüstü bilgisayarda müşterimiz Zerin Gold’un sitesi, akıllı telefonda Bike Haus Freiburg’un mobil sitesi',
   },
   'home.prod.sh.tag': { de: 'Neu', en: 'New', tr: 'Yeni' },
   'home.prod.sh.title': {

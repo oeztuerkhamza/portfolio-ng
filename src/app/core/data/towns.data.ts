@@ -58,7 +58,7 @@ export const TOWNS: Town[] = [
   {
     slug: 'freiburg',
     h1: ['Webdesign Freiburg', 'Websites zum Festpreis, persönlich vor Ort'],
-    references: ['bikehaus-freiburg', 'zerin-gold', 'gkn-portraits', 'kulturplattform-freiburg'],
+    references: ['bikehaus-freiburg', 'zerin-gold', 'kulturplattform-freiburg'],
     detail: true,
     name: 'Freiburg im Breisgau',
     short: 'Freiburg',

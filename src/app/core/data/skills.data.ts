@@ -12,8 +12,8 @@ export interface Stat {
  * Sorte Angabe, die ein Kunde nicht pruefen kann und deshalb auch nicht glaubt.
  */
 export const STATS: Stat[] = [
-  { target: 10, suffix: '', label: 'Kundenprojekte', key: 'home.stats.projects' },
-  { target: 8, suffix: '', label: 'Systeme im Betrieb', key: 'home.stats.live' },
+  { target: 8, suffix: '', label: 'Kundenprojekte', key: 'home.stats.projects' },
+  { target: 7, suffix: '', label: 'Systeme im Betrieb', key: 'home.stats.live' },
   { target: 15, suffix: '', label: 'Sprachen ausgeliefert', key: 'home.stats.langs' },
   { target: 3, suffix: '+', label: 'Jahre Erfahrung', key: 'home.stats.years' },
 ];

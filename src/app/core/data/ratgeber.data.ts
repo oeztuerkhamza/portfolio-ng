@@ -512,7 +512,7 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Individuell programmiert: mehr Planung, weniger Ballast',
         p: [
           'Eine programmierte Seite enthält keinen Baustein, den Sie nicht brauchen. Dadurch lädt sie schnell, auch auf dem Handy im Mobilfunknetz. Es gibt keine Plugins, die veralten, und weniger Stellen, an denen etwas kaputtgehen kann.',
-          'Der eigentliche Vorteil liegt aber woanders: Die Seite kann mit Ihrem Betrieb zusammenarbeiten. Beim Fahrradladen Benlirad in Lahr ist die Website mit der Warenwirtschaft verbunden. Was im Laden eingebucht wird, steht im Online-Showroom, was verkauft ist, verschwindet wieder — ohne dass jemand eine zweite Liste pflegt. So etwas lässt sich mit einem Baukasten nicht bauen und mit WordPress nur mit viel Aufwand.',
+          'Der eigentliche Vorteil liegt aber woanders: Die Seite kann mit Ihrem Betrieb zusammenarbeiten. Beim Fahrradladen Karaarslan Bike in Lünen ist die Website mit der Warenwirtschaft verbunden. Was im Laden eingebucht wird, steht im Online-Showroom, was verkauft ist, verschwindet wieder — ohne dass jemand eine zweite Liste pflegt. So etwas lässt sich mit einem Baukasten nicht bauen und mit WordPress nur mit viel Aufwand.',
           'Der Nachteil: Änderungen an der Struktur macht ein Entwickler, nicht Sie selbst per Mausklick. Inhalte, die sich oft ändern, lassen sich trotzdem selbst pflegen, wenn man das vorher einplant — etwa über einen einfachen Bereich für Speisekarte, Angebote oder Öffnungszeiten.',
         ],
       },
