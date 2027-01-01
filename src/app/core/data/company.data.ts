@@ -23,8 +23,8 @@ export const COMPANY = {
  * Google-Bewertungen laut Unternehmensprofil, abgelesen am 21.12.2026 bei
  * Google Maps: 5,0 Sterne aus 20 Bewertungen. Beim nächsten Stand hier
  * nachziehen — die Zahl steht sichtbar auf der Seite und muss stimmen.
- * Liefert der Build frischere Werte (reviews.json, scripts/fetch-reviews.mjs),
- * gehen die vor.
+ * Wird nicht mehr automatisch geholt. Werte in reviews.json gingen vor, die
+ * Datei ist aber leer.
  */
 export const GOOGLE_RATING = {
   rating: 5.0,
