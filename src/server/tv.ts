@@ -398,7 +398,7 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
   const insta = screen.items.some((i) => i.qr && i.insta) ? cfg.instagram : undefined;
   const gold = cfg.pages.some((p) => pageIds.has(p.id) && p.look === 'gold') || sets.length > 0 || screen.items.some((i) => i.per || i.insta);
   const music = musicOf(cfg, videos);
-  // Neue Schlüssel nur, wenn der Bildschirm sie braucht: bestehende Stempel bleiben, ein Deploy lädt keinen Fernseher neu.
+  // Neue Schlüssel nur, wenn der Bildschirm sie braucht; ein Deploy lädt einen Fernseher nur neu, wenn sich Stil oder Skript ändern.
   const basis = {
     screen,
     pages: cfg.pages.filter((p) => pageIds.has(p.id)),
@@ -410,10 +410,19 @@ export function screenStamp(cfg: TvConfig, index: number, menuStamp: string, vid
     ...(reviews ? { reviews } : {}),
     ...(sets.length ? { sets } : {}),
     ...(insta ? { insta } : {}),
-    ...(gold ? { rev: goldRev() } : {}),
+    // Fassung von Stil und Skript: ändert sich der Code der Tafel, lädt jeder Fernseher von selbst neu
+    // (sonst blieb ein behobener Fehler auf den Palace-Tafeln stehen, 21.12.2026).
+    ...(gold ? { rev: goldRev() } : { code: codeRev() }),
     ...(music ? { music } : {}),
   };
   return createHash('sha256').update(JSON.stringify(basis)).digest('hex').slice(0, 16);
+}
+
+/** Fassung von Stil und Skript der Tafel: Hash über CSS und SCRIPT, für Bildschirme ohne goldene Seiten. */
+let codeRevCache = '';
+function codeRev(): string {
+  codeRevCache ||= createHash('sha256').update(CSS).update(SCRIPT).digest('hex').slice(0, 8);
+  return codeRevCache;
 }
 
 /**
@@ -1187,13 +1196,16 @@ while(s>.5&&over()){s-=.03;box.style.fontSize=(33*s).toFixed(1)+'px'}}
 function start(){if(started)return;started=true;slides.forEach(function(sl){if(sl.querySelector('.list'))layout(sl);else if(sl.classList.contains('gold'))fitGold(sl)});next()}
 var fonts=document.fonts;if(fonts&&fonts.load)Promise.all([fonts.load('900 40px TVSans'),fonts.load('500 20px TVSans')]).then(start,start);
 setTimeout(start,3000);
-// Musik im Hintergrund: Titel der Reihe nach, jeder ganz geladen (der Service Worker hebt ihn auf), leise unter den Folien
+// Musik im Hintergrund: Titel der Reihe nach, jeder ganz geladen (der Service Worker hebt ihn auf), leise unter den Folien.
+// Eigener Gültigkeitsbereich: eine Variable hier (früher M) darf keine der Tafel überschreiben (M = Rand, 21.12.2026).
+(function(){
 var MU=T.m,au=null,mk=0,mfail=0,mblob='';
 function mwait(){['click','keydown','touchstart'].forEach(function(n){document.addEventListener(n,function g(){document.removeEventListener(n,g);if(au&&au.paused)au.play()})})}
 function mplay(){fetch(MU.u[mk%MU.u.length],{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
 if(mblob)URL.revokeObjectURL(mblob);mblob=URL.createObjectURL(b);au.src=mblob;mfail=0;var p=au.play();if(p&&p.catch)p.catch(mwait)})
 .catch(function(){mfail++;mk++;setTimeout(mplay,mfail<MU.u.length?2000:60000)})}
 if(MU&&MU.u&&MU.u.length&&window.fetch&&window.URL){au=new Audio();au.volume=MU.v;au.onended=function(){mk++;mplay()};mplay()}
+})();
 // Abgleich: neuer Stempel → neu laden; ohne Netz bleibt alles, wie es ist, und ein Punkt unten rechts leuchtet
 var off=document.getElementById('off'),born=Date.now();
 function check(){var x=new XMLHttpRequest();x.open('GET','/api/tv/'+T.slug);x.timeout=15000;
