@@ -4,9 +4,8 @@ import { config } from './config';
 import { db } from './db';
 import { h, sqlOr503, str, UUID } from './http';
 import { type MenuCategory, type MenuData, menuData, menuText, parseMenuText } from './menus';
-import { fetchReviews } from './reviews';
 import { VIDEO_PATH, deleteVideo, publicUrl, signVideoUpload, VIDEO_BUCKET, videoExists } from './storage';
-import { MAX_STORED_REVIEWS, type TvConfig, type TvReviews, type TvVideo, isAudio, isImage, parseReviews, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
+import { type TvConfig, type TvReviews, type TvVideo, isAudio, isImage, parseReviews, playlist, renderTvScreen, screenList, screenStamp, tvConfig } from './tv';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -37,24 +36,14 @@ interface Site {
   menuStamp: string;
   cfg: TvConfig;
   videos: TvVideo[];
-  /** Google-Bewertungen aus dem Zwischenspeicher; null, wenn keine da sind oder sie zu alt wurden. */
+  /** Gespeicherte Google-Bewertungen (fester Stand, wird nicht mehr geholt); null, wenn keine da sind. */
   reviews: TvReviews | null;
 }
-
-/** Wie lange Google-Bewertungen gezeigt werden dürfen (wie REVIEW_MAX_AGE_DAYS der Website). */
-const REVIEWS_MAX_AGE_DAYS = 30;
-/** Ab wann sie neu geholt werden: kürzer als das tägliche Neuladen der Tafel, damit sie dabei schon frisch sind. */
-const REVIEWS_REFRESH_HOURS = 20;
-/** Nach einem Versuch (auch einem fehlgeschlagenen) so lange keiner mehr. */
-const REVIEWS_RETRY_HOURS = 3;
-/** Länger wartet die Tafel beim Laden nicht auf Google. */
-const REVIEWS_WAIT_MS = 8000;
 
 async function loadSite(sql: Sql, slug: string): Promise<Site | null> {
   if (!SLUG.test(slug)) return null;
   const [row] = await sql`
-    select s.id, s.slug, s.label, s.config, s.menu_id, m.data as menu_data, m.updated_at::text as menu_stamp,
-      case when s.reviews_at > now() - ${`${REVIEWS_MAX_AGE_DAYS} days`}::interval then s.reviews end as reviews
+    select s.id, s.slug, s.label, s.config, s.menu_id, m.data as menu_data, m.updated_at::text as menu_stamp, s.reviews
     from tv_sites s left join menus m on m.id = s.menu_id
     where s.slug = ${slug}`;
   if (!row) return null;
@@ -75,43 +64,6 @@ async function loadSite(sql: Sql, slug: string): Promise<Site | null> {
     videos,
     reviews: parseReviews(row['reviews']),
   };
-}
-
-/**
- * Google-Bewertungen der Anlage auffrischen, wenn ein Bildschirm sie zeigt und der Zwischenspeicher alt ist.
- * Wer zuerst kommt, holt: `reviews_try_at` wird in derselben Anweisung gesetzt, die anderen Fernseher und
- * Bildschirme derselben Anlage sehen den Versuch und holen nicht noch einmal. Schlägt Google fehl, bleibt
- * der alte Stand (bis REVIEWS_MAX_AGE_DAYS); nach REVIEWS_RETRY_HOURS wird erneut versucht.
- * Gibt zurück, was die Tafel jetzt zeigen soll.
- */
-async function freshReviews(sql: Sql, site: Site): Promise<TvReviews | null> {
-  const placeId = site.cfg.google?.placeId;
-  const shows = site.cfg.screens.some((s) => s.items.some((i) => i.reviews));
-  if (!placeId || !shows) return site.reviews;
-  try {
-    const [claimed] = await sql`
-      update tv_sites set reviews_try_at = now()
-      where id = ${site.id}
-        and (reviews_at is null or reviews_at < now() - ${`${REVIEWS_REFRESH_HOURS} hours`}::interval)
-        and (reviews_try_at is null or reviews_try_at < now() - ${`${REVIEWS_RETRY_HOURS} hours`}::interval)
-      returning id`;
-    if (!claimed) return site.reviews;
-    const got = await Promise.race([fetchReviews(placeId), new Promise<null>((r) => setTimeout(() => r(null), REVIEWS_WAIT_MS))]);
-    if (!got?.ok) {
-      if (got) console.warn('[tv] Bewertungen von Google:', got.error);
-      return site.reviews;
-    }
-    const next = parseReviews({
-      rating: got.rating,
-      total: got.total,
-      items: got.reviews.slice(0, MAX_STORED_REVIEWS).map((r) => ({ author: r.author, rating: r.rating, text: r.text })),
-    });
-    await sql`update tv_sites set reviews = ${sql.json(next as any)}, reviews_at = now() where id = ${site.id}`;
-    return next;
-  } catch (err) {
-    console.error('[tv] Bewertungen auffrischen', err);
-    return site.reviews;
-  }
 }
 
 const supabaseOrigin = () => {
@@ -141,7 +93,7 @@ export async function tvPage(req: Request, res: Response) {
   try {
     const site = await loadSite(sql, slug);
     if (!site || !Number.isInteger(n) || n < 1 || n > site.cfg.screens.length) return res.status(404).type('text').send('Unbekannter Bildschirm.');
-    const reviews = await freshReviews(sql, site);
+    const reviews = site.reviews;
     const stamp = screenStamp(site.cfg, n - 1, site.menuStamp, site.videos, { reviews });
     return res.type('html').send(
       renderTvScreen({ slug, name: site.label, n, stamp, cfg: site.cfg, menu: site.menu, videos: site.videos, reviews, preview: req.query['vorschau'] !== undefined }),

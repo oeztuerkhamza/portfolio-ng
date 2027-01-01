@@ -12,7 +12,7 @@ import { REVIEWS_CONTENT } from './reviews.content';
  */
 const CLAMP_FROM = 320;
 
-/** Der Stand, den scripts/fetch-reviews.mjs zur Bauzeit hinterlässt. */
+/** Der feste Stand in reviews.json; wird nicht mehr automatisch geholt. */
 export interface ReviewData {
   rating: number | null;
   total: number | null;
@@ -23,8 +23,7 @@ export interface ReviewData {
 /**
  * Google-Bewertungen auf der Website.
  *
- * Die Texte stecken zur Bauzeit in reviews.json (scripts/fetch-reviews.mjs
- * holt sie aus unserer Datenbank, der Tageslauf füllt die von Google). Damit:
+ * Die Texte stehen fest in reviews.json. Damit:
  *
  *   * stehen sie im ausgelieferten HTML — Suchmaschinen sehen sie, und es
  *     wird nichts nachgeladen,

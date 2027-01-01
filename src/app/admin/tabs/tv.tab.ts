@@ -139,7 +139,7 @@ const parseCols = (s: string) =>
             </select>
           </label>
           <label class="adm-field">Logo (https, boş = isim yazısı)<input [value]="logoUrl()" (input)="logoUrl.set(val($event))" /></label>
-          <label class="adm-field">Google Place-ID (yorumlar ve QR için, boş = yok)<input [value]="placeId()" (input)="placeId.set(val($event))" placeholder="ChIJ…" /></label>
+          <label class="adm-field">Google Place-ID (QR için, boş = yok)<input [value]="placeId()" (input)="placeId.set(val($event))" placeholder="ChIJ…" /></label>
           <label class="adm-field">Instagram kullanıcı adı (QR için, boş = yok)<input [value]="instagram()" (input)="instagram.set(val($event))" placeholder="divanfreiburg" /></label>
         </div>
 

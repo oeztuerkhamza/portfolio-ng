@@ -65,7 +65,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly company = COMPANY;
   /**
-   * Google-Bewertung im Hero: frische Werte aus dem Build (reviews.json),
+   * Google-Bewertung im Hero: Werte aus reviews.json, falls eingetragen,
    * sonst der von Hand gepflegte Stand in GOOGLE_RATING.
    */
   readonly rating = {
