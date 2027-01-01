@@ -104,7 +104,9 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
             <h2 class="section-title">Digital sichtbar <em>in {{ t.short }}</em>.</h2>
           </div>
           <div>
-            <p class="town-text">{{ t.local }}</p>
+            @for (p of t.local; track p) {
+              <p class="town-text">{{ p }}</p>
+            }
             @if (districts) {
               <p class="town-text">Termine machen wir im ganzen Stadtgebiet — auch in {{ districts }}.</p>
             }
@@ -131,12 +133,37 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
         </div>
       </section>
 
+      @for (s of t.sections; track s.h; let even = $even) {
+        <section class="section" [class.section-white]="even">
+          <div class="container town-local">
+            <h2 class="section-title">{{ s.h }}</h2>
+            <div>
+              @for (p of s.p; track p) {
+                <p class="town-text">{{ p }}</p>
+              }
+              @if (s.list) {
+                <ul class="town-list">
+                  @for (li of s.list; track li) {
+                    <li>{{ li }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
       @if (refs.length) {
         <section class="section section-white">
           <div class="container">
             <header class="sec-head">
-              <p class="section-label">Referenzen aus {{ t.short }}</p>
-              <h2 class="section-title">Webdesign aus {{ t.short }}: <em>Betriebe, für die wir gebaut haben</em>.</h2>
+              @if (t.references) {
+                <p class="section-label">Referenzen aus {{ t.short }}</p>
+                <h2 class="section-title">Webdesign aus {{ t.short }}: <em>Betriebe, für die wir gebaut haben</em>.</h2>
+              } @else {
+                <p class="section-label">Referenzen</p>
+                <h2 class="section-title">Beispiele <em>aus unserer Arbeit</em>.</h2>
+              }
             </header>
             <div class="grid grid-2">
               @for (p of refs; track p.slug) {
@@ -197,7 +224,7 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
             </div>
             <div>
               <p class="town-text">{{ s.lead }}</p>
-              <p><a [routerLink]="'/de/ratgeber/' + s.slug" class="btn btn-secondary">Fallstudie lesen <app-icon name="arrow" /></a></p>
+              <p><a [routerLink]="'/de/ratgeber/' + s.slug" class="btn btn-secondary">Artikel lesen <app-icon name="arrow" /></a></p>
             </div>
           </div>
         </section>
@@ -220,18 +247,19 @@ const FOCUS_ORDER: ProductFocus[] = ['web', 'abo', 'cards', 'sh'];
         </div>
       </section>
 
-      @if (t.detail) {
         <section class="section">
           <div class="container">
-            <p class="section-label">Leistungen in {{ t.short }}</p>
+            <p class="section-label">Unsere Leistungen im Detail</p>
             <ul class="chips town-near">
               <li><a class="chip chip-outline" routerLink="/de/seo-freiburg">SEO Freiburg</a></li>
+              <li><a class="chip chip-outline" routerLink="/de/webentwicklung-freiburg">Webentwicklung</a></li>
               <li><a class="chip chip-outline" routerLink="/de/online-shop-erstellen-freiburg">Online-Shop erstellen lassen</a></li>
               <li><a class="chip chip-outline" routerLink="/de/website-relaunch-freiburg">Website-Relaunch</a></li>
+              <li><a class="chip chip-outline" routerLink="/de/ratgeber/local-seo-suedbaden">Ratgeber: Local SEO in Südbaden</a></li>
+              <li><a class="chip chip-outline" routerLink="/de/ratgeber/website-kosten-freiburg">Ratgeber: Was kostet eine Website?</a></li>
             </ul>
           </div>
         </section>
-      }
 
       <section class="section">
         <div class="container">
@@ -285,8 +313,8 @@ export class TownComponent implements OnInit {
     price: PRODUCT_META[id].price(),
     text: this.town!.angles[id] ?? '',
   }));
-  /** Referenzen aus dem Ort, in der Reihenfolge aus towns.data.ts. */
-  readonly refs = (this.town?.references ?? [])
+  /** Referenzen aus dem Ort, sonst passende Beispiele, in der Reihenfolge aus towns.data.ts. */
+  readonly refs = (this.town?.references ?? this.town?.examples ?? [])
     .map((slug) => PROJECTS.find((p) => p.slug === slug))
     .filter((p): p is NonNullable<typeof p> => !!p);
   /** Preise aus dem Katalog, im deutschen Zahlenformat. */

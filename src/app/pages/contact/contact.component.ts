@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
-import { breadcrumbSchema } from '../../core/seo/structured-data';
+import { aboutPageSchema, breadcrumbSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { COMPANY, whatsappUrl } from '../../core/data/company.data';
@@ -45,5 +45,7 @@ export class ContactComponent implements OnInit {
         { name: 'Kontakt', path: '/contact' },
       ], this.i18n.lang()),
     );
+    const lang = this.i18n.lang();
+    this.seo.setJsonLd('webpage', aboutPageSchema('ContactPage', this.i18n.t('seo.contact.title'), `/${lang}/contact`, lang));
   }
 }

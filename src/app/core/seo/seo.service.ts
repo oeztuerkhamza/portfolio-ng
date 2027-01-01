@@ -17,6 +17,23 @@ export interface SeoConfig {
 }
 
 /**
+ * Hängt die Marke an, solange der Titel in die Ergebniszeile passt. Darüber
+ * schneidet Google ohnehin ab, und der Site-Name steht schon über dem Treffer.
+ */
+export function withBrand(title: string): string {
+  const full = `${title} | Breisgau Digital`;
+  return [...full].length <= 65 ? full : title;
+}
+
+/** Kürzt einen Seitentext zur Meta-Description: ganze Sätze, sonst ganze Wörter. */
+export function metaDescription(text: string, max = 165): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '));
+  return sentence > max / 2 ? cut.slice(0, sentence + 1) : `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:–—-]+$/, '')} …`;
+}
+
+/**
  * Locale-aware, SSR-safe SEO writer.
  *
  * Canonical URLs carry the locale prefix (/de, /fr, …) and every page emits a

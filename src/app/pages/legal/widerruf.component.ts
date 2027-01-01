@@ -18,7 +18,7 @@ export class WiderrufComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.update({
-      title: 'Widerrufsbelehrung und Muster-Widerrufsformular — Breisgau Digital',
+      title: 'Widerrufsbelehrung und Widerrufsformular — Breisgau Digital',
       description: 'Widerrufsrecht, Fristen und Muster-Widerrufsformular für Bestellungen bei Breisgau Digital, Freiburg im Breisgau.',
       path: '/widerruf',
       // Rechtstexte gibt es nur auf Deutsch.

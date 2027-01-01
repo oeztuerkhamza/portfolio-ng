@@ -43,7 +43,7 @@ On top comes what a shop otherwise does by hand: every four hours a background s
     },
     tr: {
       subtitle: 'Bir bisiklet dükkânı alım, satış, kiralama ve çevrimiçi görünürlüğü nasıl tek sisteme kavuşturdu',
-      category: 'Full-stack platform',
+      category: 'Dükkân yazılımı ve web sitesi',
       description:
         'Freiburg’da aynı bisikletin alındığı, satıldığı, kiralandığı ve çevrimiçi sunulduğu bir bisiklet dükkânı. Bugün her şey tek sistemde çalışıyor — on iki dilde çevrimiçi kiralamalı web sitesi dahil.',
       role: 'Full-stack geliştirici & mimar',
@@ -115,20 +115,20 @@ Böyle yazılımlarda farkı yaratan şey yüzeyin altında: yanlış hesaplayan
   'dj-veys': {
     en: {
       subtitle: 'A wedding DJ gets found in a competitive market — and maintains the site himself',
-      category: 'Website & CMS',
+      category: 'Multilingual website & CMS',
       description:
-        'A wedding DJ from Stuttgart who hosts the evening in three languages got a website that holds its own in search against paid ads: around 270 pages, eight languages, maintainable by the client.',
+        'A wedding DJ from Stuttgart who hosts the evening in three languages got a website that holds its own in search against paid ads: over 420 pages, eight languages, maintainable by the client.',
       role: 'Full-stack developer & designer',
       long: `DJ Veys is a wedding DJ in Stuttgart. He hosts the evening in German, Turkish and English and plays live on saz and guitar — for couples whose families often bring several languages and traditions together. The market for wedding services is fiercely contested: the competition has been running ads for years and fills the first search results. An old domain with a handful of pages is no match. What was needed was a presence that is found where couples really search — and that the DJ can maintain himself, without calling a developer for every change.
 
-Our answer: around 270 pages in eight languages, each with translated addresses. Pages of their own for the towns in Baden-Württemberg and for Turkish and Islamic weddings pick up exactly the couples searching for exactly that combination. Behind it sits an editorial system under /admin: gallery, real weddings, reviews, guide articles and even the image slots of the site are maintained by the DJ in a single interface. Enquiries, WhatsApp contacts and date requests all come together there — no enquiry gets lost in a mailbox.
+Our answer: over 420 pages in eight languages, each with translated addresses. Pages of their own for the towns in Baden-Württemberg and for Turkish and Islamic weddings pick up exactly the couples searching for exactly that combination. Behind it sits an editorial system under /admin: gallery, real weddings, reviews, guide articles and even the image slots of the site are maintained by the DJ in a single interface. Enquiries, WhatsApp contacts and date requests all come together there — no enquiry gets lost in a mailbox.
 
 Because a DJ lives by sound, you can hear him on the site: a player makes mixes audible right on the page. For press and organisers there is an information page of its own, and he hands over photos privately by link. And because trust is everything in the wedding business, prices are deliberately on request, and review figures are only shown once they are proven.
 
 The site runs on a dedicated server with an automatically renewed certificate, a strict security policy and its own mail delivery. The result: a presence that is visible in Stuttgart and beyond — and that its owner has in his own hands.`,
       features: [
         'Eight languages with translated addresses, for couples and families of all backgrounds',
-        'Around 270 pages: towns in Baden-Württemberg, Europe pages, Turkish and Islamic weddings',
+        'Over 420 pages: towns in Baden-Württemberg, Europe pages, Turkish and Islamic weddings',
         'Editorial system under /admin: gallery, real weddings, reviews and blog maintained by the client',
         'Enquiries, availability and WhatsApp contact in one flow — nothing gets lost',
         'Mixes audible right on the page',
@@ -141,18 +141,18 @@ The site runs on a dedicated server with an automatically renewed certificate, a
       subtitle: 'Bir düğün DJ’i rekabetçi bir pazarda bulunuyor — ve sitesini kendisi yönetiyor',
       category: 'Web sitesi & CMS',
       description:
-        'Akşamı üç dilde yöneten Stuttgart’lı bir düğün DJ’i, aramada ücretli reklamlara karşı ayakta kalan bir web sitesi aldı: yaklaşık 270 sayfa, sekiz dil, müşteri tarafından kendisi yönetilebilir.',
+        'Akşamı üç dilde yöneten Stuttgart’lı bir düğün DJ’i, aramada ücretli reklamlara karşı ayakta kalan bir web sitesi aldı: 420’den fazla sayfa, sekiz dil, müşteri tarafından kendisi yönetilebilir.',
       role: 'Full-stack geliştirici & tasarımcı',
       long: `DJ Veys, Stuttgart’ta düğün DJ’i. Akşamı Almanca, Türkçe ve İngilizce yönetiyor, saz ve gitarla canlı çalıyor — aileleri çoğu zaman birden fazla dili ve geleneği bir araya getiren çiftler için. Düğün hizmetleri pazarı çetin bir rekabet alanı: rakipler yıllardır reklam veriyor ve ilk arama sonuçlarını dolduruyor. Birkaç sayfalık eski bir alan adı buna karşı yetmez. İhtiyaç, çiftlerin gerçekten aradığı yerde bulunan ve DJ’in her değişiklik için bir yazılımcıyı aramadan kendisinin yönetebildiği bir görünümdü.
 
-Cevabımız: sekiz dilde, her biri çevrilmiş adreslerle yaklaşık 270 sayfa. Baden-Württemberg’deki şehirler ile Türk ve İslami düğünler için ayrı sayfalar, tam da bu kombinasyonu arayan çiftleri karşılıyor. Arkasında /admin altında bir içerik yönetim sistemi var: galeri, gerçek düğünler, yorumlar, rehber makaleleri ve sitenin görsel alanlarını bile DJ tek bir arayüzden yönetiyor. Talepler, WhatsApp iletişimleri ve tarih istekleri orada birleşiyor — hiçbir talep bir posta kutusunda kaybolmuyor.
+Cevabımız: sekiz dilde, her biri çevrilmiş adreslerle 420’den fazla sayfa. Baden-Württemberg’deki şehirler ile Türk ve İslami düğünler için ayrı sayfalar, tam da bu kombinasyonu arayan çiftleri karşılıyor. Arkasında /admin altında bir içerik yönetim sistemi var: galeri, gerçek düğünler, yorumlar, rehber makaleleri ve sitenin görsel alanlarını bile DJ tek bir arayüzden yönetiyor. Talepler, WhatsApp iletişimleri ve tarih istekleri orada birleşiyor — hiçbir talep bir posta kutusunda kaybolmuyor.
 
 Bir DJ sesiyle yaşadığı için sitede onu duyabiliyorsunuz: bir oynatıcı miksleri doğrudan sayfada dinletiyor. Basın ve organizatörler için ayrı bir bilgi sayfası var, fotoğrafları özel bir bağlantıyla teslim ediyor. Ve düğün işinde güven her şey olduğu için fiyatlar bilerek talep üzerine, yorum rakamları ise ancak belgelendiğinde gösteriliyor.
 
 Site kendi sunucusunda, otomatik yenilenen sertifika, sıkı bir güvenlik politikası ve kendi e-posta gönderimiyle çalışıyor. Sonuç: Stuttgart’ta ve ötesinde görünür — ve sahibinin elinde olan bir görünüm.`,
       features: [
         'Her kökenden çiftler ve aileler için çevrilmiş adreslerle sekiz dil',
-        'Yaklaşık 270 sayfa: Baden-Württemberg şehirleri, Avrupa sayfaları, Türk ve İslami düğünler',
+        '420’den fazla sayfa: Baden-Württemberg şehirleri, Avrupa sayfaları, Türk ve İslami düğünler',
         '/admin altında içerik yönetimi: galeri, gerçek düğünler, yorumlar ve blog müşteri tarafından yönetilir',
         'Talep, müsaitlik ve WhatsApp iletişimi tek akışta — hiçbir şey kaybolmaz',
         'Miksler doğrudan sayfada dinlenir',
@@ -275,13 +275,13 @@ Our answer: a site that reflects exactly that — in ten languages, Arabic with 
 
 Because it is about health, the site takes privacy seriously: visitor statistics only run after active consent and can be withdrawn at any time, fonts and images sit on the practice’s own server instead of with third parties. It is deliberately simple — a fast static site without a database and with almost no scripts, with security settings on the server. It loads quickly even on a phone in the waiting room.
 
-The result: 93 findable pages that mark up doctor, practice and opening hours clearly for search engines — and a practice that is found in its region even where people do not search in German.`,
+The result: over 220 findable pages that mark up doctor, practice and opening hours clearly for search engines — and a practice that is found in its region even where people do not search in German.`,
       features: [
         'Ten languages with translated addresses, Arabic with right-to-left layout',
         'Service overview with a focus on infectious diseases and in-house diagnostics',
         'Opening hours, on-call note and appointment link on every page',
         'Health guide with expert articles and frequent questions',
-        '93 findable pages with clean markup for doctor, practice and opening hours',
+        'Over 220 findable pages with clean markup for doctor, practice and opening hours',
         'Visitor statistics only after consent, withdrawable at any time',
         'Fast static site without a database, hardly any scripts',
         'Fonts and images from the practice’s own server, security settings included',
@@ -299,13 +299,13 @@ Cevabımız: tam bunu yansıtan bir site — on dilde, sağdan sola düzenle Ara
 
 Konu sağlık olduğu için site veri korumayı ciddiye alıyor: ziyaretçi istatistiği yalnızca aktif onaydan sonra çalışıyor ve istediği zaman geri alınabiliyor; yazı tipleri ve görseller üçüncü taraflarda değil kendi sunucusunda duruyor. Bilerek sade yapıldı — veritabanı olmadan ve neredeyse hiç betik olmadan hızlı, statik bir site; sunucuda güvenlik ayarlarıyla. Bekleme odasında telefondan bile hızlı açılıyor.
 
-Sonuç: hekimi, muayenehaneyi ve çalışma saatlerini arama motorlarına net işaretleyen 93 bulunabilir sayfa — ve insanların Almanca aramadığı yerlerde bile bölgesinde bulunan bir muayenehane.`,
+Sonuç: hekimi, muayenehaneyi ve çalışma saatlerini arama motorlarına net işaretleyen 220’den fazla bulunabilir sayfa — ve insanların Almanca aramadığı yerlerde bile bölgesinde bulunan bir muayenehane.`,
       features: [
         'Çevrilmiş adreslerle on dil, sağdan sola düzenle Arapça',
         'Enfeksiyon hastalıkları ve muayenehanede tanı odaklı hizmet özeti',
         'Çalışma saatleri, nöbetçi hizmet notu ve randevu bağlantısı her sayfada',
         'Uzman makaleleri ve sık sorulan sorularla sağlık rehberi',
-        'Hekim, muayenehane ve çalışma saatleri için temiz işaretlemeli 93 bulunabilir sayfa',
+        'Hekim, muayenehane ve çalışma saatleri için temiz işaretlemeli 220’den fazla bulunabilir sayfa',
         'Ziyaretçi istatistiği yalnızca onaydan sonra, istendiği zaman geri alınabilir',
         'Veritabanı olmadan hızlı statik site, neredeyse hiç betik yok',
         'Muayenehanenin kendi sunucusundan yazı tipleri ve görseller, güvenlik ayarları dahil',

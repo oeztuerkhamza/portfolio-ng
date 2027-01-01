@@ -13,8 +13,8 @@ export const EINLADUNG_CONTENT: Record<string, Entry> = {
   },
   'seo.inv.desc': {
     de: 'Online-Einladung für Hochzeit, Henna-Abend, Verlobung & Firmenevent: Zusagen, Gästeliste, Sitzplan, Countdown, Route, IBAN/PayPal und Fotoalbum — 11 Designs, 6 Sprachen.',
-    en: 'Online invitation for weddings, henna nights, engagements and company events: RSVPs, guest list, seating plan, countdown, directions, IBAN/PayPal and photo album — 11 designs, 6 languages.',
-    tr: 'Düğün, kına gecesi, nişan ve kurumsal etkinlikler için online davetiye: LCV, misafir listesi, oturma planı, geri sayım, yol tarifi, IBAN/PayPal ve fotoğraf albümü — 11 tasarım, 6 dil.',
+    en: 'Online invitation for weddings, henna nights and company events: RSVPs, guest list, seating plan, directions, IBAN/PayPal and photo album — 11 designs, 6 languages.',
+    tr: 'Düğün, kına ve kurumsal etkinlikler için online davetiye: LCV, misafir listesi, oturma planı, yol tarifi, IBAN/PayPal ve fotoğraf albümü — 11 tasarım, 6 dil.',
   },
 
   // ── Kopf ──

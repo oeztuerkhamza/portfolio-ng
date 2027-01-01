@@ -10,6 +10,7 @@ Erreichbar: Montag bis Freitag, 9–18 Uhr. Termine vor Ort nach Vereinbarung �
 - [Webdesign & Webentwicklung Freiburg](https://breisgau-digital.de/de): individuelle Websites, Shops, Buchungssysteme und Web-Apps zum Festpreis, jede Zeile selbst programmiert.
 - [Relaunch & Homepage-Update](https://breisgau-digital.de/de/leistungen): drei Festpreis-Pakete für bestehende Websites, fertig in 3 bis 14 Werktagen.
 - [SEO Freiburg](https://breisgau-digital.de/de/seo-freiburg): lokales SEO, Google-Unternehmensprofil, Ortsseiten und Bewertungen, ohne Ranking-Versprechen.
+- [Webentwicklung Freiburg](https://breisgau-digital.de/de/webentwicklung-freiburg): Web-Apps, Kundenbereiche, Buchung und Warenwirtschaft mit Angular und .NET oder Node.js.
 - [Online-Shop erstellen lassen](https://breisgau-digital.de/de/online-shop-erstellen-freiburg): Shop, Online-Showroom, Verleih und Buchung, selbst programmiert.
 - [Website-Relaunch](https://breisgau-digital.de/de/website-relaunch-freiburg): Homepage-Update und Relaunch zum Festpreis, ohne Verlust der Google-Platzierungen.
 - [Website-Wartung](https://breisgau-digital.de/de/wartung): Hosting, Updates, Backups und kleine Änderungen zum festen Monatspreis, Laufzeit 12 Monate.
@@ -17,10 +18,49 @@ Erreichbar: Montag bis Freitag, 9–18 Uhr. Termine vor Ort nach Vereinbarung �
 - [Ratgeber](https://breisgau-digital.de/de/ratgeber): Fallstudien und Preise aus der eigenen Arbeit.
 - [Kontakt & Anfrage](https://breisgau-digital.de/de/contact)
 
+## Preise
+
+Endpreise, keine Umsatzsteuer ausgewiesen (Kleinunternehmer, § 19 UStG). Festpreis, schriftlich vor Projektstart.
+
+- Neue Firmen-Website: ab {preis:web.from}, meist fertig in 2 bis 4 Wochen
+- Homepage-Update: Start {preis:upd.start} (3 Werktage), Standard {preis:upd.standard} (7 Werktage), Komplett {preis:upd.komplett} (14 Werktage)
+- Website-Wartung im Monat, Laufzeit 12 Monate: Basis {preis:wart.basis}, Pflege {preis:wart.pflege}, Plus {preis:wart.plus}
+- Digitale Speisekarte mit Tischkarten: einmalig {preis:gastro.karte.setup}, ohne Monatsgebühr
+- Online-Shop, Buchungssystem, Web-App und weitere Sprachen: Festpreis nach dem kostenlosen Erstgespräch
+
 ## Region
 
 Persönlich vor Ort in Freiburg, im Breisgau, in der Ortenau, im Markgräflerland und im Schwarzwald; im übrigen Baden-Württemberg per Video.
-Ortsseiten: Freiburg, Emmendingen, Waldkirch, Breisach, Bad Krozingen, Staufen, Müllheim, Lörrach, Offenburg, Lahr, Titisee-Neustadt, Schwarzwald, Ortenau (https://breisgau-digital.de/de/webdesign/<ort>).
+Ortsseiten mit eigenem Text zu jedem Ort:
+
+- [Webdesign Freiburg](https://breisgau-digital.de/de/webdesign/freiburg)
+- [Webdesign Emmendingen](https://breisgau-digital.de/de/webdesign/emmendingen)
+- [Webdesign Waldkirch](https://breisgau-digital.de/de/webdesign/waldkirch)
+- [Webdesign Breisach](https://breisgau-digital.de/de/webdesign/breisach)
+- [Webdesign Bad Krozingen](https://breisgau-digital.de/de/webdesign/bad-krozingen)
+- [Webdesign Staufen](https://breisgau-digital.de/de/webdesign/staufen)
+- [Webdesign Müllheim](https://breisgau-digital.de/de/webdesign/muellheim)
+- [Webdesign Lörrach](https://breisgau-digital.de/de/webdesign/loerrach)
+- [Webdesign Offenburg](https://breisgau-digital.de/de/webdesign/offenburg)
+- [Webdesign Lahr](https://breisgau-digital.de/de/webdesign/lahr)
+- [Webdesign Titisee-Neustadt](https://breisgau-digital.de/de/webdesign/titisee-neustadt)
+- [Webdesign Schwarzwald](https://breisgau-digital.de/de/webdesign/schwarzwald)
+- [Webdesign Ortenau](https://breisgau-digital.de/de/webdesign/ortenau)
+
+## Ratgeber
+
+- [Was kostet eine Website für einen kleinen Betrieb in Freiburg?](https://breisgau-digital.de/de/ratgeber/website-kosten-freiburg)
+- [Bikehaus Freiburg: von 30 auf über 250 Google-Bewertungen — und ein Verleih, der online läuft](https://breisgau-digital.de/de/ratgeber/fallstudie-bikehaus-freiburg)
+- [Homepage-Update oder neue Website? So entscheiden wir das im Erstgespräch](https://breisgau-digital.de/de/ratgeber/homepage-update-oder-neue-website)
+- [Website-Wartung: was sie kostet und was passiert, wenn man sie weglässt](https://breisgau-digital.de/de/ratgeber/website-wartung-kosten)
+- [Eine Hausarztpraxis in zehn Sprachen: was eine Praxis-Website leisten muss](https://breisgau-digital.de/de/ratgeber/fallstudie-praxis-website-mehrsprachig)
+- [Digitale Speisekarte im Restaurant: so ist die Karte von Divan Ocakbaşı in Freiburg aufgebaut](https://breisgau-digital.de/de/ratgeber/digitale-speisekarte-restaurant-freiburg)
+- [Homepage erstellen lassen: Ablauf, Dauer und was Sie vorbereiten sollten](https://breisgau-digital.de/de/ratgeber/homepage-erstellen-lassen-ablauf)
+- [WordPress, Baukasten oder individuell programmiert? Ein ehrlicher Vergleich](https://breisgau-digital.de/de/ratgeber/wordpress-baukasten-oder-individuell)
+- [Local SEO für Betriebe in Südbaden: Google-Profil, Bewertungen und Ortsseiten](https://breisgau-digital.de/de/ratgeber/local-seo-suedbaden)
+- [Barrierefreie Website: was das BFSG für kleine Betriebe bedeutet](https://breisgau-digital.de/de/ratgeber/barrierefreie-website-freiburg)
+- [In ChatGPT und Googles KI-Antworten gefunden werden: was ein kleiner Betrieb tun kann](https://breisgau-digital.de/de/ratgeber/in-chatgpt-und-google-ki-gefunden-werden)
+- [Pflichtangaben auf der Website: Checkliste für kleine Betriebe](https://breisgau-digital.de/de/ratgeber/website-pflichtangaben-checkliste)
 
 ## Außerdem
 

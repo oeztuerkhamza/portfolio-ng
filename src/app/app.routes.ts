@@ -147,6 +147,11 @@ const localeChildren: Routes = [
     data: { animation: 'Dienst', slug: 'seo-freiburg' },
   },
   {
+    path: 'webentwicklung-freiburg',
+    loadComponent: () => import('./pages/dienst/dienst.component').then((m) => m.DienstComponent),
+    data: { animation: 'Dienst', slug: 'webentwicklung-freiburg' },
+  },
+  {
     path: 'online-shop-erstellen-freiburg',
     loadComponent: () => import('./pages/dienst/dienst.component').then((m) => m.DienstComponent),
     data: { animation: 'Dienst', slug: 'online-shop-erstellen-freiburg' },

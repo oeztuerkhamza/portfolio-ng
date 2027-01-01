@@ -198,17 +198,17 @@ Was bei solcher Software den Unterschied macht, liegt unter der Oberfläche: Ein
     liveUrl: 'https://dj-veys.de',
     githubUrl: 'https://github.com/oeztuerkhamza/veysl-music',
     description:
-      'Ein Hochzeits-DJ aus Stuttgart, der in drei Sprachen durch den Abend führt, hat eine Website bekommen, die in der Suche gegen bezahlte Anzeigen besteht: rund 270 Seiten, acht Sprachen, vom Kunden selbst pflegbar.',
+      'Ein Hochzeits-DJ aus Stuttgart, der in drei Sprachen durch den Abend führt, hat eine Website bekommen, die in der Suche gegen bezahlte Anzeigen besteht: über 420 Seiten, acht Sprachen, vom Kunden selbst pflegbar.',
     longDescription: `DJ Veys ist Hochzeits-DJ in Stuttgart. Er führt auf Deutsch, Türkisch und Englisch durch den Abend und spielt live an Saz und Gitarre — für Paare, deren Familien oft mehrere Sprachen und Traditionen zusammenbringen. Der Markt für Hochzeitsdienstleister ist umkämpft: Die Konkurrenz schaltet seit Jahren Anzeigen und füllt die ersten Suchergebnisse. Eine alte Domain mit wenigen Seiten reicht dagegen nicht. Gebraucht wurde ein Auftritt, der gefunden wird, wo Paare tatsächlich suchen — und der vom DJ selbst gepflegt werden kann, ohne bei jeder Änderung einen Entwickler anzurufen.
 
-Unsere Antwort: rund 270 Seiten in acht Sprachen, jede mit übersetzten Adressen. Eigene Seiten für die Städte in Baden-Württemberg und für türkische und islamische Hochzeiten holen genau die Paare ab, die nach genau dieser Kombination suchen. Dahinter steht ein Redaktionssystem unter /admin: Galerie, echte Hochzeiten, Bewertungen, Ratgeber-Artikel und selbst die Bildplätze der Seite pflegt der DJ in einer einzigen Oberfläche. Anfragen, WhatsApp-Kontakte und Terminwünsche laufen dort zusammen — keine Anfrage geht in einem Postfach verloren.
+Unsere Antwort: über 420 Seiten in acht Sprachen, jede mit übersetzten Adressen. Eigene Seiten für die Städte in Baden-Württemberg und für türkische und islamische Hochzeiten holen genau die Paare ab, die nach genau dieser Kombination suchen. Dahinter steht ein Redaktionssystem unter /admin: Galerie, echte Hochzeiten, Bewertungen, Ratgeber-Artikel und selbst die Bildplätze der Seite pflegt der DJ in einer einzigen Oberfläche. Anfragen, WhatsApp-Kontakte und Terminwünsche laufen dort zusammen — keine Anfrage geht in einem Postfach verloren.
 
 Weil ein DJ von seinem Klang lebt, hört man ihn auf der Seite: Ein Player macht Mixe direkt hörbar. Für Presse und Veranstalter gibt es eine eigene Informationsseite, Fotos übergibt er privat per Link. Und weil Vertrauen im Hochzeitsgeschäft alles ist, stehen Preise bewusst auf Anfrage, und Bewertungszahlen werden erst gezeigt, wenn sie belegt sind.
 
 Betrieben wird die Seite auf einem eigenen Server mit automatisch erneuertem Zertifikat, strenger Sicherheitsrichtlinie und eigenem Mailversand. Das Ergebnis: ein Auftritt, der in Stuttgart und darüber hinaus sichtbar ist — und den sein Besitzer in der Hand hat.`,
     features: [
       'Acht Sprachen mit übersetzten Adressen, für Paare und Familien aller Hintergründe',
-      'Rund 270 Seiten: Städte in Baden-Württemberg, Europa-Seiten, türkische und islamische Hochzeiten',
+      'Über 420 Seiten: Städte in Baden-Württemberg, Europa-Seiten, türkische und islamische Hochzeiten',
       'Redaktionssystem unter /admin: Galerie, echte Hochzeiten, Bewertungen und Blog selbst pflegbar',
       'Anfragen, Verfügbarkeit und WhatsApp-Kontakt in einer Strecke — nichts geht verloren',
       'Mixe direkt auf der Seite hörbar',
@@ -314,13 +314,13 @@ Unsere Antwort: eine Seite, die genau das abbildet — und das in zehn Sprachen,
 
 Weil es um Gesundheit geht, nimmt die Seite Datenschutz ernst: Die Besucherstatistik läuft erst nach aktiver Einwilligung und lässt sich jederzeit widerrufen, Schriften und Bilder liegen auf dem eigenen Server statt bei Dritten. Gebaut ist sie bewusst schlicht — als schnelle, statische Seite ohne Datenbank und fast ohne Skripte, mit Sicherheits-Einstellungen auf dem Server. Schnell lädt sie auch auf dem Handy im Wartezimmer.
 
-Ergebnis: 93 auffindbare Seiten, die Ärztin, Praxis und Sprechzeiten für Suchmaschinen verständlich auszeichnen — und eine Praxis, die in ihrer Region auch dort gefunden wird, wo man nicht auf Deutsch sucht.`,
+Ergebnis: über 220 auffindbare Seiten, die Ärztin, Praxis und Sprechzeiten für Suchmaschinen verständlich auszeichnen — und eine Praxis, die in ihrer Region auch dort gefunden wird, wo man nicht auf Deutsch sucht.`,
     features: [
       'Zehn Sprachen mit übersetzten Adressen, Arabisch mit Rechts-nach-links-Layout',
       'Leistungsübersicht mit Schwerpunkt Infektiologie und Diagnostik in der Praxis',
       'Sprechzeiten, Bereitschaftsdienst-Hinweis und Terminlink auf jeder Seite',
       'Gesundheitsratgeber mit Fachartikeln und häufigen Fragen',
-      '93 auffindbare Seiten mit sauberer Auszeichnung für Arzt, Praxis und Sprechzeiten',
+      'Über 220 auffindbare Seiten mit sauberer Auszeichnung für Arzt, Praxis und Sprechzeiten',
       'Besucherstatistik erst nach Einwilligung, jederzeit widerrufbar',
       'Schnelle statische Seite ohne Datenbank, kaum Skripte',
       'Schriften und Bilder vom eigenen Server, Sicherheits-Einstellungen inklusive',

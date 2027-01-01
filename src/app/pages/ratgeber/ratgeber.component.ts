@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
-import { breadcrumbSchema } from '../../core/seo/structured-data';
+import { breadcrumbSchema, itemListSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { RATGEBER } from '../../core/data/ratgeber.data';
 import { IconComponent } from '../../shared/icon/icon.component';
@@ -79,5 +79,6 @@ export class RatgeberComponent implements OnInit {
       { name: 'Start', path: '/de' },
       { name: 'Ratgeber', path: '/de/ratgeber' },
     ]));
+    this.seo.setJsonLd('list', itemListSchema('Ratgeber', this.articles.map((a) => ({ name: a.title, path: `/de/ratgeber/${a.slug}` }))));
   }
 }

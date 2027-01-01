@@ -4,7 +4,8 @@ import { MAINTENANCE_PLANS } from './maintenance.data';
 
 /**
  * Eigene Seiten für einzelne Leistungen in Freiburg, nur auf Deutsch:
- * /de/seo-freiburg, /de/online-shop-erstellen-freiburg, /de/website-relaunch-freiburg.
+ * /de/seo-freiburg, /de/webentwicklung-freiburg, /de/online-shop-erstellen-freiburg,
+ * /de/website-relaunch-freiburg.
  *
  * Seit 15.11.2026: vorher stand alles auf /leistungen, und wer „Website
  * Relaunch Freiburg" oder „SEO Freiburg" suchte, fand keine Seite, die genau
@@ -20,7 +21,7 @@ export interface DienstSection {
 }
 
 export interface Dienst {
-  slug: 'seo-freiburg' | 'online-shop-erstellen-freiburg' | 'website-relaunch-freiburg';
+  slug: 'seo-freiburg' | 'webentwicklung-freiburg' | 'online-shop-erstellen-freiburg' | 'website-relaunch-freiburg';
   /** Kurzer Name für Verweise und Breadcrumb. */
   name: string;
   seoTitle: string;
@@ -115,6 +116,89 @@ export const DIENSTE: Dienst[] = [
     articles: ['local-seo-suedbaden', 'website-kosten-freiburg', 'fallstudie-bikehaus-freiburg'],
     projects: ['bikehaus-freiburg', 'dj-veys', 'praxis-gueltekin'],
     keywords: ['SEO Freiburg', 'Local SEO Freiburg', 'Suchmaschinenoptimierung Freiburg', 'Google Unternehmensprofil Freiburg', 'SEO Agentur Freiburg'],
+  },
+  {
+    slug: 'webentwicklung-freiburg',
+    name: 'Webentwicklung Freiburg',
+    seoTitle: 'Webentwicklung Freiburg: Web-Apps und Software',
+    description:
+      'Webentwicklung in Freiburg: Web-Apps, Kundenbereiche, Buchung und Warenwirtschaft, selbst programmiert mit Angular und .NET. Mit Beispielen aus der Praxis.',
+    h1: ['Webentwicklung Freiburg', 'Software im Browser, die zu Ihrem Ablauf passt'],
+    intro:
+      'Manchmal reicht eine Website nicht. Dann geht es um Bestand, Buchungen, Arbeitszeiten oder Kundendaten und um die Excel-Liste, die inzwischen drei Leute gleichzeitig öffnen wollen. Wir programmieren Web-Anwendungen für Betriebe in Freiburg und Südbaden: im Browser bedienbar, ohne Installation, auf Ihren Ablauf zugeschnitten.',
+    sections: [
+      {
+        h: 'Was wir entwickeln',
+        p: ['Webentwicklung ist ein weites Wort. Diese Dinge haben wir gebaut und betreuen sie zum Teil bis heute:'],
+        list: [
+          'Warenwirtschaft und Verleih: Ankauf, Bestand, Verkauf, Mietvertrag und Online-Zahlung in einem System, bei Bikehaus Freiburg.',
+          'Online-Showroom: rund 90 Räder mit echtem Bestand auf der Website, gepflegt in einer eigenen Verwaltung, bei Karaarslan Bike in Lünen.',
+          'Rechner und Live-Daten: aktuelle Edelmetallpreise und vier Rechner für Gold und Silber, bei Zerin Gold in Freiburg.',
+          'Redaktionssystem: Veranstaltungen, Kurse und Newsletter mit doppelter Anmeldebestätigung, bei der Kulturplattform Freiburg.',
+          'Zeiterfassung: Prüfung von Pausen, Höchstarbeitszeit und Jugendschutz, im Team bei der Dicom GmbH entwickelt.',
+        ],
+      },
+      {
+        h: 'Wann sich eigene Software lohnt und wann nicht',
+        p: [
+          'Für Buchhaltung, E-Mail oder eine einfache Terminbuchung gibt es gute fertige Programme. Die nachzubauen wäre Geldverschwendung, und das sagen wir dann auch. Eigene Software lohnt sich, wenn einer dieser Sätze auf Sie zutrifft:',
+        ],
+        list: [
+          'Wir tippen dieselben Daten in zwei oder drei Programme.',
+          'Nur eine Person weiß, wie die Liste funktioniert.',
+          'Das fertige Programm kann achtzig Prozent, und um den Rest arbeiten wir jeden Tag herum.',
+          'Kunden rufen an, um etwas zu erfragen, das sie selbst nachsehen könnten.',
+        ],
+      },
+      {
+        h: 'Womit wir programmieren',
+        p: [
+          'Im Browser arbeiten wir meist mit Angular und TypeScript, auf dem Server mit .NET oder Node.js, dahinter eine SQL-Datenbank. Das sind verbreitete Werkzeuge. Ein anderer Entwickler findet sich darin zurecht, falls Sie eines Tages wechseln möchten.',
+          'Öffentliche Seiten liefern wir fertig aus, damit Google den ganzen Inhalt sieht. Interne Bereiche liegen hinter einer Anmeldung und haben in der Suche nichts verloren.',
+        ],
+      },
+      {
+        h: 'So läuft ein Projekt ab',
+        p: ['Bei Software ist das Risiko größer als bei einer Website, weil man vorher nicht alles weiß. Deshalb bauen wir in Stufen:'],
+        list: [
+          'Wir sehen uns den Ablauf bei Ihnen im Betrieb an, am besten an einem normalen Arbeitstag.',
+          'Sie bekommen ein schriftliches Angebot für die erste Stufe, die für sich allein schon nützlich ist.',
+          'Sie probieren früh aus, mit echten Daten und nicht mit einer Präsentation.',
+          'Erst wenn die erste Stufe im Alltag läuft, entscheiden Sie über die nächste.',
+        ],
+      },
+      {
+        h: 'Schnittstellen zu dem, was Sie schon haben',
+        p: [
+          'Selten fängt ein Betrieb bei null an. Bei Bikehaus Freiburg laufen Zahlungen über Mollie, und der Bestand wird alle vier Stunden mit Kleinanzeigen abgeglichen. Ob sich Ihr Kassensystem, Ihre Buchhaltung oder Ihr Lieferant anbinden lässt, hängt davon ab, ob es dort eine Schnittstelle gibt. Das prüfen wir vor dem Angebot, damit es nachher keine Überraschung gibt.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Was ist der Unterschied zwischen Webdesign und Webentwicklung?',
+        a: 'Webdesign legt fest, wie eine Seite aussieht und wie man sich darin zurechtfindet. Webentwicklung ist die Programmierung dahinter: Datenbank, Anmeldung, Berechnungen, Schnittstellen. Bei uns kommt beides aus einer Hand.',
+      },
+      {
+        q: 'Was kostet eine Web-App?',
+        a: `Dafür gibt es keinen Listenpreis, weil der Umfang sehr verschieden ist. Eine Firmen-Website beginnt bei ${eur(WEBSITE_PRICE_FROM)}, eine Anwendung mit Datenbank und Anmeldung liegt darüber. Nach dem kostenlosen Erstgespräch bekommen Sie ein schriftliches Angebot mit Festpreis.`,
+      },
+      {
+        q: 'Wem gehört der Quellcode?',
+        a: 'Ihnen. Domain, Konten, Daten und Quellcode laufen auf Ihren Namen. Wenn Sie zu jemand anderem wechseln, nehmen Sie alles mit.',
+      },
+      {
+        q: 'Übernehmen Sie eine Anwendung, die jemand anderes programmiert hat?',
+        a: 'Oft ja, nach einem Blick in den Code. Wenn sich eine Anwendung nicht sinnvoll weiterführen lässt, sagen wir das, bevor Kosten entstehen.',
+      },
+      {
+        q: 'Arbeiten Sie auch mit anderen Agenturen zusammen?',
+        a: 'Ja. Wenn eine Werbeagentur das Design liefert und jemanden für die Programmierung sucht, übernehmen wir diesen Teil.',
+      },
+    ],
+    articles: ['fallstudie-bikehaus-freiburg', 'wordpress-baukasten-oder-individuell', 'homepage-erstellen-lassen-ablauf'],
+    projects: ['bikehaus-freiburg', 'di-flux', 'kulturplattform-freiburg', 'karaarslan-bike'],
+    keywords: ['Webentwicklung Freiburg', 'Web-App entwickeln lassen', 'Programmierer Freiburg', 'Softwareentwicklung Freiburg', 'Webentwicklung Agentur'],
   },
   {
     slug: 'online-shop-erstellen-freiburg',

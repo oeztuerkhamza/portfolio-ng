@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PROJECTS, Project } from '../../core/data/project.data';
 import { RATGEBER } from '../../core/data/ratgeber.data';
 import { LiveDemoComponent } from '../../shared/live-demo/live-demo.component';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, metaDescription, withBrand } from '../../core/seo/seo.service';
 import { breadcrumbSchema, projectSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
@@ -100,8 +100,8 @@ export class ProjectDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     const description = this.i18n.ptx(p.slug, 'description', p.description);
     this.seo.update({
       // Kurz: der lange Untertitel steht in der Beschreibung und auf der Seite.
-      title: `${p.title} — ${this.i18n.ptx(p.slug, 'category', p.category)} | Breisgau Digital`,
-      description,
+      title: withBrand(`${p.title} — ${this.i18n.ptx(p.slug, 'category', p.category)}`),
+      description: metaDescription(description),
       path: `/projects/${p.slug}`,
       image: this.seo.absolute(p.image),
       type: 'article',

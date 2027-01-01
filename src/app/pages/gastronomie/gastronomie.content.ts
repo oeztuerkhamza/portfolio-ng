@@ -398,6 +398,6 @@ export const GASTRONOMIE_CONTENT: Record<string, Entry> = {
   'seo.ga.desc': {
     de: 'Pakete für Restaurants und Imbisse in Freiburg: QR-Speisekarte in 15 Sprachen, TV-Menüboard, gedruckte Karte und Website – Preise einmal ändern, überall aktuell. Ab {p} €.',
     en: 'Packages for restaurants and takeaways in Freiburg: QR menu in 15 languages, TV menu board, printed menu and website – change prices once, up to date everywhere. From €{p}.',
-    tr: 'Freiburg’daki restoran ve Imbiss’ler için paketler: 15 dilde QR menü, TV menü panosu, basılı menü ve web sitesi – fiyatı bir kez değiştirin, her yerde güncel. {p} €’dan başlayan fiyatlarla.',
+    tr: 'Freiburg’daki restoran ve Imbiss’ler için 15 dilde QR menü, TV menü panosu, basılı menü ve web sitesi. Fiyatı bir kez değiştirin, her yerde güncel. {p} €’dan başlar.',
   },
 };

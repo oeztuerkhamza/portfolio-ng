@@ -447,9 +447,9 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
     tr: 'Freiburg, Ortenau ve Güney Baden’deki işletmeler için web tasarım, geliştirme ve SEO: özel web siteleri, mağazalar ve web uygulamaları, sabit fiyat. Yerinde hizmet.',
   },
   'seo.leist.title': {
-    de: 'Website-Relaunch & Homepage-Update zum Festpreis | Breisgau Digital',
+    de: 'Relaunch & Homepage-Update zum Festpreis | Breisgau Digital',
     en: 'Services — website, workflows & shop for SMEs | Breisgau Digital',
-    tr: 'Hizmetler — KOBİ’ler için web sitesi, süreçler & mağaza | Breisgau Digital',
+    tr: 'Hizmetler — KOBİ’ler için web sitesi | Breisgau Digital',
   },
   'seo.leist.desc': {
     de: 'Neue Website, Relaunch oder Homepage-Update zum Festpreis — dazu Shops, Buchungssysteme und individuelle Web-Apps für kleine und mittlere Betriebe in Südbaden.',
@@ -458,13 +458,13 @@ const BASE_TRANSLATIONS: Record<string, Entry> = {
   },
   'seo.projects.title': {
     de: 'Kundenprojekte — Referenzen aus Südbaden | Breisgau Digital',
-    en: 'Client projects — references from southern Baden | Breisgau Digital',
+    en: 'Client projects from southern Baden | Breisgau Digital',
     tr: 'Müşteri projeleri — Güney Baden referansları | Breisgau Digital',
   },
   'seo.projects.desc': {
-    de: 'Fahrradgeschäfte, Hotel, Hochzeits-DJ, Kulturverein: Was wir für kleine und mittlere Betriebe gebaut haben — mit Technik, Zahlen und Live-Links.',
-    en: 'Bicycle shops, a hotel, a wedding DJ, a cultural association: what we built for small and medium businesses — tech, numbers and live links.',
-    tr: 'Bisiklet mağazaları, otel, düğün DJ’i, kültür derneği: KOBİ’ler için ne yaptık — teknik detay, rakamlar ve canlı bağlantılar.',
+    de: 'Fahrradgeschäfte, Juwelier, Hausarztpraxis, Hochzeits-DJ, Kulturverein: Was wir für kleine und mittlere Betriebe gebaut haben — mit Technik, Zahlen und Live-Links.',
+    en: 'Bicycle shops, a jeweller, a GP practice, a wedding DJ, a cultural association: what we built for small and medium businesses — tech, numbers and live links.',
+    tr: 'Bisiklet mağazaları, kuyumcu, aile hekimi, düğün DJ’i, kültür derneği: KOBİ’ler için ne yaptık — teknik detay, rakamlar ve canlı bağlantılar.',
   },
   'seo.contact.title': {
     de: 'Kontakt — Breisgau Digital, Freiburg im Breisgau',

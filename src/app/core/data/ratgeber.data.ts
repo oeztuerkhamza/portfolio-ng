@@ -1,3 +1,4 @@
+import { price } from './catalog';
 import { WEBSITE_PRICE_FROM, formatAmount } from './company.data';
 import { UPDATE_PACKAGES } from './homepage-update.data';
 import { MAINTENANCE_PLANS, MAINTENANCE_PRICE_FROM } from './maintenance.data';
@@ -18,6 +19,7 @@ export interface RatgeberSection {
   h: string;
   p: string[];
   list?: string[];
+  table?: { head: string[]; rows: string[][] };
 }
 
 export interface RatgeberArticle {
@@ -37,7 +39,13 @@ export interface RatgeberArticle {
   /** Ortsseite, zu der der Artikel gehört. */
   town?: string;
   lead: string;
+  /** Die Antwort vorweg: drei bis fünf Sätze, die auch ohne den Artikel stimmen. */
+  points: string[];
   sections: RatgeberSection[];
+  /** Häufige Fragen — sichtbar auf der Seite und als FAQPage ausgezeichnet. */
+  faqs: { q: string; a: string }[];
+  /** Belege für Aussagen, die nicht aus eigener Arbeit stammen (Gesetze, Google-Dokumentation). */
+  sources?: { label: string; url: string }[];
 }
 
 const eur = (n: number) => `${formatAmount(n, 'de')} €`;
@@ -49,13 +57,21 @@ export const RATGEBER: RatgeberArticle[] = [
     slug: 'website-kosten-freiburg',
     title: 'Was kostet eine Website für einen kleinen Betrieb in Freiburg?',
     seoTitle: 'Website Kosten Freiburg: Festpreise für kleine Betriebe',
-    description: `Was eine Firmen-Website in Freiburg kostet: neue Website ab ${eur(WEBSITE_PRICE_FROM)}, Homepage-Update ab ${eur(upd('start').price)}, Wartung ab ${eur(MAINTENANCE_PRICE_FROM)} im Monat — und wovon der Preis abhängt.`,
+    description:
+      `Neue Firmen-Website ab ${eur(WEBSITE_PRICE_FROM)}, Homepage-Update ab ${eur(upd('start').price)}, Wartung ab ${eur(MAINTENANCE_PRICE_FROM)} im Monat: was eine Website in Freiburg kostet und wovon der Preis abhängt.`,
     published: '2026-10-23',
-    minutes: 6,
+    updated: '2027-01-01',
+    minutes: 5,
     image: '/assets/images/stock/designer-laptop.webp',
     town: 'freiburg',
     lead:
       'Die ehrliche Antwort ist „kommt darauf an" — aber nicht so sehr, wie viele denken. Hier steht, was eine Website bei uns kostet, wovon der Preis abhängt und welche Kosten danach noch kommen. Alle Preise sind Endpreise; als Kleinunternehmer (§ 19 UStG) weisen wir keine Umsatzsteuer aus.',
+    points: [
+      `Eine neue Firmen-Website kostet bei uns ab ${eur(WEBSITE_PRICE_FROM)}, zum Festpreis und schriftlich vor dem Start.`,
+      `Eine bestehende Seite überarbeiten wir ab ${eur(upd('start').price)}, den Relaunch mit bis zu zehn Seiten für ${eur(upd('komplett').price)}.`,
+      `Danach fallen Domain und Hosting an. Wartung ist freiwillig und beginnt bei ${eur(MAINTENANCE_PRICE_FROM)} im Monat.`,
+      'Teuer wird es selten durch mehr Seiten, sondern durch Funktionen wie Shop oder Buchung und durch weitere Sprachen.',
+    ],
     sections: [
       {
         h: 'Die Preise auf einen Blick',
@@ -68,6 +84,31 @@ export const RATGEBER: RatgeberArticle[] = [
           `Homepage-Update Standard (bis zu 5 Seiten neu gestaltet, Basis-SEO, Google-Profil geprüft): ${eur(upd('standard').price)}, fertig in ${upd('standard').days} Werktagen`,
           `Homepage-Update Komplett (Relaunch mit bis zu 10 Seiten, Ratgeber-Bereich und zwei Ortsseiten): ${eur(upd('komplett').price)}, fertig in ${upd('komplett').days} Werktagen`,
           `Wartung und Pflege: ${eur(wart('basis').monthly)}, ${eur(wart('pflege').monthly)} oder ${eur(wart('plus').monthly)} im Monat, Laufzeit 12 Monate`,
+        ],
+      },
+      {
+        h: 'Welches Paket passt zu welchem Betrieb?',
+        p: ['Die Tabelle ersetzt kein Gespräch, zeigt aber, wo die meisten Betriebe landen.'],
+        table: {
+          head: ['Ausgangslage', 'Was passt', 'Preis', 'Dauer'],
+          rows: [
+            ['Seite ist in Ordnung, aber veraltet', 'Update Start', eur(upd('start').price), `${upd('start').days} Werktage`],
+            ['Auf dem Handy schlecht bedienbar, bei Google kaum zu finden', 'Update Standard', eur(upd('standard').price), `${upd('standard').days} Werktage`],
+            ['Viele Inhalte, mehrere Orte, alte Technik', 'Update Komplett', eur(upd('komplett').price), `${upd('komplett').days} Werktage`],
+            ['Noch keine Website, oder das System trägt nicht mehr', 'Neue Website', `ab ${eur(WEBSITE_PRICE_FROM)}`, 'meist 2 bis 4 Wochen'],
+            ['Shop, Buchung, Verleih, Kundenbereich', 'Eigene Software', 'nach dem Erstgespräch', 'steht im Angebot'],
+          ],
+        },
+      },
+      {
+        h: 'Was nach drei Jahren zusammenkommt',
+        p: [
+          'Der Startpreis ist nur ein Teil der Rechnung. So rechnet man es mit unseren Preisen für eine neue Firmen-Website durch, Domain und einfaches Hosting jeweils nicht mitgezählt:',
+        ],
+        list: [
+          `Ohne Wartung: einmalig ab ${eur(WEBSITE_PRICE_FROM)}. Updates und Änderungen übernehmen Sie selbst.`,
+          `Mit Wartung Basis: ${eur(WEBSITE_PRICE_FROM)} plus 36 × ${eur(wart('basis').monthly)}, zusammen ab ${eur(WEBSITE_PRICE_FROM + 36 * wart('basis').monthly)} in drei Jahren. Hosting ist dann schon enthalten.`,
+          `Mit Wartung Pflege: ${eur(WEBSITE_PRICE_FROM)} plus 36 × ${eur(wart('pflege').monthly)}, zusammen ab ${eur(WEBSITE_PRICE_FROM + 36 * wart('pflege').monthly)}. Darin stecken auch bis zu 30 Minuten Änderungen im Monat.`,
         ],
       },
       {
@@ -93,7 +134,7 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Was nach dem Start noch kostet',
         p: [
           'Domain und Hosting kosten meist wenige Euro im Monat. Eine Wartung ist kein Muss — aber eine Website, an der zwei Jahre niemand etwas tut, wird langsam, unsicher und bei Google schwächer.',
-          `Unsere Wartungspakete beginnen bei ${eur(MAINTENANCE_PRICE_FROM)} im Monat: Hosting, Updates, Backups und kleine Änderungen sind darin enthalten, kündbar zum Monatsende.`,
+          `Unsere Wartungspakete beginnen bei ${eur(MAINTENANCE_PRICE_FROM)} im Monat: Hosting, Updates, Backups und kleine Änderungen sind je nach Paket darin enthalten. Die Laufzeit beträgt 12 Monate.`,
         ],
       },
       {
@@ -104,20 +145,49 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'Was kostet eine einfache Website für einen kleinen Betrieb?',
+        a: `Bei uns ab ${eur(WEBSITE_PRICE_FROM)} als Festpreis. Dafür bekommen Sie eine programmierte Firmen-Website mit Texten, Handy-Ansicht und Grundlagen für die lokale Suche. Als Kleinunternehmer weisen wir keine Umsatzsteuer aus, der genannte Preis ist der Endpreis.`,
+      },
+      {
+        q: 'Was kostet es, eine alte Website zu modernisieren?',
+        a: `Das kleinste Update kostet ${eur(upd('start').price)}, der Relaunch mit bis zu zehn Seiten ${eur(upd('komplett').price)}. Welches Paket reicht, sehen wir im kostenlosen Erstgespräch an Ihrer jetzigen Seite.`,
+      },
+      {
+        q: 'Welche Kosten kommen jedes Jahr dazu?',
+        a: 'Die Domain kostet meist 10 bis 20 € im Jahr, einfaches Hosting wenige Euro im Monat. Eine Wartung ist ein Angebot und keine Pflicht.',
+      },
+      {
+        q: 'Muss ich alles auf einmal bezahlen?',
+        a: 'Nein. Die Hälfte wird bei Auftrag fällig, die andere Hälfte, wenn die Website online ist.',
+      },
+      {
+        q: 'Warum sind die Preisunterschiede zwischen Anbietern so groß?',
+        a: 'Weil sehr Verschiedenes verkauft wird: eine ausgefüllte Vorlage, eine WordPress-Seite mit gekauftem Theme oder eine Seite, die für den Betrieb geschrieben wird. Fragen Sie nach, wem Domain und Zugänge gehören, ob Texte enthalten sind und was eine Änderung nach dem Start kostet.',
+      },
+    ],
   },
   {
     slug: 'fallstudie-bikehaus-freiburg',
     title: 'Bikehaus Freiburg: von 30 auf über 250 Google-Bewertungen — und ein Verleih, der online läuft',
-    seoTitle: 'Fallstudie Bikehaus Freiburg: Website, Verleih & Warenwirtschaft',
+    seoTitle: 'Fallstudie Bikehaus Freiburg: Website mit Online-Verleih',
     description:
-      'Wie ein Freiburger Fahrradgeschäft Ankauf, Verkauf und Verleih in einer Plattform bündelt — mit öffentlicher Website in zwölf Sprachen, Online-Buchung und inzwischen über 250 Google-Bewertungen.',
+      'Wie ein Freiburger Fahrradgeschäft Ankauf, Verkauf und Verleih in einer Plattform bündelt: Website in zwölf Sprachen, Online-Buchung, über 250 Bewertungen.',
     published: '2026-10-23',
-    minutes: 5,
+    updated: '2027-01-01',
+    minutes: 3,
     image: '/assets/images/bikehaus.webp',
     project: 'bikehaus-freiburg',
     town: 'freiburg',
     lead:
       'Bikehaus Freiburg kauft gebrauchte Räder an, macht sie fertig, verkauft und vermietet sie. Für all das gibt es heute eine eigene Plattform. Seit Projektstart ist die Zahl der Google-Bewertungen von 30 auf über 250 gestiegen — und der Verleih wird online gebucht und bezahlt.',
+    points: [
+      'Bikehaus Freiburg kauft, verkauft und vermietet Fahrräder. Ankauf, Bestand, Verleih und Website laufen in einem System.',
+      'Der Verleih wird online gebucht und über Mollie bezahlt, die Website gibt es in zwölf Sprachen.',
+      'Seit Projektstart stieg die Zahl der Google-Bewertungen von 30 auf über 250.',
+      'Dieselbe Plattform läuft heute, angepasst, auch bei Karaarslan Bike in Lünen.',
+    ],
     sections: [
       {
         h: 'Die Ausgangslage',
@@ -157,6 +227,27 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'Warum hat Bikehaus Freiburg keinen fertigen Shop genommen?',
+        a: 'Ein Shop-Baukasten hätte nur den Verkauf abgedeckt. Ankauf mit Beleg und Unterschrift, Verleih mit Vertrag und der Abgleich mit Kleinanzeigen wären Handarbeit geblieben.',
+      },
+      {
+        q: 'Lässt sich so eine Lösung auf andere Betriebe übertragen?',
+        a: 'Ja. Karaarslan Bike in Lünen arbeitet mit derselben Grundlage, aber eigenem Zuschnitt. Was sich übertragen lässt, muss nicht noch einmal entwickelt werden.',
+      },
+      {
+        q: 'Was kostet eine Plattform mit Verleih und Warenwirtschaft?',
+        a: 'Dafür gibt es keinen Listenpreis, weil der Umfang sehr verschieden ist. Nach dem kostenlosen Erstgespräch bekommen Sie ein schriftliches Angebot mit Festpreis.',
+      },
+      {
+        q: 'Wie kommt ein Laden zu mehr Google-Bewertungen?',
+        a: 'Indem die Frage danach fester Teil des Ablaufs wird, etwa nach der Abholung, und der Weg zum Bewertungsformular kurz ist. Belohnungen für Bewertungen verbietet Google.',
+      },
+    ],
+    sources: [
+      { label: 'Google: Verbotene und eingeschränkt zulässige Inhalte (Rezensionen)', url: 'https://support.google.com/business/answer/7400114?hl=de' },
+    ],
   },
   {
     slug: 'homepage-update-oder-neue-website',
@@ -164,10 +255,17 @@ export const RATGEBER: RatgeberArticle[] = [
     seoTitle: 'Homepage-Update oder neue Website? Kosten & Entscheidung',
     description: `Alte Website auffrischen oder neu bauen? Woran wir das festmachen, was ein Update kostet (ab ${eur(upd('start').price)}) und wann sich nur ein Neubau lohnt.`,
     published: '2026-11-15',
-    minutes: 5,
+    updated: '2027-01-01',
+    minutes: 4,
     image: '/assets/images/stock/designer-imac.webp',
     lead:
       'Die häufigste Frage im Erstgespräch ist nicht „Was kostet eine Website?“, sondern: „Muss ich wirklich alles neu machen?“ Meistens nicht. Aber manchmal doch — und dann ist es besser, das vorher zu wissen als nach dem dritten Flicken.',
+    points: [
+      'Ein Update reicht, wenn die Technik trägt und Sie an die Zugänge kommen.',
+      'Ein Neubau lohnt sich, wenn niemand mehr Zugang hat, das System keine Updates bekommt oder der Betrieb sich geändert hat.',
+      `Updates kosten bei uns ${eur(upd('start').price)} bis ${eur(upd('komplett').price)}, eine neue Website beginnt bei ${eur(WEBSITE_PRICE_FROM)}.`,
+      'In beiden Fällen gilt: Bestehende Adressen behalten oder einzeln weiterleiten, sonst gehen Google-Platzierungen verloren.',
+    ],
     sections: [
       {
         h: 'Vier Fragen, die wir zuerst stellen',
@@ -209,21 +307,52 @@ export const RATGEBER: RatgeberArticle[] = [
         h: 'Was beim Wechsel nicht verloren gehen darf',
         p: [
           'Egal ob Update oder Neubau: Adressen, die bei Google schon gefunden werden, bleiben bestehen oder werden sauber weitergeleitet. Wer das vergisst, fängt in der Suche wieder von vorn an.',
+          'Google empfiehlt, solche Weiterleitungen so lange wie möglich stehen zu lassen, in der Regel mindestens ein Jahr, und jede alte Adresse auf die passende neue zu führen statt alles auf die Startseite. Genau so gehen wir vor.',
+          'Wir haben das an der eigenen Website gelernt. Im Oktober 2026 haben wir unsere Freiburg-Seite in die Startseite überführt. Sie kam bis dahin auf rund 200 Einblendungen am Tag. Nachdem Google die Weiterleitung verarbeitet hatte, waren es null, und die Startseite stieg nicht nach. Drei Wochen später haben wir die Seite zurückgeholt. Seitdem gilt bei uns: erst in die Search Console schauen, dann Seiten zusammenlegen.',
           `Eine neue Firmen-Website beginnt bei uns bei ${eur(WEBSITE_PRICE_FROM)}. Was davon für Ihren Betrieb nötig ist, klären wir im Erstgespräch — das kostet nichts, und Sie bekommen danach ein schriftliches Angebot mit festem Preis.`,
         ],
       },
+    ],
+    faqs: [
+      {
+        q: 'Woran erkenne ich, dass meine Website veraltet ist?',
+        a: 'Öffnen Sie sie auf dem Handy. Müssen Sie zoomen, dauert das Laden mehrere Sekunden oder warnt der Browser vor einer unsicheren Verbindung, ist sie veraltet. Auch falsche Öffnungszeiten oder ein Impressum mit alter Adresse sind klare Zeichen.',
+      },
+      {
+        q: 'Wie lange dauert ein Homepage-Update?',
+        a: `Je nach Paket ${upd('start').days} bis ${upd('komplett').days} Werktage. Gezählt wird ab dem Tag, an dem Zugänge, Texte und Fotos vorliegen.`,
+      },
+      {
+        q: 'Verliere ich beim Neubau meine Platzierungen bei Google?',
+        a: 'Nicht, wenn Adressen übernommen oder einzeln weitergeleitet werden und gute Inhalte erhalten bleiben. Kleine Schwankungen in den ersten Wochen sind normal.',
+      },
+      {
+        q: 'Was passiert, wenn niemand mehr die Zugangsdaten hat?',
+        a: 'Dann klären wir zuerst, auf wen die Domain läuft. Sie ist das Wichtigste, weil an ihr Adresse und E-Mail hängen. Die Website selbst lässt sich zur Not neu aufbauen.',
+      },
+    ],
+    sources: [
+      { label: 'Google Search Central: Website-Umzug mit URL-Änderungen', url: 'https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes?hl=de' },
     ],
   },
   {
     slug: 'website-wartung-kosten',
     title: 'Website-Wartung: was sie kostet und was passiert, wenn man sie weglässt',
-    seoTitle: 'Website-Wartung Kosten: was kleine Betriebe wirklich brauchen',
-    description: `Was Website-Wartung für einen kleinen Betrieb kostet (ab ${eur(MAINTENANCE_PRICE_FROM)} im Monat), was darin steckt und woran man merkt, dass eine Seite zu lange liegen geblieben ist.`,
+    seoTitle: 'Website-Wartung: Kosten und was wirklich nötig ist',
+    description:
+      `Website-Wartung für kleine Betriebe ab ${eur(MAINTENANCE_PRICE_FROM)} im Monat: was darin steckt, was Sie selbst machen können und woran man eine liegen gebliebene Seite erkennt.`,
     published: '2026-11-15',
-    minutes: 4,
+    updated: '2027-01-01',
+    minutes: 3,
     image: '/assets/images/stock/einzelhandel.webp',
     lead:
       'Eine Website ist kein Schild, das man einmal anschraubt. Sie läuft auf einem Server, mit Software, die altert. Die gute Nachricht: Für einen kleinen Betrieb ist Wartung weder kompliziert noch teuer. Man muss nur wissen, was man bezahlt.',
+    points: [
+      `Wartung beginnt bei uns bei ${eur(MAINTENANCE_PRICE_FROM)} im Monat, Laufzeit 12 Monate, ohne Einrichtungsgebühr.`,
+      'Nötig sind vier Dinge: Erreichbarkeit, Sicherungen, aktuelle Software und jemand, der Ausfälle bemerkt.',
+      'Eine einfache statische Seite können Sie mit zehn Minuten im Quartal auch selbst im Blick behalten.',
+      'Bei Shop, Buchung oder WordPress mit Plugins sind regelmäßige Updates Pflicht.',
+    ],
     sections: [
       {
         h: 'Was Wartung eigentlich ist',
@@ -267,19 +396,44 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'Was kostet Website-Wartung im Monat?',
+        a: `Bei uns ${eur(wart('basis').monthly)}, ${eur(wart('pflege').monthly)} oder ${eur(wart('plus').monthly)}, je nachdem, ob nur die Technik oder auch Inhalte und SEO dazugehören.`,
+      },
+      {
+        q: 'Kann ich die Wartung kündigen?',
+        a: 'Ja, mit einem Monat Frist zum Ende der ersten 12 Monate und danach jederzeit mit einem Monat Frist. Domain und Zugänge laufen ohnehin auf Ihren Namen.',
+      },
+      {
+        q: 'Was passiert, wenn ich auf Wartung verzichte?',
+        a: 'Bei einer einfachen Seite zunächst wenig. Mit der Zeit veralten Inhalte und Software, Zertifikate laufen ab und Formulare fallen aus, ohne dass es jemand merkt.',
+      },
+      {
+        q: 'Übernehmen Sie auch WordPress-Seiten?',
+        a: 'Ja, nach einem kurzen Check. Wenn sich eine Seite nicht sauber betreuen lässt, sagen wir das vorher.',
+      },
+    ],
   },
   {
     slug: 'fallstudie-praxis-website-mehrsprachig',
     title: 'Eine Hausarztpraxis in zehn Sprachen: was eine Praxis-Website leisten muss',
-    seoTitle: 'Fallstudie Praxis-Website: zehn Sprachen, schnell, datenschutzfreundlich',
+    seoTitle: 'Website für die Arztpraxis: Fallstudie in zehn Sprachen',
     description:
-      'Wie die Hausarztpraxis Gültekin die wichtigsten Fragen schon vor dem Anruf beantwortet — in zehn Sprachen, auf 93 auffindbaren Seiten, mit Statistik erst nach Einwilligung.',
+      'Wie die Hausarztpraxis Gültekin die wichtigsten Fragen schon vor dem Anruf beantwortet — in zehn Sprachen, mit Statistik erst nach Einwilligung.',
     published: '2026-11-15',
-    minutes: 4,
+    updated: '2027-01-01',
+    minutes: 3,
     image: '/assets/images/praxis-gueltekin.webp',
     project: 'praxis-gueltekin',
     lead:
       'Eine Praxis-Website hat eine einzige Aufgabe: Fragen beantworten, bevor das Telefon klingelt. Wer behandelt hier, was wird angeboten, wann ist offen, wie komme ich an einen Termin? Bei der Hausarztpraxis Gültekin in Hofheim am Taunus kam eine Frage dazu: in welcher Sprache?',
+    points: [
+      'Eine Praxis-Website soll Fragen beantworten, bevor das Telefon klingelt: Leistungen, Sprechzeiten, Termin, Anfahrt.',
+      'Die Hausarztpraxis Gültekin in Hofheim am Taunus macht das in zehn Sprachen, jede mit eigener Adresse.',
+      'Statistik läuft erst nach Einwilligung, Schriften und Bilder liegen auf dem eigenen Server.',
+      'Für die meisten Praxen reichen ein bis zwei Sprachen, aber Sprechzeiten und Terminlink gehören auf jede Seite.',
+    ],
     sections: [
       {
         h: 'Die Ausgangslage',
@@ -307,7 +461,8 @@ export const RATGEBER: RatgeberArticle[] = [
       {
         h: 'Das Ergebnis',
         p: [
-          '93 auffindbare Seiten, auf denen Ärztin, Praxis und Sprechzeiten so ausgezeichnet sind, dass Suchmaschinen sie verstehen. Die Praxis wird damit auch dort gefunden, wo jemand nicht auf Deutsch sucht.',
+          'Gestartet ist die Seite mit 93 auffindbaren Seiten, heute sind es über 220. Ärztin, Praxis und Sprechzeiten sind darauf so ausgezeichnet, dass Suchmaschinen sie verstehen. Die Praxis wird damit auch dort gefunden, wo jemand nicht auf Deutsch sucht.',
+          'Gewachsen ist sie mit dem Ratgeber: Jeder Artikel beantwortet eine Frage, die in der Praxis tatsächlich gestellt wird, und jeder steht in allen zehn Sprachen unter eigener Adresse.',
         ],
       },
       {
@@ -317,19 +472,48 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'Was muss auf eine Praxis-Website?',
+        a: 'Wer behandelt, was angeboten wird, wann geöffnet ist, wie man einen Termin bekommt und wo die Praxis liegt. Dazu ein vollständiges Impressum: Bei Ärztinnen und Ärzten gehören auch Kammer, Berufsbezeichnung und berufsrechtliche Regelungen hinein.',
+      },
+      {
+        q: 'Lohnt sich eine mehrsprachige Praxis-Website?',
+        a: 'Wenn ein spürbarer Teil der Patientinnen und Patienten die Sprache spricht, ja. Wichtig sind übersetzte Seiten mit eigener Adresse. Eine automatische Übersetzung per Knopf findet Google nicht.',
+      },
+      {
+        q: 'Darf eine Praxis Google Analytics einsetzen?',
+        a: 'Nur nach aktiver Einwilligung. Gerade bei Gesundheitsthemen sollte man sich fragen, ob man die Daten überhaupt braucht, und die Datenschutzerklärung prüfen lassen.',
+      },
+      {
+        q: 'Was kostet eine Website für eine Arztpraxis?',
+        a: `Eine Firmen-Website beginnt bei uns bei ${eur(WEBSITE_PRICE_FROM)}. Online-Terminbuchung und weitere Sprachen kalkulieren wir nach dem kostenlosen Erstgespräch einzeln.`,
+      },
+    ],
+    sources: [
+      { label: '§ 5 DDG: Allgemeine Informationspflichten', url: 'https://www.gesetze-im-internet.de/ddg/__5.html' },
+      { label: '§ 25 TDDDG: Schutz der Privatsphäre bei Endeinrichtungen', url: 'https://www.gesetze-im-internet.de/ttdsg/__25.html' },
+    ],
   },
   {
     slug: 'digitale-speisekarte-restaurant-freiburg',
     title: 'Digitale Speisekarte im Restaurant: so ist die Karte von Divan Ocakbaşı in Freiburg aufgebaut',
-    seoTitle: 'Digitale Speisekarte für Restaurants in Freiburg: Praxisbericht',
+    seoTitle: 'Digitale Speisekarte im Restaurant: Beispiel aus Freiburg',
     description:
       'QR-Code am Tisch, 14 Sprachen, eigene Fotos: wie die digitale Speisekarte von Divan Ocakbaşı in Freiburg aufgebaut ist — und worauf Restaurants achten sollten.',
     published: '2026-11-15',
-    minutes: 4,
+    updated: '2027-01-01',
+    minutes: 3,
     image: '/assets/images/speisekarte/divan-2-start.webp',
     town: 'freiburg',
     lead:
       'Ein PDF hinter einem QR-Code ist keine digitale Speisekarte. Es ist die Papierkarte, nur kleiner und schwerer zu lesen. Für Divan Ocakbaşı in Freiburg haben wir es anders gebaut. Hier steht, wie — und was davon für andere Restaurants taugt.',
+    points: [
+      'Ein PDF hinter dem QR-Code ist keine digitale Speisekarte. Auf dem Handy muss man es zoomen und schieben.',
+      'Bei Divan Ocakbaşı in Freiburg wählt der Gast auf einer Webseite, mit Fotos und in 14 Sprachen, ohne App.',
+      'Ändert sich ein Preis, bleibt der QR-Code derselbe. Neu gedruckt wird nichts.',
+      `Die Karte mit Tischkarten kostet bei uns einmalig ${eur(price('gastro.karte.setup'))}, ohne Monatsgebühr.`,
+    ],
     sections: [
       {
         h: 'Warum das PDF nicht reicht',
@@ -374,18 +558,48 @@ export const RATGEBER: RatgeberArticle[] = [
         ],
       },
     ],
+    faqs: [
+      {
+        q: 'Was kostet eine digitale Speisekarte?',
+        a: `Bei uns einmalig ${eur(price('gastro.karte.setup'))} für die QR-Karte im Look des Hauses, mit Tischkarten und Hosting, ohne Monatsgebühr. Mit Menüboard für die Theke sind es ${eur(price('gastro.theke.setup'))}.`,
+      },
+      {
+        q: 'Brauchen Gäste eine App?',
+        a: 'Nein. Die Kamera liest den QR-Code, und die Karte öffnet sich im Browser. Mit einem NFC-Aufsteller genügt es, das Handy daranzuhalten.',
+      },
+      {
+        q: 'Kann ich Preise selbst ändern?',
+        a: 'Ja, im Kundenbereich, auf Deutsch oder Türkisch. Wer das nicht möchte, schickt uns eine kurze Nachricht.',
+      },
+      {
+        q: 'Was ist mit Allergenen?',
+        a: 'Sie lassen sich je Gericht hinterlegen. Die Angaben müssen vom Betrieb kommen und von ihm geprüft sein, denn er haftet dafür.',
+      },
+      {
+        q: 'Muss es die gedruckte Karte weiter geben?',
+        a: 'Wir empfehlen es. Manche Gäste blättern lieber, und ein leerer Akku soll niemanden vom Essen abhalten.',
+      },
+    ],
   },
   {
     slug: 'homepage-erstellen-lassen-ablauf',
     title: 'Homepage erstellen lassen: Ablauf, Dauer und was Sie vorbereiten sollten',
-    seoTitle: 'Homepage erstellen lassen in Freiburg: Ablauf & Checkliste',
-    description: `Wie eine Homepage für Ihren Betrieb entsteht — vom kostenlosen Erstgespräch über Festpreis-Angebot und Entwurf bis zum Start. Mit Checkliste, was Sie vorbereiten können. Neue Website ab ${eur(WEBSITE_PRICE_FROM)}.`,
+    seoTitle: 'Homepage erstellen lassen: Ablauf, Dauer, Checkliste',
+    description:
+      'Vom Erstgespräch über das Festpreis-Angebot bis zum Start: wie eine Homepage entsteht, wie lange es dauert und was Sie vorbereiten können. Mit Checkliste.',
     published: '2026-12-21',
-    minutes: 7,
+    updated: '2027-01-01',
+    minutes: 6,
     image: '/assets/images/stock/handwerk.webp',
     town: 'freiburg',
     lead:
       'Wer zum ersten Mal eine Homepage erstellen lässt, weiß oft nicht, was auf ihn zukommt: Wie viele Termine? Was muss ich liefern? Wann ist die Seite online? Hier steht der Ablauf, wie wir ihn mit Betrieben in Freiburg, Lahr und der Region gehen — Schritt für Schritt, mit einer Checkliste am Ende.',
+    points: [
+      'Sechs Schritte: Erstgespräch, Angebot, Struktur und Inhalte, Entwurf, Technik und Recht, Start.',
+      'Eine Firmen-Website steht meist nach zwei bis vier Wochen. Am stärksten hängt das an Texten und Fotos.',
+      `Bei uns kostet sie ab ${eur(WEBSITE_PRICE_FROM)}, bezahlt in zwei Hälften: bei Auftrag und wenn sie online ist.`,
+      'Fertige Texte brauchen Sie nicht. Stichpunkte oder ein Gespräch reichen.',
+    ],
     sections: [
       {
         h: 'Schritt 1: Das Erstgespräch',
@@ -460,28 +674,49 @@ export const RATGEBER: RatgeberArticle[] = [
           'Den Zugang zu Ihrem Google-Unternehmensprofil, falls es schon eines gibt.',
         ],
       },
+    ],
+    faqs: [
       {
-        h: 'Häufige Fragen',
-        p: [
-          'Muss ich die Texte selbst schreiben? Nein. Stichpunkte oder ein Gespräch genügen, daraus schreiben wir: bei einer neuen Website im Festpreis, bei den Update-Paketen gegen Aufpreis. Sie lesen am Ende gegen und geben frei.',
-          'Kann ich die Seite später selbst ändern? Das klären wir vorher. Für Inhalte, die sich oft ändern — Speisekarte, Angebote, Termine — bauen wir einen einfachen Bereich zum Selbstpflegen. Für den Rest gibt es die Wartung, Laufzeit 12 Monate.',
-          'Kommen Sie auch außerhalb von Freiburg vorbei? Ja, in Südbaden: im Breisgau, in der Ortenau und im Schwarzwald.',
-        ],
+        q: 'Muss ich die Texte selbst schreiben?',
+        a: 'Nein. Stichpunkte oder ein Gespräch genügen, daraus schreiben wir: bei einer neuen Website im Festpreis, bei den Update-Paketen gegen Aufpreis. Sie lesen am Ende gegen und geben frei.',
+      },
+      {
+        q: 'Wie lange dauert es, eine Homepage erstellen zu lassen?',
+        a: 'Meist zwei bis vier Wochen ab dem Moment, in dem die Inhalte vorliegen. Shop, Buchung oder mehrere Sprachen brauchen länger. Der Zieltermin steht im Angebot.',
+      },
+      {
+        q: 'Kann ich die Seite später selbst ändern?',
+        a: 'Das klären wir vorher. Für Inhalte, die sich oft ändern, zum Beispiel Speisekarte, Angebote oder Termine, bauen wir einen einfachen Bereich zum Selbstpflegen. Für den Rest gibt es die Wartung.',
+      },
+      {
+        q: 'Wem gehört die Website am Ende?',
+        a: 'Ihnen. Domain und Zugänge laufen auf Ihren Namen, und Sie können jederzeit zu jemand anderem wechseln.',
+      },
+      {
+        q: 'Kommen Sie auch außerhalb von Freiburg vorbei?',
+        a: 'Ja, in Südbaden: im Breisgau, in der Ortenau, im Markgräflerland und im Hochschwarzwald.',
       },
     ],
   },
   {
     slug: 'wordpress-baukasten-oder-individuell',
     title: 'WordPress, Baukasten oder individuell programmiert? Ein ehrlicher Vergleich',
-    seoTitle: 'WordPress, Baukasten oder individuell? Vergleich für Betriebe',
+    seoTitle: 'WordPress, Baukasten oder programmiert? Der Vergleich',
     description:
-      'Wix, Jimdo und Co., WordPress oder eine selbst programmierte Website: Was die drei Wege für einen kleinen Betrieb in Lahr, Freiburg und der Ortenau bedeuten — Aufwand, Pflege, Abhängigkeit und wann welcher passt.',
+      'Wix, Jimdo, WordPress oder selbst programmiert? Aufwand, Pflege, Abhängigkeit und Kosten im Vergleich, und wann welcher Weg zu einem kleinen Betrieb passt.',
     published: '2026-12-21',
-    minutes: 7,
+    updated: '2027-01-01',
+    minutes: 6,
     image: '/assets/images/stock/designer-imac.webp',
     town: 'lahr',
     lead:
       'Wir programmieren Websites selbst. Trotzdem raten wir nicht jedem Betrieb dazu. Ein Baukasten oder WordPress kann die richtige Wahl sein — wenn man weiß, worauf man sich einlässt. Hier steht, wie sich die drei Wege im Alltag unterscheiden, ohne Werbeversprechen in irgendeine Richtung.',
+    points: [
+      'Baukasten: gut für eine Visitenkarte im Netz, wenn Sie selbst gestalten wollen.',
+      'WordPress: gut, wenn mehrere Leute regelmäßig veröffentlichen und jemand die Updates übernimmt.',
+      'Programmiert: gut, wenn die Seite schnell sein, lange halten und mit Ihren Abläufen arbeiten soll.',
+      'Für die Platzierung bei Google zählt nicht das System, sondern Inhalt, Ortsbezug und Ladezeit.',
+    ],
     sections: [
       {
         h: 'Die drei Wege in einem Satz',
@@ -491,6 +726,22 @@ export const RATGEBER: RatgeberArticle[] = [
           'WordPress: ein freies System, das Sie selbst oder eine Agentur installiert, mit Themes und Plugins erweitert und auf einem eigenen Hosting betreibt.',
           'Individuell programmiert: Die Seite wird für Ihren Betrieb geschrieben. Sie enthält nur, was sie braucht, und gehört Ihnen.',
         ],
+      },
+      {
+        h: 'Der Vergleich auf einen Blick',
+        p: [],
+        table: {
+          head: ['', 'Baukasten', 'WordPress', 'Programmiert'],
+          rows: [
+            ['Start', 'sofort, in Eigenarbeit', 'mit Agentur oder Vorkenntnissen', 'mit Entwickler, meist 2 bis 4 Wochen'],
+            ['Kosten am Anfang', 'niedrig', 'mittel', 'höher'],
+            ['Laufende Kosten', 'Tarif des Anbieters', 'Hosting, Plugins, Zeit für Updates', 'Hosting, Wartung auf Wunsch'],
+            ['Updates', 'macht der Anbieter', 'machen Sie oder ein Dienstleister', 'selten nötig, keine Plugins'],
+            ['Inhalte selbst ändern', 'ja, alles', 'ja, alles', 'was vorher eingeplant ist'],
+            ['Eigene Funktionen', 'nur was der Anbieter kann', 'über Plugins', 'frei'],
+            ['Umzug zu jemand anderem', 'nur die Inhalte', 'vollständig möglich', 'vollständig möglich'],
+          ],
+        },
       },
       {
         h: 'Der Baukasten: schnell gestartet, schwer verlassen',
@@ -546,28 +797,48 @@ export const RATGEBER: RatgeberArticle[] = [
           'Wenn im Erstgespräch herauskommt, dass ein Baukasten für Sie reicht, sagen wir auch das. Ein Auftrag, der nicht zum Betrieb passt, hilft niemandem.',
         ],
       },
+    ],
+    faqs: [
       {
-        h: 'Häufige Fragen',
-        p: [
-          'Ist eine programmierte Seite automatisch besser bei Google? Nein. Sie ist meist schneller, und das hilft. Entscheidend bleiben aber Inhalte, Ortsbezug und das Google-Profil.',
-          'Kann ich von einem Baukasten zu einer programmierten Seite wechseln? Ja. Die Texte und Bilder nehmen wir mit, und die alten Adressen werden, soweit der Anbieter es erlaubt, auf die neuen umgeleitet.',
-          'Betreuen Sie auch WordPress-Seiten in Lahr und der Ortenau? Ja, nach einem kurzen Check. Wir kommen für das Erstgespräch auch vorbei.',
-        ],
+        q: 'Ist eine programmierte Seite automatisch besser bei Google?',
+        a: 'Nein. Sie ist meist schneller, und das hilft. Entscheidend bleiben Inhalte, Ortsbezug und das Google-Profil.',
       },
+      {
+        q: 'Kann ich von einem Baukasten zu einer programmierten Seite wechseln?',
+        a: 'Ja. Texte und Bilder nehmen wir mit, und die alten Adressen werden auf die neuen umgeleitet, soweit der Anbieter es erlaubt.',
+      },
+      {
+        q: 'Sind Sie eine WordPress-Agentur?',
+        a: 'Nein. Neue Websites programmieren wir selbst. Bestehende WordPress-Seiten in Freiburg, Lahr und der Ortenau übernehmen wir nach einem kurzen Check in die Wartung oder bauen sie neu auf.',
+      },
+      {
+        q: 'Reicht für meinen Betrieb ein Baukasten?',
+        a: 'Wenn die Seite nur sagen soll, wer Sie sind und wie man Sie erreicht, oft ja. Das sagen wir im Erstgespräch auch so.',
+      },
+    ],
+    sources: [
+      { label: 'Google Search Central: Core Web Vitals', url: 'https://developers.google.com/search/docs/appearance/core-web-vitals?hl=de' },
     ],
   },
   {
     slug: 'local-seo-suedbaden',
     title: 'Local SEO für Betriebe in Südbaden: Google-Profil, Bewertungen und Ortsseiten',
-    seoTitle: 'Local SEO Südbaden: Google-Profil, Bewertungen, Ortsseiten',
+    seoTitle: 'Local SEO in Südbaden: Google-Profil und Bewertungen',
     description:
-      'Wie kleine Betriebe in Freiburg, Lahr, Lörrach oder Waldkirch bei Google in der Nähe gefunden werden: Google-Unternehmensprofil, echte Bewertungen, saubere Ortsseiten und eine Website, die Google versteht.',
+      'Wie Betriebe in Freiburg, Lahr oder Lörrach in der Nähe gefunden werden: Google-Unternehmensprofil, echte Bewertungen, Ortsseiten und eine klare Website.',
     published: '2026-12-21',
-    minutes: 8,
+    updated: '2027-01-01',
+    minutes: 6,
     image: '/assets/images/stock/freiburg-muenster.webp',
     town: 'freiburg',
     lead:
       'Wer „Friseur Lörrach" oder „Elektriker in der Nähe" sucht, sieht zuerst eine Karte mit drei Einträgen. Wer dort steht, bekommt die meisten Anrufe. Dafür braucht es kein großes Budget, sondern Sorgfalt an vier Stellen: Google-Unternehmensprofil, Bewertungen, Website und Ortsseiten. Hier steht, was an jeder Stelle zählt — ohne Ranking-Versprechen, denn die kann niemand seriös geben.',
+    points: [
+      'Google nennt drei Faktoren für lokale Ergebnisse: Relevanz, Entfernung und Bekanntheit.',
+      'Am schnellsten wirkt ein vollständiges Google-Unternehmensprofil mit richtiger Hauptkategorie, Zeiten und Fotos.',
+      'Bewertungen dürfen Sie erbitten, aber nicht belohnen. Gekaufte löscht Google.',
+      'Ortsseiten helfen nur mit eigenem Inhalt. Seiten, auf denen nur der Ortsname wechselt, gelten als Spam.',
+    ],
     sections: [
       {
         h: 'Wie Google lokale Ergebnisse auswählt',
@@ -644,28 +915,55 @@ export const RATGEBER: RatgeberArticle[] = [
           'Mehr dazu steht auf unserer Seite „SEO Freiburg". Im kostenlosen Erstgespräch schauen wir uns Ihre Website und Ihr Profil gemeinsam an — in Freiburg, im Breisgau, in der Ortenau oder im Schwarzwald, gern bei Ihnen vor Ort.',
         ],
       },
+    ],
+    faqs: [
       {
-        h: 'Häufige Fragen',
-        p: [
-          'Wie schnell sieht man Ergebnisse? Änderungen am Google-Profil wirken oft nach einigen Tagen bis Wochen, Änderungen an der Website brauchen meist länger. Eine feste Zusage gibt es dafür nicht — von niemandem.',
-          'Brauche ich eine Ladenadresse für ein Google-Profil? Nein. Wer zu Kunden fährt, kann die Adresse ausblenden und ein Servicegebiet angeben.',
-          'Lohnt sich Werbung bei Google statt SEO? Anzeigen bringen sofort Sichtbarkeit, solange man zahlt. Profil, Bewertungen und Website wirken auch danach weiter. Für die meisten kleinen Betriebe ist das die bessere Grundlage.',
-        ],
+        q: 'Wie schnell sieht man Ergebnisse?',
+        a: 'Änderungen am Google-Profil wirken oft nach einigen Tagen bis Wochen, Änderungen an der Website brauchen meist länger. Eine feste Zusage gibt es dafür nicht, von niemandem.',
       },
+      {
+        q: 'Brauche ich eine Ladenadresse für ein Google-Profil?',
+        a: 'Nein. Wer zu Kunden fährt, blendet die Adresse aus und gibt ein Einzugsgebiet an.',
+      },
+      {
+        q: 'Lohnt sich Werbung bei Google statt SEO?',
+        a: 'Anzeigen bringen sofort Sichtbarkeit, solange man zahlt. Profil, Bewertungen und Website wirken auch danach weiter. Für die meisten kleinen Betriebe ist das die bessere Grundlage.',
+      },
+      {
+        q: 'Darf ich Kunden um eine Google-Bewertung bitten?',
+        a: 'Ja, solange Sie alle fragen und nichts dafür anbieten. Rabatte oder Geschenke für Bewertungen verstoßen gegen die Google-Richtlinien.',
+      },
+      {
+        q: 'Warum stehe ich in der Nachbarstadt nicht in der Karte?',
+        a: 'Weil die Entfernung zum Suchenden zählt. In den normalen Treffern unter der Karte können Sie mit einer guten Seite zu Ihrer Leistung in diesem Ort trotzdem erscheinen.',
+      },
+    ],
+    sources: [
+      { label: 'Google: Ranking in lokalen Suchergebnissen verbessern', url: 'https://support.google.com/business/answer/7091?hl=de' },
+      { label: 'Google: Verbotene und eingeschränkt zulässige Inhalte (Rezensionen)', url: 'https://support.google.com/business/answer/7400114?hl=de' },
+      { label: 'Google: Einzugsgebiete für Unternehmen ohne festen Standort', url: 'https://support.google.com/business/answer/9157481?hl=de' },
+      { label: 'Google Search Central: Spam-Richtlinien (Brückenseiten)', url: 'https://developers.google.com/search/docs/essentials/spam-policies?hl=de' },
     ],
   },
   {
     slug: 'barrierefreie-website-freiburg',
     title: 'Barrierefreie Website: was das BFSG für kleine Betriebe bedeutet',
-    seoTitle: 'Barrierefreie Website erstellen lassen in Freiburg: BFSG & WCAG',
+    seoTitle: 'Barrierefreie Website erstellen lassen in Freiburg: BFSG',
     description:
-      'Seit dem 28. Juni 2025 gilt das Barrierefreiheitsstärkungsgesetz. Wen es betrifft, wann Kleinstunternehmen ausgenommen sind, was WCAG bedeutet und wie eine barrierefreie Website in der Praxis aussieht.',
+      'Wen das Barrierefreiheitsstärkungsgesetz (BFSG) betrifft, wann Kleinstunternehmen ausgenommen sind und wie eine barrierefreie Website nach WCAG aussieht.',
     published: '2026-12-21',
-    minutes: 7,
+    updated: '2027-01-01',
+    minutes: 5,
     image: '/assets/images/stock/praxis.webp',
     town: 'freiburg',
     lead:
       'Seit dem 28. Juni 2025 gilt in Deutschland das Barrierefreiheitsstärkungsgesetz, kurz BFSG. Seitdem fragen uns Betriebe in Freiburg und Umgebung, ob sie jetzt handeln müssen. Die Antwort hängt davon ab, was Ihre Website tut und wie groß Ihr Betrieb ist. Hier steht, was das Gesetz grob regelt, was eine barrierefreie Seite ausmacht und was wir dafür tun. Eine Rechtsberatung ist das nicht — dafür sind Anwältinnen, Anwälte und Kammern zuständig.',
+    points: [
+      'Das BFSG gilt seit dem 28. Juni 2025 vor allem für Websites, auf denen Verbraucher etwas kaufen, buchen oder abschließen.',
+      'Dienstleister mit weniger als zehn Beschäftigten und höchstens zwei Millionen Euro Umsatz oder Bilanzsumme sind ausgenommen.',
+      'Maßstab in der Praxis ist die WCAG in Stufe AA: Kontraste, Tastaturbedienung, Beschriftungen, Alternativtexte.',
+      'Ein Overlay-Plugin macht eine Website nicht barrierefrei.',
+    ],
     sections: [
       {
         h: 'Was das BFSG regelt',
@@ -680,6 +978,13 @@ export const RATGEBER: RatgeberArticle[] = [
           'Eine reine Informationsseite — wer wir sind, was wir anbieten, wie man uns erreicht, ein Kontaktformular — fällt nach verbreiteter Auffassung in der Regel nicht unter das BFSG, weil darüber kein Vertrag geschlossen wird. Bei Online-Terminbuchungen, Gutscheinverkauf oder Bestellungen kann das anders aussehen.',
           'Für Dienstleistungen gibt es eine wichtige Ausnahme: Kleinstunternehmen. Das sind Betriebe mit weniger als zehn Beschäftigten und einem Jahresumsatz oder einer Jahresbilanzsumme von höchstens zwei Millionen Euro. Wer darunter fällt und Dienstleistungen anbietet, ist von den Anforderungen des BFSG ausgenommen. Für Produkte gilt diese Ausnahme nicht im gleichen Umfang.',
           'Die Grenzen im Einzelfall sind nicht immer eindeutig, und Rechtsprechung dazu entsteht gerade erst. Wenn Sie einen Shop betreiben oder nahe an den Schwellen liegen, lassen Sie Ihren Fall bitte rechtlich prüfen — zum Beispiel über Ihre IHK, Handwerkskammer oder eine Anwaltskanzlei.',
+        ],
+      },
+      {
+        h: 'Ein Beispiel für die Schwelle',
+        p: [
+          'Ein Salon mit vier Beschäftigten und 400.000 € Jahresumsatz, der online Termine verkauft, liegt unter beiden Grenzen und ist als Dienstleister ausgenommen. Ein Studio mit zwölf Beschäftigten und demselben Umsatz ist es nicht mehr. Es kommt also auf beides an, auf die Köpfe und auf das Geld.',
+          'Wer Produkte herstellt oder vertreibt, die unter das Gesetz fallen, kann sich auf die Ausnahme für Dienstleistungen nicht berufen.',
         ],
       },
       {
@@ -727,14 +1032,270 @@ export const RATGEBER: RatgeberArticle[] = [
           'Bei Shops und Buchungen achten wir besonders auf den Bestellweg — vom Warenkorb bis zur Bestätigung.',
         ],
       },
+    ],
+    faqs: [
       {
-        h: 'Häufige Fragen',
+        q: 'Muss meine Website barrierefrei sein?',
+        a: 'Wenn Verbraucher auf ihr Verträge schließen und Ihr Betrieb kein Kleinstunternehmen ist, in der Regel ja. Eine reine Informationsseite fällt nach verbreiteter Auffassung meist nicht darunter. Den Einzelfall sollte ein Anwalt oder Ihre Kammer prüfen.',
+      },
+      {
+        q: 'Ist meine Website ab sofort abmahngefährdet?',
+        a: 'Das lässt sich pauschal nicht sagen und hängt davon ab, ob Ihr Angebot unter das BFSG fällt. Die Überwachung liegt bei einer Marktüberwachungsbehörde der Länder.',
+      },
+      {
+        q: 'Gibt es ein Siegel, das Barrierefreiheit bestätigt?',
+        a: 'Ein amtliches Siegel für Websites gibt es nicht. Maßstab ist, ob die Anforderungen tatsächlich erfüllt sind.',
+      },
+      {
+        q: 'Was kostet eine barrierefreie Website?',
+        a: `Bei einer neuen Website gehört Barrierefreiheit zum Bau und kostet nicht extra, Websites beginnen bei ${eur(WEBSITE_PRICE_FROM)}. Für eine bestehende Seite prüfen wir zuerst und nennen dann einen Festpreis.`,
+      },
+      {
+        q: 'Sieht eine barrierefreie Seite anders aus?',
+        a: 'Nein. Sie kann gestaltet sein wie jede andere. Meist wird sie klarer, weil Schriftgrößen, Kontraste und Überschriften stimmen.',
+      },
+    ],
+    sources: [
+      { label: '§ 3 BFSG: Barrierefreiheit', url: 'https://www.gesetze-im-internet.de/bfsg/__3.html' },
+      { label: 'Bundesfachstelle Barrierefreiheit: Häufige Fragen zum BFSG', url: 'https://www.bundesfachstelle-barrierefreiheit.de/DE/Barrierefreiheitsstaerkungsgesetz/FAQ/faq_node' },
+      { label: '§ 2 BFSG: Begriffsbestimmungen (Nr. 17: Kleinstunternehmen)', url: 'https://www.gesetze-im-internet.de/bfsg/__2.html' },
+    ],
+  },
+  {
+    slug: 'in-chatgpt-und-google-ki-gefunden-werden',
+    title: 'In ChatGPT und Googles KI-Antworten gefunden werden: was ein kleiner Betrieb tun kann',
+    seoTitle: 'In ChatGPT und Google-KI gefunden werden: was hilft',
+    description:
+      'Was Google und OpenAI selbst dazu schreiben, wie Websites in KI-Antworten erscheinen, was davon für kleine Betriebe zählt und was Sie sich sparen können.',
+    published: '2027-01-01',
+    minutes: 4,
+    image: '/assets/images/stock/designer-laptop.webp',
+    lead:
+      '„Welcher Fahrradladen in Freiburg verleiht E-Bikes?“ Solche Fragen landen heute nicht mehr nur im Google-Suchfeld, sondern auch bei ChatGPT. Die Antwort ist ein fertiger Text, in dem zwei oder drei Betriebe genannt werden. Wie kommt man dort hinein? Wir haben nachgelesen, was die Anbieter selbst dazu schreiben. Das meiste ist unspektakulär, und genau das ist die gute Nachricht.',
+    points: [
+      'Google verlangt für KI-Antworten nichts Besonderes: Die Seite muss im Index stehen und mit einem Textausschnitt angezeigt werden dürfen.',
+      'Für die Suche in ChatGPT muss der Crawler OAI-SearchBot die Seite lesen dürfen.',
+      'Eine Datei namens llms.txt ist für Google nicht nötig.',
+      'Was hilft, sind klare Antworten mit Ort, Preis und Zeiten als Text auf der Seite.',
+      'Eine Garantie, genannt zu werden, kann niemand geben.',
+    ],
+    sections: [
+      {
+        h: 'Was Google dazu sagt',
         p: [
-          'Ist meine Website ab sofort abmahngefährdet? Das lässt sich pauschal nicht sagen und hängt davon ab, ob Ihr Angebot unter das BFSG fällt. Die Überwachung liegt bei einer Marktüberwachungsbehörde der Länder. Lassen Sie den Einzelfall rechtlich prüfen.',
-          'Gibt es ein Siegel, das Barrierefreiheit bestätigt? Ein amtliches Siegel für Websites gibt es nicht. Maßstab ist, ob die Anforderungen tatsächlich erfüllt sind.',
-          'Wird meine Seite dadurch langsamer oder anders aussehen? Nein. Eine barrierefreie Seite kann genauso gestaltet sein wie jede andere. Meist wird sie eher klarer.',
+          'Google beantwortet manche Suchen mit einer KI-Übersicht über den normalen Treffern. Voraussetzung dafür, als Quelle verlinkt zu werden, ist laut Google-Dokumentation: Die Seite ist indexiert und darf in der Suche mit einem Textausschnitt erscheinen. Es gibt keine zusätzliche Anmeldung, kein eigenes Format und kein spezielles Markup.',
+          'Die KI-Funktionen bauen auf denselben Ranking-Systemen auf wie die übrige Suche. Wer also bei „Physiotherapie Emmendingen“ auf Seite sieben steht, wird in der KI-Antwort eher nicht genannt. Der Weg dorthin ist derselbe wie vorher.',
         ],
       },
+      {
+        h: 'Was für ChatGPT gilt',
+        p: [
+          'OpenAI nutzt mehrere Crawler, und die werden gern verwechselt. Entscheidend ist, was Ihre Website ihnen in der Datei robots.txt erlaubt:',
+        ],
+        table: {
+          head: ['Crawler', 'Wofür', 'Wenn Sie ihn sperren'],
+          rows: [
+            ['OAI-SearchBot', 'Suche in ChatGPT', 'Ihre Seite erscheint nicht in den Suchantworten'],
+            ['GPTBot', 'Training künftiger Modelle', 'Kein Einfluss auf die Suche in ChatGPT'],
+            ['ChatGPT-User', 'Abruf, wenn jemand nach einer Seite fragt', 'Entscheidet laut OpenAI nicht über die Suche'],
+          ],
+        },
+      },
+      {
+        h: 'Warum manche Websites für KI unsichtbar sind',
+        p: [
+          'Viele Seiten bauen ihren Inhalt erst im Browser per JavaScript zusammen. Google kann das meist verarbeiten, andere Crawler oft nicht. Sie sehen dann eine fast leere Seite.',
+          'Der Test dauert eine Minute: Öffnen Sie Ihre Website am Computer, lassen Sie sich den Seitenquelltext anzeigen und suchen Sie darin nach einem Satz, der auf der Seite steht. Finden Sie ihn nicht, fehlt er auch manchem Crawler. Unsere eigenen Seiten liefern wir deshalb fertig aus, mit dem ganzen Text im ersten Abruf.',
+        ],
+      },
+      {
+        h: 'Was Sie an Ihren Texten ändern können',
+        p: [
+          'Ein Sprachmodell zitiert, was sich zitieren lässt. „Wir bieten individuelle Lösungen für höchste Ansprüche“ beantwortet keine Frage. Diese Angaben schon:',
+        ],
+        list: [
+          'Was Sie tun, für wen und in welchen Orten, in einem Satz am Anfang der Seite.',
+          'Preise oder wenigstens Ab-Preise. Wer keine nennt, wird bei „Was kostet …?“ nicht genannt.',
+          'Öffnungszeiten, Adresse und Telefon als Text, auf der Website genauso wie im Google-Profil.',
+          'Die Fragen, die Ihnen am Telefon wirklich gestellt werden, jeweils mit einer Antwort in zwei bis drei Sätzen.',
+          'Etwas, das nur Sie wissen: eigene Zahlen, ein Beispiel aus der Werkstatt, ein ehrliches „Das machen wir nicht“.',
+        ],
+      },
+      {
+        h: 'Was Sie sich sparen können',
+        p: [
+          'Rund um das Thema wird gerade viel verkauft. Zwei Dinge können Sie gelassen sehen:',
+        ],
+        list: [
+          'Die Datei llms.txt soll KI-Systemen eine Website zusammenfassen. Google schreibt, dass die Suche sie nicht benutzt. Wir haben selbst eine, weil sie in zehn Minuten geschrieben ist. Verkaufen würden wir sie Ihnen nicht.',
+          'Texte in winzige Häppchen zu zerlegen, damit die KI sie „besser versteht“, ist laut Google nicht nötig. Schreiben Sie für Menschen und gliedern Sie mit Überschriften.',
+        ],
+      },
+      {
+        h: 'So prüfen Sie, ob Sie schon genannt werden',
+        p: [
+          'Stellen Sie in ChatGPT und bei Google fünf Fragen, die Ihre Kunden stellen würden, mit Ort und ohne Ihren Firmennamen. Notieren Sie, wer genannt wird und welche Quellen darunter stehen. Wiederholen Sie das nach zwei, drei Monaten.',
+          'Die Antworten schwanken von Tag zu Tag. Ein einzelner Treffer sagt wenig, das Muster über mehrere Fragen schon. Besucher, die über ChatGPT kommen, erkennen Sie in der Website-Statistik meist an der Herkunft chatgpt.com.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Wie kommt mein Betrieb in ChatGPT?',
+        a: 'Ihre Website muss für OAI-SearchBot lesbar sein und die Frage klar beantworten: was Sie anbieten, wo und zu welchem Preis. Einen Antrag oder eine Anmeldung gibt es nicht.',
+      },
+      {
+        q: 'Was ist GEO?',
+        a: 'GEO steht für Generative Engine Optimization, also Optimierung für KI-Antworten. In der Praxis ist es zum größten Teil sauberes SEO mit klaren, zitierbaren Aussagen.',
+      },
+      {
+        q: 'Brauche ich eine llms.txt?',
+        a: 'Für Google nicht. Sie schadet auch nicht. Zuerst sollten Inhalte, Google-Profil und robots.txt stimmen.',
+      },
+      {
+        q: 'Soll ich KI-Crawler sperren?',
+        a: 'Wenn Sie in Antworten genannt werden möchten, nicht OAI-SearchBot. Den Crawler für das Training, GPTBot, können Sie getrennt davon sperren.',
+      },
+      {
+        q: 'Was kostet die Optimierung für KI-Suche?',
+        a: `Bei uns ist sie kein eigenes Produkt. Bei einer neuen Website ab ${eur(WEBSITE_PRICE_FROM)} gehören lesbare Seiten, klare Texte und strukturierte Daten dazu.`,
+      },
+    ],
+    sources: [
+      { label: 'Google Search Central: KI-Funktionen in der Google Suche', url: 'https://developers.google.com/search/docs/appearance/ai-features?hl=de' },
+      { label: 'OpenAI: Übersicht der Crawler (OAI-SearchBot, GPTBot)', url: 'https://developers.openai.com/api/docs/bots' },
+      { label: 'Google: Ranking in lokalen Suchergebnissen verbessern', url: 'https://support.google.com/business/answer/7091?hl=de' },
+    ],
+  },
+  {
+    slug: 'website-pflichtangaben-checkliste',
+    title: 'Pflichtangaben auf der Website: Checkliste für kleine Betriebe',
+    seoTitle: 'Pflichtangaben auf der Website: Checkliste 2027',
+    description:
+      'Impressum, Datenschutz, Cookies, Widerrufsbutton: Welche Angaben auf eine Firmen-Website gehören, welche veraltet sind und wie Sie Ihre Seite selbst prüfen.',
+    published: '2027-01-01',
+    minutes: 4,
+    image: '/assets/images/stock/handwerk.webp',
+    lead:
+      'Bei fast jedem Homepage-Update finden wir dieselben Stellen, die seit Jahren niemand angefasst hat: ein Impressum mit alter Adresse, ein Verweis auf ein Gesetz, das nicht mehr so heißt, ein Link auf eine abgeschaltete EU-Seite. Hier steht, was auf eine Firmen-Website gehört und wie Sie es in einer halben Stunde selbst prüfen. Wir sind Entwickler und keine Anwälte. Die Texte selbst sollte im Zweifel jemand mit juristischer Ausbildung ansehen.',
+    points: [
+      'Jede geschäftliche Website braucht ein Impressum nach § 5 DDG und eine Datenschutzerklärung.',
+      'Cookies und Statistik, die nicht unbedingt nötig sind, brauchen vorher eine Einwilligung (§ 25 TDDDG).',
+      'Der Link zur EU-Plattform für Online-Streitbeilegung muss weg, sie wurde am 20. Juli 2025 eingestellt.',
+      'Wer online an Verbraucher verkauft, braucht seit dem 19. Juni 2026 eine elektronische Widerrufsfunktion, soweit ein Widerrufsrecht besteht.',
+    ],
+    sections: [
+      {
+        h: 'Die Checkliste',
+        p: [
+          'Gehen Sie die Tabelle an Ihrer eigenen Seite durch. Was für Sie gilt, hängt davon ab, was die Website tut.',
+        ],
+        table: {
+          head: ['Angabe', 'Für wen', 'Worauf achten'],
+          rows: [
+            ['Impressum', 'alle geschäftlichen Websites', 'von jeder Seite aus leicht zu finden, eigener Link'],
+            ['Datenschutzerklärung', 'alle', 'muss zu den Diensten passen, die wirklich eingebunden sind'],
+            ['Einwilligung für Cookies und Statistik', 'alle, die solche Dienste nutzen', 'erst fragen, dann laden; Ablehnen so leicht wie Zustimmen'],
+            ['AGB, Versand, Zahlung', 'wer online verkauft', 'vor dem Kauf abrufbar'],
+            ['Widerrufsbelehrung und Widerrufsfunktion', 'wer online an Verbraucher verkauft', 'Ausnahmen prüfen lassen'],
+            ['Angaben zur Barrierefreiheit', 'wer unter das BFSG fällt', 'Ausnahme für Kleinstunternehmen bei Dienstleistungen'],
+          ],
+        },
+      },
+      {
+        h: 'Was ins Impressum gehört',
+        p: [
+          'Die Pflichtangaben stehen in § 5 des Digitale-Dienste-Gesetzes (DDG). Es hat im Mai 2024 das Telemediengesetz abgelöst. Steht bei Ihnen noch „Angaben gemäß § 5 TMG“, ist das Impressum seitdem nicht geprüft worden.',
+        ],
+        list: [
+          'Name und Anschrift, bei Gesellschaften auch Rechtsform und Vertretungsberechtigte.',
+          'E-Mail-Adresse und ein weiterer Weg, auf dem man Sie schnell erreicht, zum Beispiel Telefon.',
+          'Register und Registernummer, falls eingetragen.',
+          'Die zuständige Aufsichtsbehörde, falls Ihre Tätigkeit eine Zulassung braucht, etwa bei Gaststätten oder Maklern.',
+          'Kammer, Berufsbezeichnung und berufsrechtliche Regelungen bei reglementierten Berufen wie Ärztinnen, Architekten oder Steuerberatern.',
+          'Umsatzsteuer-Identifikationsnummer oder Wirtschafts-Identifikationsnummer, wenn Sie eine haben. Die normale Steuernummer gehört nicht hinein.',
+        ],
+      },
+      {
+        h: 'Cookies und eingebundene Dienste',
+        p: [
+          '§ 25 TDDDG verlangt eine Einwilligung, bevor auf dem Gerät des Besuchers etwas gespeichert oder ausgelesen wird. Ausgenommen ist, was für den gewünschten Dienst unbedingt nötig ist, zum Beispiel der Warenkorb.',
+          'Wer keine Statistik und keine fremden Dienste einbindet, braucht meist auch kein Cookie-Banner. Das ist die angenehmste Lösung, und für viele kleine Betriebe reicht sie. Typische Dienste, die vergessen werden:',
+        ],
+        list: [
+          'Google Maps als eingebettete Karte. Ein Bild der Karte mit Link auf Google Maps tut es oft auch.',
+          'Schriften, die von Google-Servern geladen werden. Sie lassen sich auf dem eigenen Server ablegen.',
+          'Eingebettete YouTube-Videos und Instagram-Feeds.',
+          'Google Analytics oder Werbe-Pixel, die vor der Zustimmung schon laufen.',
+        ],
+      },
+      {
+        h: 'Was veraltet ist und weg kann',
+        p: [
+          'Diese drei Stellen finden wir am häufigsten:',
+        ],
+        list: [
+          'Der Link zur Plattform für Online-Streitbeilegung (ec.europa.eu/consumers/odr). Die EU hat sie am 20. Juli 2025 abgeschaltet, der Hinweis gehört aus Impressum und AGB entfernt. Andere Angaben zur Verbraucherschlichtung können weiter nötig sein.',
+          'Der Verweis auf TMG und TTDSG. Die Gesetze heißen heute DDG und TDDDG.',
+          'Lange Haftungsausschlüsse für Links, aus alten Vorlagen kopiert. Sie ersetzen keine Pflichtangabe.',
+        ],
+      },
+      {
+        h: 'Neu seit Juni 2026: die Widerrufsfunktion',
+        p: [
+          'Wer Verbrauchern online Waren oder Dienstleistungen verkauft, für die ein Widerrufsrecht besteht, muss seit dem 19. Juni 2026 eine elektronische Widerrufsfunktion anbieten. Sie ist in § 356a BGB geregelt und muss während der ganzen Widerrufsfrist erreichbar sein. Den Eingang müssen Sie bestätigen.',
+          'Nicht betroffen sind Geschäfte zwischen Unternehmen und Verträge, für die es kein Widerrufsrecht gibt. Ein Betrieb, auf dessen Website man nur anfragen kann, muss nichts einbauen. Bei Gutscheinen, Kursen und Buchungen lohnt sich die Nachfrage bei der IHK oder einer Kanzlei.',
+        ],
+      },
+      {
+        h: 'In 30 Minuten selbst geprüft',
+        p: [
+          'Nehmen Sie dafür Ihr Handy, nicht den Computer im Büro:',
+        ],
+        list: [
+          'Impressum öffnen: Stimmen Name, Adresse, Telefon und Gesetzesverweis?',
+          'Adresse und Zeiten mit dem Google-Profil vergleichen.',
+          'Das Kontaktformular abschicken und nachsehen, ob die Nachricht ankommt.',
+          'In einem privaten Fenster starten, beim Cookie-Hinweis ablehnen und prüfen, ob die Seite trotzdem funktioniert.',
+          'In der Datenschutzerklärung nachlesen, ob Dienste genannt sind, die Sie gar nicht mehr nutzen.',
+        ],
+      },
+      {
+        h: 'Was wir dabei übernehmen',
+        p: [
+          `In jedem Homepage-Update ab ${eur(upd('start').price)} bringen wir Impressum und Datenschutz auf den Stand der eingebundenen Technik. Wir sagen Ihnen, welche Dienste laufen und welche man weglassen kann. Die rechtliche Bewertung im Einzelfall bleibt bei Anwältinnen, Anwälten und Kammern.`,
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Braucht jede Website ein Impressum?',
+        a: 'Jede geschäftlich genutzte. Dazu zählen auch kleine Seiten ohne Shop und das Firmenprofil in sozialen Netzwerken.',
+      },
+      {
+        q: 'Brauche ich ein Cookie-Banner?',
+        a: 'Nur wenn Sie etwas einsetzen, das nicht unbedingt nötig ist, etwa Statistik oder Werbung. Ohne solche Dienste meist nicht.',
+      },
+      {
+        q: 'Gilt noch das TMG?',
+        a: 'Nein. Seit Mai 2024 gilt das Digitale-Dienste-Gesetz (DDG). Die Impressumspflicht steht dort in § 5.',
+      },
+      {
+        q: 'Muss ich den Link zur OS-Plattform noch angeben?',
+        a: 'Nein. Die Plattform wurde am 20. Juli 2025 eingestellt. Entfernen Sie Link und Hinweis.',
+      },
+      {
+        q: 'Reicht ein Generator für Impressum und Datenschutz?',
+        a: 'Als Anfang oft. Das Ergebnis stimmt aber nur, wenn Sie vorher wissen, welche Dienste auf Ihrer Seite laufen. Genau daran scheitert es meistens.',
+      },
+    ],
+    sources: [
+      { label: '§ 5 DDG: Allgemeine Informationspflichten', url: 'https://www.gesetze-im-internet.de/ddg/__5.html' },
+      { label: 'IHK Karlsruhe: Impressumspflichten', url: 'https://www.ihk.de/karlsruhe/fachthemen/recht/internetrecht/impressumspflichten-6266634' },
+      { label: '§ 25 TDDDG: Schutz der Privatsphäre bei Endeinrichtungen', url: 'https://www.gesetze-im-internet.de/ttdsg/__25.html' },
+      { label: 'IHK Dresden: Impressumspflicht und Ende der OS-Plattform', url: 'https://www.ihk.de/dresden/hauptnavigation/recht-steuern/merkblaetter-von-a-bis-z/impressum--6697212' },
+      { label: 'IHK Karlsruhe: Widerrufsbutton seit Juni 2026', url: 'https://www.ihk.de/karlsruhe/fachthemen/recht/internetrecht/fallback1433495812828/widerrufsbutton-wird-verpflichtend-7020816' },
+      { label: '§ 3 BFSG: Barrierefreiheit', url: 'https://www.gesetze-im-internet.de/bfsg/__3.html' },
     ],
   },
 ];

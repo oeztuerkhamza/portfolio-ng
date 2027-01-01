@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SeoService } from '../../core/seo/seo.service';
-import { breadcrumbSchema } from '../../core/seo/structured-data';
+import { SeoService, withBrand } from '../../core/seo/seo.service';
+import { breadcrumbSchema, faqSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { COMPANY, whatsappUrl } from '../../core/data/company.data';
 import { PROJECTS } from '../../core/data/project.data';
@@ -35,7 +35,7 @@ export function dateDe(iso: string): string {
             <p class="section-label">{{ a.project ? 'Fallstudie' : 'Ratgeber' }}</p>
             <h1 class="section-title">{{ a.title }}</h1>
             <p class="rg-meta">
-              <time [attr.datetime]="a.published">{{ date(a.published) }}</time> · {{ a.minutes }} Min. Lesezeit · Hamza Öztürk
+              <time [attr.datetime]="a.published">{{ date(a.published) }}</time>@if (a.updated) { <span> · aktualisiert am <time [attr.datetime]="a.updated">{{ date(a.updated) }}</time></span>} · {{ a.minutes }} Min. Lesezeit · <a routerLink="/de/ueber-uns">Hamza Öztürk</a>
             </p>
           </div>
         </div>
@@ -48,6 +48,14 @@ export function dateDe(iso: string): string {
             <figure class="media-frame rg-figure">
               <img [src]="a.image" [alt]="a.title" width="1440" height="900" fetchpriority="high" />
             </figure>
+            <aside class="rg-points" aria-labelledby="rg-points-h">
+              <h2 id="rg-points-h">Kurz gesagt</h2>
+              <ul>
+                @for (p of a.points; track p) {
+                  <li>{{ p }}</li>
+                }
+              </ul>
+            </aside>
             @for (s of a.sections; track s.h) {
               <h2>{{ s.h }}</h2>
               @for (p of s.p; track p) {
@@ -60,6 +68,45 @@ export function dateDe(iso: string): string {
                   }
                 </ul>
               }
+              @if (s.table; as t) {
+                <div class="rg-table" role="region" tabindex="0" [attr.aria-label]="s.h">
+                  <table>
+                    <thead>
+                      <tr>
+                        @for (h of t.head; track $index) {
+                          <th scope="col">{{ h }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (r of t.rows; track r[0]) {
+                        <tr>
+                          @for (c of r; track $index) {
+                            @if ($first) {
+                              <th scope="row">{{ c }}</th>
+                            } @else {
+                              <td>{{ c }}</td>
+                            }
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+            <h2>Häufige Fragen</h2>
+            @for (f of a.faqs; track f.q) {
+              <h3>{{ f.q }}</h3>
+              <p>{{ f.a }}</p>
+            }
+            @if (a.sources) {
+              <h2>Quellen</h2>
+              <ul>
+                @for (q of a.sources; track q.url) {
+                  <li><a [href]="q.url" target="_blank" rel="noopener">{{ q.label }}</a></li>
+                }
+              </ul>
             }
           </div>
 
@@ -151,7 +198,7 @@ export class RatgeberArticleComponent implements OnInit {
       return;
     }
     this.seo.update({
-      title: `${a.seoTitle} | Breisgau Digital`,
+      title: withBrand(a.seoTitle),
       description: a.description,
       path,
       image: a.image,
@@ -176,6 +223,8 @@ export class RatgeberArticleComponent implements OnInit {
       publisher: { '@id': `${SeoService.ORIGIN}/#service` },
       mainEntityOfPage: `${SeoService.ORIGIN}/de${path}`,
       ...(this.project ? { about: { '@id': `${SeoService.ORIGIN}/projects/${this.project.slug}#project` } } : {}),
+      ...(a.sources ? { citation: a.sources.map((q) => q.url) } : {}),
     });
+    this.seo.setJsonLd('faq', faqSchema(a.faqs));
   }
 }

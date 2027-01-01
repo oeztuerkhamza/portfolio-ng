@@ -184,7 +184,7 @@ export function websiteSchema(): Record<string, unknown> {
     name: 'Breisgau Digital',
     alternateName: SeoService.SITE_NAME,
     inLanguage: ['de', 'en', 'tr'],
-    publisher: { '@id': `${ORIGIN}/#person` },
+    publisher: { '@id': `${ORIGIN}/#service` },
   };
 }
 
@@ -227,7 +227,46 @@ export function projectSchema(p: {
     url: `${ORIGIN}/${lang}/projects/${p.slug}`,
     image: p.image.startsWith('http') ? p.image : `${ORIGIN}/${p.image.replace(/^\//, '')}`,
     keywords: p.tags.join(', '),
+    inLanguage: lang,
     creator: { '@id': `${ORIGIN}/#person` },
+    provider: { '@id': `${ORIGIN}/#service` },
     ...(p.liveUrl ? { sameAs: p.liveUrl } : {}),
+  };
+}
+
+export function faqSchema(faqs: { q: string; a: string }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+}
+
+/** Übersichtsseite als Liste ihrer Einträge. `path` mit Sprachkürzel. */
+export function itemListSchema(name: string, items: { name: string; path: string }[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      url: `${ORIGIN}${item.path}`,
+    })),
+  };
+}
+
+/** Seite, die den Betrieb selbst beschreibt (Über uns, Kontakt). `path` mit Sprachkürzel. */
+export function aboutPageSchema(type: 'AboutPage' | 'ContactPage', name: string, path: string, lang: Lang): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    '@id': `${ORIGIN}${path}#webpage`,
+    url: `${ORIGIN}${path}`,
+    name,
+    inLanguage: lang,
+    isPartOf: { '@id': `${ORIGIN}/#website` },
+    mainEntity: { '@id': `${ORIGIN}/#service` },
   };
 }

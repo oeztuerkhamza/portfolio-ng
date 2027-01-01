@@ -1,7 +1,7 @@
 // Generates sitemap.xml from the prerendered output.
 // Walks dist/breisgau-digital/browser for index.html files and maps each to a URL,
 // so the sitemap always reflects exactly what was rendered.
-import { readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const ORIGIN = 'https://breisgau-digital.de';
@@ -34,7 +34,7 @@ function meta(path) {
   }
   // Produktseiten der Bewertungskarten: echte Kaufseiten, kein Beiwerk.
   if (page.startsWith('/bewertungskarten/')) return { priority: '0.8', freq: 'monthly' };
-  if (['/seo-freiburg', '/online-shop-erstellen-freiburg', '/website-relaunch-freiburg'].includes(page)) return { priority: '0.9', freq: 'monthly' };
+  if (['/seo-freiburg', '/webentwicklung-freiburg', '/online-shop-erstellen-freiburg', '/website-relaunch-freiburg'].includes(page)) return { priority: '0.9', freq: 'monthly' };
   if (page.startsWith('/webdesign/')) return { priority: '0.8', freq: 'monthly' };
   if (page === '/ratgeber' || page.startsWith('/ratgeber/')) return { priority: '0.8', freq: 'monthly' };
   if (page === '/projects') return { priority: '0.7', freq: 'monthly' };
@@ -52,10 +52,10 @@ const urls = collect(BROWSER_DIR)
   })
   // Drop 404/error helper folders if any slip in.
   .filter((p) => !p.includes('404'))
-  // Admin-Portal, Bestellstrecke, Kartengestalter und die eigene digitale
+  // Admin- und Kundenportal, Bestellstrecke, Kartengestalter und die eigene digitale
   // Visitenkarte (/hamza) gehören nicht in den Suchindex — die Seiten tragen
   // `noindex`, und was noindex ist, darf nicht in der Sitemap stehen.
-  .filter((p) => !/^\/admin|^\/hamza(\/|$)|^\/einladung\/|\/bestellen(\/|$)|\/karte-gestalten(\/|$)/.test(p))
+  .filter((p) => !/^\/admin|^\/kunde(\/|$)|^\/hamza(\/|$)|^\/einladung\/|\/bestellen(\/|$)|\/karte-gestalten(\/|$)/.test(p))
   // Rechtstexte gibt es nur auf Deutsch; /en und /tr zeigen denselben Text
   // und tragen den Canonical auf die deutsche Seite.
   .filter((p) => !/^\/(en|tr)\/(agb|datenschutz|impressum|versand|widerruf)$/.test(p))
@@ -80,3 +80,14 @@ ${body}
 
 writeFileSync(join(BROWSER_DIR, 'sitemap.xml'), xml);
 console.log(`[sitemap] wrote ${urls.length} URLs to ${join(BROWSER_DIR, 'sitemap.xml')}`);
+
+// Preise in llms.txt kommen aus dem Katalog wie überall sonst: {preis:web.from}.
+const catalog = JSON.parse(readFileSync(join('src', 'app', 'core', 'data', 'catalog.json'), 'utf8'));
+const llmsPath = join(BROWSER_DIR, 'llms.txt');
+writeFileSync(
+  llmsPath,
+  readFileSync(llmsPath, 'utf8').replace(/\{preis:([\w.]+)\}/g, (_, key) => {
+    if (typeof catalog[key] !== 'number') throw new Error(`[llms] Preis fehlt im Katalog: ${key}`);
+    return `${catalog[key].toLocaleString('de-DE')} €`;
+  }),
+);

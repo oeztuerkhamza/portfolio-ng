@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
-import { breadcrumbSchema } from '../../core/seo/structured-data';
+import { aboutPageSchema, breadcrumbSchema } from '../../core/seo/structured-data';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalizePipe } from '../../core/i18n/localize.pipe';
 import { EXPERIENCES } from '../../core/data/experience.data';
@@ -57,5 +57,7 @@ export class UeberUnsComponent implements OnInit {
         { name: 'Über uns', path: '/ueber-uns' },
       ], this.i18n.lang()),
     );
+    const lang = this.i18n.lang();
+    this.seo.setJsonLd('webpage', aboutPageSchema('AboutPage', this.i18n.t('seo.about.title'), `/${lang}/ueber-uns`, lang));
   }
 }

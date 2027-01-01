@@ -55,6 +55,44 @@
   color: $text !important;
 }
 
+.rg-points {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.5rem;
+  background: $brand-tint;
+  border-radius: $radius-sm;
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  ul { margin-bottom: 0; }
+}
+
+// Breite Tabellen scrollen in sich, statt die Seite auf dem Handy zu sprengen.
+.rg-table {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+
+  table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  th,
+  td {
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid $rule;
+  }
+
+  td { color: $text-soft; }
+}
+
 .rg-figure {
   margin: 1.5rem 0 0.5rem;
 
